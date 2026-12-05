@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Acoustic & Doppler Sonar v1.8</title>
+  <title>AI Acoustic & Doppler Sonar v1.9</title>
   <style>
     :root {
       --bg: #060b10;
@@ -147,7 +147,7 @@
       color: #fff;
       background: var(--warn);
       border-color: var(--warn);
-      animation: pulse 0.5s infinite alternate;
+      animation: pulse 0.45s infinite alternate;
     }
     @keyframes pulse {
       from { opacity: 1; }
@@ -190,7 +190,76 @@
       color: var(--approach);
       flex-shrink: 0;
     }
-    /* 対象識別（人・動物・車）＆壁エコーパネル（スマホ幅でもはみ出さない設定） */
+    /* 衝突警告＆乗り物接近カウントダウンバナー */
+    .collision-banner {
+      width: 100%;
+      min-width: 0;
+      background: #081018;
+      border: 1px solid #1b3146;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .collision-banner.caution {
+      border-color: var(--recede);
+      background: rgba(255, 184, 0, 0.16);
+    }
+    .collision-banner.danger {
+      border-color: var(--warn);
+      background: rgba(255, 59, 92, 0.24);
+      box-shadow: 0 0 14px rgba(255, 59, 92, 0.35);
+    }
+    .collision-left {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .collision-label {
+      font-size: 0.66rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .collision-banner.caution .collision-label { color: var(--recede); }
+    .collision-banner.danger .collision-label { color: #ff8096; }
+    .collision-msg {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ttc-pill {
+      background: #04080c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      text-align: center;
+      flex-shrink: 0;
+      min-width: 84px;
+    }
+    .ttc-num {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      display: block;
+      line-height: 1.1;
+    }
+    .collision-banner.caution .ttc-num { color: var(--recede); }
+    .collision-banner.danger .ttc-num { color: var(--warn); }
+    .ttc-unit {
+      font-size: 0.6rem;
+      color: var(--muted);
+      display: block;
+    }
+    /* 対象識別（人・動物・車）＆壁エコーパネル */
     .entity-echo-grid {
       width: 100%;
       min-width: 0;
@@ -224,6 +293,10 @@
     .entity-box.wall-near {
       border-color: var(--recede);
       background: rgba(255, 184, 0, 0.14);
+    }
+    .entity-box.wall-danger {
+      border-color: var(--warn);
+      background: rgba(255, 59, 92, 0.2);
     }
     .entity-icon {
       font-size: 1.55rem;
@@ -582,15 +655,27 @@
 
   <div class="container">
     <header>
-      <h1>AI ACOUSTIC SONAR v1.8</h1>
+      <h1>AI ACOUSTIC SONAR v1.9</h1>
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
-    <!-- ① 最上段：潜水艦スタイル・アクティブ＆AI対象識別ソナー -->
+    <!-- ① 最上段：潜水艦スタイル・衝突警告＆接近カウントダウンソナー -->
     <div class="card">
       <div class="section-title">
-        <span>📡 潜水艦アクティブ＆AIソナー</span>
+        <span>📡 衝突予測＆潜水艦アクティブソナー</span>
         <span id="shiftReadout" style="color: var(--muted); font-weight: normal; flex-shrink: 0;">ΔE: 0.0 / Echo: 0</span>
+      </div>
+
+      <!-- 衝突警告 ＆ 乗り物接近まであと何秒カウントダウンバナー -->
+      <div class="collision-banner" id="collisionBanner">
+        <div class="collision-left">
+          <span class="collision-label" id="collisionLabel">🛡️ 衝突・接触警戒ステータス</span>
+          <span class="collision-msg" id="collisionMsg">衝突リスクなし（クリア）</span>
+        </div>
+        <div class="ttc-pill">
+          <span class="ttc-num" id="ttcNum">--</span>
+          <span class="ttc-unit" id="ttcUnit">接近予測</span>
+        </div>
       </div>
 
       <!-- 人・動物・車アイコン ＆ 壁・障害物エコー表示 -->
@@ -719,12 +804,17 @@
       </label>
 
       <label class="toggle-row">
+        <span>🚗 乗り物接近カウントダウン音声（あと何十秒で接近か通知）</span>
+        <input type="checkbox" id="ttcVoiceCheck" checked />
+      </label>
+
+      <label class="toggle-row">
         <span>🎧 イヤホン装着時はイヤホン越しに警報＋音声案内</span>
         <input type="checkbox" id="earphoneModeCheck" checked />
       </label>
 
       <label class="toggle-row">
-        <span>🚨 異常音時にサイレン＋バイブ振動警報</span>
+        <span>🚨 衝突直前・異常音時にサイレン＋バイブ振動警報</span>
         <input type="checkbox" id="alarmEnableCheck" checked />
       </label>
 
@@ -739,7 +829,7 @@
       </label>
 
       <div class="btn-group">
-        <button type="button" id="testAlarmBtn" class="sub-btn">🔔 警報＆音声テスト</button>
+        <button type="button" id="testAlarmBtn" class="sub-btn">🔔 衝突＆接近音声テスト</button>
         <button type="button" id="stopAlarmBtn" class="alarm-stop-btn">🔇 警報を止める</button>
       </div>
 
@@ -834,6 +924,7 @@
     const outputRouteLabel = document.getElementById('outputRouteLabel');
     const toggleOutputModeBtn = document.getElementById('toggleOutputModeBtn');
     const pocketModeCheck = document.getElementById('pocketModeCheck');
+    const ttcVoiceCheck = document.getElementById('ttcVoiceCheck');
     const earphoneModeCheck = document.getElementById('earphoneModeCheck');
     const alarmEnableCheck = document.getElementById('alarmEnableCheck');
     const flashEnableCheck = document.getElementById('flashEnableCheck');
@@ -841,6 +932,13 @@
     const testAlarmBtn = document.getElementById('testAlarmBtn');
     const stopAlarmBtn = document.getElementById('stopAlarmBtn');
     const flashOverlay = document.getElementById('flashOverlay');
+
+    // 衝突警告＆TTCカウントダウンDOM
+    const collisionBanner = document.getElementById('collisionBanner');
+    const collisionLabel = document.getElementById('collisionLabel');
+    const collisionMsg = document.getElementById('collisionMsg');
+    const ttcNum = document.getElementById('ttcNum');
+    const ttcUnit = document.getElementById('ttcUnit');
 
     // 対象識別＆壁エコーDOM
     const entityCard = document.getElementById('entityCard');
@@ -915,17 +1013,26 @@
     let cumulativeMah = 0;
     let telemetryTimer = null;
 
-    // ソナー・壁エコー演算用
+    // ソナー・壁エコー・TTC（到達予測時間）演算用
     let sweepAngle = 0;
     let baselineLeft = 0;
     let baselineRight = 0;
     let baselineCarrierEcho = 0;
     let currentWallDelta = 0;
+    let prevWallDelta = 0;
     let isCalibrated = false;
     let calibrationFrames = 0;
     let blips = [];
     let currentEntityType = 'none';
     let lastAiBlipTime = 0;
+
+    // 音圧履歴による接近時間（TTC）推定
+    let ambientRmsHistory = [];
+    let currentRmsDb = -60;
+    let estimatedVehicleTtc = null; // 秒数（nullは接近なし）
+    let lastTtcVoiceTime = 0;
+    let lastWallCollisionWarnTime = 0;
+    let lastHumanCollisionWarnTime = 0;
 
     const JP_LABELS = {
       'Speech': '話し声・会話',
@@ -1065,29 +1172,83 @@
         if (pocketModeCheck.checked && POCKET_SELF_NOISE.some(s => lower.includes(s.toLowerCase()))) {
           continue;
         }
-        if (cat.score < 0.22) continue;
+        if (cat.score < 0.20) continue;
 
         if (VEHICLE_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) {
-          return { type: 'vehicle', icon: '🚗', title: '車・バイク接近', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)`, score: cat.score };
+          return { type: 'vehicle', icon: '🚗', title: '車・バイク接近', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)`, score: cat.score, raw: cat.categoryName };
         }
         if (ANIMAL_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) {
-          return { type: 'animal', icon: '🐾', title: '動物の気配・鳴き声', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)`, score: cat.score };
+          return { type: 'animal', icon: '🐾', title: '動物の気配・鳴き声', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)`, score: cat.score, raw: cat.categoryName };
         }
         if (HUMAN_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) {
-          return { type: 'human', icon: '🚶', title: '人の気配・足音・声', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)`, score: cat.score };
+          return { type: 'human', icon: '🚶', title: '人の気配・足音・声', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)`, score: cat.score, raw: cat.categoryName };
         }
       }
-      return { type: 'none', icon: '📡', title: '特定対象なし', detail: '人・動物・車の反応なし', score: 0 };
+      return { type: 'none', icon: '📡', title: '特定対象なし', detail: '人・動物・車の反応なし', score: 0, raw: '' };
     }
 
-    function spawnSubmarineBlip(distRatio, color, entityType) {
+    // 音圧上昇勾配（dB/秒）から乗り物接近までの到達予測秒数（TTC）を計算
+    function estimateVehicleArrivalSeconds(vehicleScore) {
+      const now = Date.now();
+      ambientRmsHistory.push({ t: now, db: currentRmsDb });
+      // 直近1.8秒分の履歴を保持
+      while (ambientRmsHistory.length > 0 && now - ambientRmsHistory[0].t > 1800) {
+        ambientRmsHistory.shift();
+      }
+      if (ambientRmsHistory.length < 3) return null;
+
+      const oldest = ambientRmsHistory[0];
+      const dt = (now - oldest.t) / 1000;
+      if (dt < 0.35) return null;
+
+      const dDb = currentRmsDb - oldest.db; // 音圧の上昇量 (dB)
+      const slope = dDb / dt; // 1秒あたりのdB上昇速度
+
+      // 音が近づいている（音圧上昇中）場合、音響逆二乗則の近似で到達秒数を算出
+      // 遠方(40〜60m先)の車は緩やかに上昇し(約15〜30秒前)、接近すると急上昇する(3〜10秒前)
+      if (slope > 0.4) {
+        // 基準ピーク(-12dB)までの残りdBを上昇速度で割り、車両スコアで補正
+        const remainingDb = Math.max(2, -10 - currentRmsDb);
+        let ttc = (remainingDb / slope) * (1.15 - vehicleScore * 0.35);
+        ttc = Math.max(2, Math.min(35, Math.round(ttc)));
+        return ttc;
+      } else if (currentRmsDb > -24 && vehicleScore >= 0.35) {
+        // すでにかなり大きな車両音が聞こえている場合
+        return Math.max(3, Math.round((-10 - currentRmsDb) * 0.6));
+      }
+      return null;
+    }
+
+    // 衝突警告＆カウントダウンバナーの更新
+    function updateCollisionStatusUI({ level, label, message, ttcSeconds }) {
+      collisionBanner.className = 'collision-banner';
+      if (level === 'caution') collisionBanner.classList.add('caution');
+      if (level === 'danger') collisionBanner.classList.add('danger');
+
+      collisionLabel.textContent = label;
+      collisionMsg.textContent = message;
+
+      if (ttcSeconds !== null && ttcSeconds !== undefined) {
+        ttcNum.textContent = `あと${ttcSeconds}秒`;
+        ttcUnit.textContent = ttcSeconds <= 6 ? '衝突注意！' : '接近まで';
+      } else if (level === 'danger') {
+        ttcNum.textContent = '直前！';
+        ttcUnit.textContent = '回避行動';
+      } else {
+        ttcNum.textContent = '--';
+        ttcUnit.textContent = '接近予測';
+      }
+    }
+
+    function spawnSubmarineBlip(distRatio, color, entityType, ttcSec = null) {
       blips.push({
         angle: sweepAngle,
         dist: Math.max(0.18, Math.min(0.88, distRatio)),
         alpha: 1.0,
         ringRadius: 5,
         color: color,
-        entity: entityType
+        entity: entityType,
+        ttc: ttcSec
       });
       if (blips.length > 24) blips.shift();
     }
@@ -1104,12 +1265,86 @@
       else if (res.type === 'animal') entityCard.classList.add('detected-animal');
       else if (res.type === 'vehicle') entityCard.classList.add('detected-vehicle');
 
+      const now = Date.now();
+
+      // 1. 乗り物（車・バイク）接近時の到達秒数計算＆警告
+      if (res.type === 'vehicle') {
+        const ttc = estimateVehicleArrivalSeconds(res.score);
+        estimatedVehicleTtc = ttc;
+
+        if (ttc !== null) {
+          if (ttc <= 6) {
+            updateCollisionStatusUI({
+              level: 'danger',
+              label: '🚨 車両衝突危険！（至近距離接近）',
+              message: `車が接近中！あと約${ttc}秒で通過・接触の恐れ`,
+              ttcSeconds: ttc
+            });
+            if (ttcVoiceCheck.checked && now - lastTtcVoiceTime > 3800) {
+              speakDirectMessage(`危険。車が近づいています。あと約${ttc}秒。回避してください。`);
+              lastTtcVoiceTime = now;
+            }
+            if (!isAlarmPlaying) {
+              triggerDangerAlarm(`車両衝突危険（あと約${ttc}秒）`, `接近まであと${ttc}秒の車`);
+            }
+          } else if (ttc <= 25) {
+            updateCollisionStatusUI({
+              level: 'caution',
+              label: '⚠️ 乗り物接近中（回避準備）',
+              message: `${getShortJpLabel(res.raw)}が接近中（あと約${ttc}秒）`,
+              ttcSeconds: ttc
+            });
+            if (ttcVoiceCheck.checked && now - lastTtcVoiceTime > 5000) {
+              speakDirectMessage(`注意。車両が近づいています。接近まであと約${ttc}秒。`);
+              lastTtcVoiceTime = now;
+            }
+          }
+        } else {
+          updateCollisionStatusUI({
+            level: 'caution',
+            label: '🚗 車両音を検知',
+            message: `${getShortJpLabel(res.raw)}の走行音を監視中`,
+            ttcSeconds: null
+          });
+        }
+      } else {
+        estimatedVehicleTtc = null;
+
+        // 2. 人との接触直前警告（AIで人を検知＋音圧が高い or 至近接近時）
+        if (res.type === 'human' && (currentRmsDb > -22 || res.score >= 0.55)) {
+          updateCollisionStatusUI({
+            level: 'caution',
+            label: '⚠️ 人との接触注意（至近距離）',
+            message: `すぐ近くに人の気配・足音があります`,
+            ttcSeconds: null
+          });
+          if (now - lastHumanCollisionWarnTime > 5500) {
+            if (earphoneModeCheck.checked && isEarphoneConnected) {
+              speakDirectMessage('注意。すぐ近くに人がいます。接触に気をつけてください。');
+            }
+            if ('vibrate' in navigator) navigator.vibrate([250, 120, 250]);
+            lastHumanCollisionWarnTime = now;
+          }
+        } else if (currentWallDelta <= 17) {
+          // 壁も車も人も危険域でなければクリア表示へ戻す
+          updateCollisionStatusUI({
+            level: 'safe',
+            label: '🛡️ 衝突・接触警戒ステータス',
+            message: '衝突リスクなし（クリア）',
+            ttcSeconds: null
+          });
+        }
+      }
+
+      // レーダー上に丸点ブリップを描画
       if (res.type !== 'none') {
-        const now = Date.now();
         if (now - lastAiBlipTime > 450) {
           const colorMap = { human: '#ff3b5c', animal: '#ffb800', vehicle: '#00f0ff' };
-          const distByConfidence = Math.max(0.24, Math.min(0.85, 1.0 - res.score * 0.72));
-          spawnSubmarineBlip(distByConfidence, colorMap[res.type] || '#00ff9d', res.type);
+          let distRatio = Math.max(0.24, Math.min(0.85, 1.0 - res.score * 0.72));
+          if (res.type === 'vehicle' && estimatedVehicleTtc !== null) {
+            distRatio = Math.max(0.18, Math.min(0.88, estimatedVehicleTtc / 30));
+          }
+          spawnSubmarineBlip(distRatio, colorMap[res.type] || '#00ff9d', res.type, estimatedVehicleTtc);
           lastAiBlipTime = now;
         }
       }
@@ -1345,24 +1580,28 @@
     batteryCapSelect.addEventListener('change', updatePowerTelemetry);
 
     // =========================
-    // 3. イヤホン越し音声通知＋振動・フラッシュ・ソフトスタートサイレン警報
+    // 3. 衝突警告・音声通知・サイレン警報
     // =========================
-    function speakEarphoneAlert(shortSoundName) {
+    function speakDirectMessage(text) {
       if (!('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(`警告。${shortSoundName}を検知しました。`);
+        const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'ja-JP';
-        utter.rate = 1.15;
+        utter.rate = 1.18;
         utter.volume = 1.0;
         window.speechSynthesis.speak(utter);
       } catch (e) {}
     }
 
+    function speakEarphoneAlert(shortSoundName) {
+      speakDirectMessage(`警告。${shortSoundName}を検知しました。`);
+    }
+
     function triggerDangerAlarm(reasonText, shortSoundName = '異常音') {
       if (isAlarmPlaying) return;
       const now = Date.now();
-      if (now - lastAlarmTriggerTime < 6500) return;
+      if (now - lastAlarmTriggerTime < 6000) return;
       lastAlarmTriggerTime = now;
 
       isAlarmPlaying = true;
@@ -1415,7 +1654,7 @@
         } catch (e) {}
       }
 
-      alarmTimeout = setTimeout(() => stopDangerAlarm(), 6000);
+      alarmTimeout = setTimeout(() => stopDangerAlarm(), 5500);
     }
 
     function stopDangerAlarm() {
@@ -1445,7 +1684,14 @@
         audioCtx = new AudioContextClass();
       }
       if (audioCtx.state === 'suspended') await audioCtx.resume();
-      triggerDangerAlarm('手動警報＆イヤホン音声テスト', 'テスト用の異常音');
+      updateCollisionStatusUI({
+        level: 'danger',
+        label: '🚨 車両衝突危険！（テスト）',
+        message: '車が接近中！あと約5秒で通過の恐れ',
+        ttcSeconds: 5
+      });
+      speakDirectMessage('危険。車が近づいています。接近まであと約5秒。回避してください。');
+      triggerDangerAlarm('衝突＆車両接近カウントダウンテスト（あと5秒）', '接近まであと5秒の車');
     });
 
     stopAlarmBtn.addEventListener('click', () => {
@@ -1515,8 +1761,11 @@
       baselineRight = 0;
       baselineCarrierEcho = 0;
       currentWallDelta = 0;
+      prevWallDelta = 0;
       isCalibrated = false;
       calibrationFrames = 0;
+      ambientRmsHistory = [];
+      estimatedVehicleTtc = null;
     }
 
     async function initAudioClassifier() {
@@ -1617,7 +1866,7 @@
         analyser.smoothingTimeConstant = 0.45;
         micBoostGain.connect(analyser);
 
-        // AI音源分類
+        // AI音源分類＋音圧RMS計測
         scriptNode = audioCtx.createScriptProcessor(16384, 1, 1);
         muteGain = audioCtx.createGain();
         muteGain.gain.value = 0;
@@ -1625,10 +1874,16 @@
         scriptNode.onaudioprocess = (event) => {
           if (!audioClassifier || !audioCtx || isAlarmPlaying) return;
           const inputData = event.inputBuffer.getChannelData(0);
+          let sumSq = 0;
           const bufferCopy = new Float32Array(inputData.length);
           for (let i = 0; i < inputData.length; i++) {
-            bufferCopy[i] = Math.max(-1.0, Math.min(1.0, inputData[i]));
+            const clamped = Math.max(-1.0, Math.min(1.0, inputData[i]));
+            bufferCopy[i] = clamped;
+            sumSq += clamped * clamped;
           }
+          const rms = Math.sqrt(sumSq / inputData.length);
+          currentRmsDb = 20 * Math.log10(Math.max(rms, 1e-6));
+
           const results = audioClassifier.classify(bufferCopy, audioCtx.sampleRate);
           if (results && results.length > 0 && results[0].classifications.length > 0) {
             renderAiResults(results[0].classifications[0].categories);
@@ -1748,10 +2003,36 @@
         baselineLeft = baselineLeft * 0.96 + leftEnergy * 0.04;
         baselineRight = baselineRight * 0.96 + rightEnergy * 0.04;
 
+        // 壁・障害物の反響エコー＆衝突警告判定
         if (isSonarEmitting) {
+          prevWallDelta = currentWallDelta;
           currentWallDelta = carrierPeak - baselineCarrierEcho;
           wallEchoCard.className = 'entity-box';
-          if (currentWallDelta > 14) {
+
+          if (currentWallDelta > 18) {
+            // 超至近距離（約30cm以内）→ 障害物衝突警告
+            wallEchoCard.classList.add('wall-danger');
+            wallIcon.textContent = '💥';
+            wallTitle.textContent = '障害物衝突注意！';
+            wallDetail.textContent = `超至近反射 (+${currentWallDelta.toFixed(0)}dB / ~30cm)`;
+
+            updateCollisionStatusUI({
+              level: 'danger',
+              label: '🧱 障害物・壁 衝突警告！',
+              message: '前方に壁・障害物が至近距離（約30cm以内）にあります',
+              ttcSeconds: null
+            });
+
+            const now = Date.now();
+            if (now - lastWallCollisionWarnTime > 4500) {
+              if (earphoneModeCheck.checked && isEarphoneConnected) {
+                speakDirectMessage('注意。すぐ前に壁または障害物があります。');
+              }
+              if ('vibrate' in navigator) navigator.vibrate([300, 100, 300]);
+              addLog(`⚠️障害物衝突警告: 前方約30cm以内に壁・物体 (+${currentWallDelta.toFixed(0)}dB)`);
+              lastWallCollisionWarnTime = now;
+            }
+          } else if (currentWallDelta > 12) {
             wallEchoCard.classList.add('wall-near');
             wallIcon.textContent = '🧱';
             wallTitle.textContent = '近くに壁・物体あり';
@@ -1786,12 +2067,23 @@
           motionStatus.textContent = isApproaching ? '接近検知' : '離脱検知';
           motionStatus.style.color = isApproaching ? 'var(--approach)' : 'var(--recede)';
 
-          const normDist = Math.max(0.22, Math.min(0.88, 1 - (totalDiff / (threshold * 4))));
+          const normDist = Math.max(0.20, Math.min(0.88, 1 - (totalDiff / (threshold * 4))));
           spawnSubmarineBlip(
             normDist,
             isApproaching ? '#00ff9d' : '#ffb800',
-            currentEntityType
+            currentEntityType,
+            estimatedVehicleTtc
           );
+
+          // 急接近（強ドップラー接近反応）時の接触警告
+          if (isApproaching && diffRight > threshold * 2.2 && currentEntityType === 'human') {
+            updateCollisionStatusUI({
+              level: 'danger',
+              label: '🚶 人との急接近・衝突注意！',
+              message: '人が至近距離で急速に近づいています',
+              ttcSeconds: 2
+            });
+          }
         } else {
           if (pocketModeCheck.checked) {
             motionStatus.textContent = '移動モード(超音波停止)';
@@ -1813,14 +2105,13 @@
     function drawSubmarineWallBarrier(cx, cy, radius, isClose) {
       const startAng = -Math.PI * 0.80;
       const endAng = -Math.PI * 0.20;
-      const innerR = isClose ? radius * 0.34 : radius * 0.62;
+      const innerR = isClose ? radius * 0.30 : radius * 0.62;
       const outerR = innerR + 18;
       const mainColor = isClose ? '#ff3b5c' : '#ffb800';
-      const fillBg = isClose ? 'rgba(255, 59, 92, 0.22)' : 'rgba(255, 184, 0, 0.18)';
+      const fillBg = isClose ? 'rgba(255, 59, 92, 0.24)' : 'rgba(255, 184, 0, 0.18)';
 
       rCtx.save();
 
-      // 1. 壁ブロックの帯を塗りつぶし
       rCtx.beginPath();
       rCtx.arc(cx, cy, outerR, startAng, endAng);
       rCtx.arc(cx, cy, innerR, endAng, startAng, true);
@@ -1828,7 +2119,6 @@
       rCtx.fillStyle = fillBg;
       rCtx.fill();
 
-      // 2. 潜水艦ソナー特有の斜線ハッチング（地形・壁断面模様）
       rCtx.clip();
       rCtx.strokeStyle = isClose ? 'rgba(255, 59, 92, 0.55)' : 'rgba(255, 184, 0, 0.5)';
       rCtx.lineWidth = 2;
@@ -1840,7 +2130,6 @@
       }
       rCtx.restore();
 
-      // 3. 壁の内側輪郭（音波が跳ね返る発光ライン）
       rCtx.save();
       rCtx.shadowColor = mainColor;
       rCtx.shadowBlur = 10;
@@ -1850,14 +2139,13 @@
       rCtx.arc(cx, cy, innerR, startAng, endAng);
       rCtx.stroke();
 
-      // 4. 壁イラスト＋距離ラベル表示
       rCtx.shadowBlur = 0;
       rCtx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
       rCtx.fillStyle = '#ffffff';
       rCtx.textAlign = 'center';
       rCtx.textBaseline = 'middle';
       const labelY = cy - innerR - 10;
-      rCtx.fillText(isClose ? '🧱 WALL ~0.5m' : '📦 OBSTACLE ~1.5m', cx, labelY);
+      rCtx.fillText(isClose ? '🧱 WALL ~0.3m!' : '📦 OBSTACLE ~1.5m', cx, labelY);
       rCtx.restore();
     }
 
@@ -1872,14 +2160,12 @@
       rCtx.fillStyle = 'rgba(4, 12, 16, 0.22)';
       rCtx.fillRect(0, 0, w, h);
 
-      // 外枠リング
       rCtx.strokeStyle = 'rgba(0, 255, 157, 0.35)';
       rCtx.lineWidth = 2;
       rCtx.beginPath();
       rCtx.arc(cx, cy, radius, 0, Math.PI * 2);
       rCtx.stroke();
 
-      // 同心円距離グリッド
       rCtx.strokeStyle = 'rgba(0, 240, 255, 0.16)';
       rCtx.lineWidth = 1;
       for (let i = 1; i <= 3; i++) {
@@ -1888,7 +2174,6 @@
         rCtx.stroke();
       }
 
-      // 十字方位線
       rCtx.beginPath();
       rCtx.moveTo(cx - radius, cy);
       rCtx.lineTo(cx + radius, cy);
@@ -1896,18 +2181,15 @@
       rCtx.lineTo(cx, cy + radius);
       rCtx.stroke();
 
-      // 自機（中心点）
       rCtx.fillStyle = '#00f0ff';
       rCtx.beginPath();
       rCtx.arc(cx, cy, 3.5, 0, Math.PI * 2);
       rCtx.fill();
 
-      // 潜水艦スタイルの壁・障害物イラスト表示
       if (currentWallDelta > 6) {
         drawSubmarineWallBarrier(cx, cy, radius, currentWallDelta > 14);
       }
 
-      // 走査線（スイープ＋扇形の残光）
       sweepAngle = (sweepAngle + 0.048) % (Math.PI * 2);
       const sx = cx + Math.cos(sweepAngle) * radius;
       const sy = cy + Math.sin(sweepAngle) * radius;
@@ -1932,8 +2214,6 @@
       rCtx.lineTo(sx, sy);
       rCtx.stroke();
 
-      // 潜水艦ソナーの光る丸点（ブリップ）＋波紋リング描画
-      rCtx.font = '14px sans-serif';
       rCtx.textAlign = 'left';
       rCtx.textBaseline = 'middle';
 
@@ -1945,14 +2225,12 @@
         rCtx.save();
         rCtx.globalAlpha = b.alpha;
 
-        // 1. 広がるソナー波紋リング
         rCtx.strokeStyle = b.color;
         rCtx.lineWidth = 1.5;
         rCtx.beginPath();
         rCtx.arc(bx, by, b.ringRadius, 0, Math.PI * 2);
         rCtx.stroke();
 
-        // 2. 発光する丸点（コアブリップ）
         rCtx.shadowColor = b.color;
         rCtx.shadowBlur = 12;
         rCtx.fillStyle = b.color;
@@ -1960,20 +2238,19 @@
         rCtx.arc(bx, by, 5.5, 0, Math.PI * 2);
         rCtx.fill();
 
-        // 中心の白いハイライト点
         rCtx.shadowBlur = 0;
         rCtx.fillStyle = '#ffffff';
         rCtx.beginPath();
         rCtx.arc(bx, by, 2, 0, Math.PI * 2);
         rCtx.fill();
 
-        // 3. 丸点の右横に小さく人/動物/車アイコンを添える
+        rCtx.font = '14px sans-serif';
         if (b.entity === 'human') {
           rCtx.fillText('🚶', bx + 9, by - 6);
         } else if (b.entity === 'animal') {
           rCtx.fillText('🐾', bx + 9, by - 6);
         } else if (b.entity === 'vehicle') {
-          rCtx.fillText('🚗', bx + 9, by - 6);
+          rCtx.fillText(b.ttc ? `🚗 ${b.ttc}s` : '🚗', bx + 9, by - 6);
         }
 
         rCtx.restore();
