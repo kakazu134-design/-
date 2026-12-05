@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Acoustic & Doppler Sonar v1.2</title>
+  <title>AI Acoustic & Doppler Sonar v1.3</title>
   <style>
     :root {
       --bg: #060b10;
@@ -26,6 +26,20 @@
       align-items: center;
       min-height: 100vh;
       padding: 12px;
+      position: relative;
+    }
+    /* 画面全体フラッシュ警報オーバーレイ（音量0でも視覚通知） */
+    #flashOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      display: none;
+      animation: emergencyFlash 0.35s infinite alternate;
+    }
+    @keyframes emergencyFlash {
+      0% { background: rgba(255, 20, 60, 0.85); box-shadow: inset 0 0 80px #fff; }
+      100% { background: rgba(255, 255, 255, 0.9); box-shadow: inset 0 0 80px #ff143c; }
     }
     .container {
       width: 100%;
@@ -33,6 +47,8 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      position: relative;
+      z-index: 1;
     }
     header {
       display: flex;
@@ -63,7 +79,7 @@
       color: #fff;
       background: var(--warn);
       border-color: var(--warn);
-      animation: pulse 0.6s infinite alternate;
+      animation: pulse 0.5s infinite alternate;
     }
     @keyframes pulse {
       from { opacity: 1; }
@@ -87,7 +103,15 @@
       justify-content: space-between;
       align-items: center;
     }
-    /* ステータスグリッド（Wi-Fi・電池・消費電力・通信量） */
+    .lock-pill {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(0, 255, 157, 0.12);
+      border: 1px solid rgba(0, 255, 157, 0.35);
+      color: var(--approach);
+    }
+    /* ステータスグリッド */
     .telemetry-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -175,6 +199,16 @@
       background: var(--approach);
       transition: width 0.06s linear;
     }
+    .mic-info-bar {
+      background: #081018;
+      border: 1px solid #152638;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.76rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
     /* トグルスイッチ行 */
     .toggle-row {
       display: flex;
@@ -184,11 +218,13 @@
       border: 1px solid #152638;
       border-radius: 8px;
       padding: 7px 10px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      gap: 8px;
     }
     .toggle-row input[type="checkbox"] {
       width: 18px;
       height: 18px;
+      flex-shrink: 0;
       accent-color: var(--accent);
     }
     /* レーダーエリア */
@@ -248,21 +284,8 @@
       background: var(--warn);
       color: #fff;
       display: none;
-    }
-    .mic-select-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-    select {
-      flex: 1;
-      background: #081018;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 9px;
-      font-size: 0.8rem;
-      min-width: 0;
+      position: relative;
+      z-index: 10000;
     }
     .control-row {
       display: flex;
@@ -292,17 +315,19 @@
   </style>
 </head>
 <body>
+  <div id="flashOverlay"></div>
+
   <div class="container">
     <header>
-      <h1>AI ACOUSTIC SONAR v1.2</h1>
+      <h1>AI ACOUSTIC SONAR v1.3</h1>
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
-    <!-- システム・通信・電力・電池モニター -->
+    <!-- 端末・通信・電力モニター -->
     <div class="card">
       <div class="section-title">
         <span>端末・通信・電力モニター</span>
-        <button type="button" id="bleBatteryBtn" class="sub-btn" style="padding:4px 8px; font-size:0.7rem;">🎧 BLE電池読取</button>
+        <span class="lock-pill">内蔵マイク固定</span>
       </div>
       <div class="telemetry-grid">
         <div class="tele-box">
@@ -316,9 +341,9 @@
           <span class="tele-sub" id="dataDetailVal">AI読込後 0KB/分</span>
         </div>
         <div class="tele-box">
-          <span class="tele-label">電池残量 (本体 / 外部)</span>
+          <span class="tele-label">本体バッテリー残量</span>
           <span class="tele-val" id="batteryVal">取得中...</span>
-          <span class="tele-sub" id="bleBatteryVal">イヤホン: 未取得</span>
+          <span class="tele-sub" id="batterySubVal">端末本体ステータス</span>
         </div>
         <div class="tele-box">
           <span class="tele-label">推定消費電力 / 累積消費</span>
@@ -344,7 +369,7 @@
       <div class="ai-result-list" id="aiResultList">
         <div class="ai-item">
           <div class="ai-item-top">
-            <span style="color: var(--muted);">起動すると周囲の音をリアルタイム分類します</span>
+            <span style="color: var(--muted);">起動すると内蔵マイクで周囲の音を分類します</span>
             <span>--%</span>
           </div>
           <div class="ai-bar-bg"><div class="ai-bar-fill" style="width: 0%;"></div></div>
@@ -352,27 +377,30 @@
       </div>
     </div>
 
-    <!-- コントロール・自動切換え・警報設定 -->
+    <!-- コントロール・警報設定 -->
     <div class="card">
       <div class="section-title">
-        <span>マイク制御・自動切換え・警報</span>
+        <span>集音ロック・警報アクション設定</span>
       </div>
 
-      <div class="mic-select-row">
-        <select id="micSelect">
-          <option value="">既定のマイク（起動後に一覧取得）</option>
-        </select>
-        <button type="button" id="refreshMicBtn" class="sub-btn">更新</button>
+      <div class="mic-info-bar">
+        <span style="color: var(--muted);">使用マイク:</span>
+        <strong id="activeMicLabel" style="color: var(--accent);">内蔵マイク専用（BT除外）</strong>
       </div>
 
       <label class="toggle-row">
-        <span>🔄 Bluetooth接続/切断時のマイク自動切換え</span>
-        <input type="checkbox" id="autoSwitchCheck" checked />
+        <span>🚨 異常音時にサイレン＋バイブ振動警報</span>
+        <input type="checkbox" id="alarmEnableCheck" checked />
       </label>
 
       <label class="toggle-row">
-        <span>🚨 異常音時にバイブ振動＋大音量サイレン警報</span>
-        <input type="checkbox" id="alarmEnableCheck" checked />
+        <span>⚡ 画面全体の緊急フラッシュ点滅（音量0対策）</span>
+        <input type="checkbox" id="flashEnableCheck" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>🛡️ 耳元保護ソフトスタート（警報を3秒かけて徐々に増幅）</span>
+        <input type="checkbox" id="softStartCheck" checked />
       </label>
 
       <div class="btn-group">
@@ -381,7 +409,7 @@
       </div>
 
       <div class="btn-group">
-        <button type="button" id="testAlarmBtn" class="sub-btn">🔔 警報＆振動テスト</button>
+        <button type="button" id="testAlarmBtn" class="sub-btn">🔔 警報＆フラッシュテスト</button>
         <button type="button" id="stopAlarmBtn" class="alarm-stop-btn">🔇 警報を止める</button>
       </div>
 
@@ -403,7 +431,7 @@
 
       <div class="control-row">
         <div class="control-header">
-          <span>超音波出力（BTマイク時は自動で0%）</span>
+          <span>超音波出力</span>
           <span id="volVal">70%</span>
         </div>
         <input type="range" id="volSlider" min="0" max="100" step="5" value="70" />
@@ -434,13 +462,13 @@
 
     const startBtn = document.getElementById('startBtn');
     const stopBtn = document.getElementById('stopBtn');
-    const refreshMicBtn = document.getElementById('refreshMicBtn');
-    const micSelect = document.getElementById('micSelect');
-    const autoSwitchCheck = document.getElementById('autoSwitchCheck');
+    const activeMicLabel = document.getElementById('activeMicLabel');
     const alarmEnableCheck = document.getElementById('alarmEnableCheck');
+    const flashEnableCheck = document.getElementById('flashEnableCheck');
+    const softStartCheck = document.getElementById('softStartCheck');
     const testAlarmBtn = document.getElementById('testAlarmBtn');
     const stopAlarmBtn = document.getElementById('stopAlarmBtn');
-    const bleBatteryBtn = document.getElementById('bleBatteryBtn');
+    const flashOverlay = document.getElementById('flashOverlay');
 
     const stateBadge = document.getElementById('stateBadge');
     const aiModelStatus = document.getElementById('aiModelStatus');
@@ -457,7 +485,7 @@
     const dataUsageVal = document.getElementById('dataUsageVal');
     const dataDetailVal = document.getElementById('dataDetailVal');
     const batteryVal = document.getElementById('batteryVal');
-    const bleBatteryVal = document.getElementById('bleBatteryVal');
+    const batterySubVal = document.getElementById('batterySubVal');
     const powerVal = document.getElementById('powerVal');
     const powerCumVal = document.getElementById('powerCumVal');
 
@@ -484,20 +512,17 @@
     let wakeLock = null;
     let audioClassifier = null;
     let isRunning = false;
-    let isSwitchingMic = false;
-    let savedUltrasonicVol = 70;
 
     // 警報制御用
     let isAlarmPlaying = false;
     let alarmOsc = null;
     let alarmGain = null;
     let alarmInterval = null;
+    let alarmTimeout = null;
     let lastAlarmTriggerTime = 0;
 
     // 電力・通信計測用
     let batteryManager = null;
-    let startBatteryLevel = null;
-    let sessionStartTime = null;
     let cumulativeMah = 0;
     let telemetryTimer = null;
 
@@ -563,10 +588,12 @@
       return DANGER_KEYWORDS.some(k => rawName.toLowerCase().includes(k.toLowerCase()));
     }
 
-    function isBluetoothLabel(label) {
+    // Bluetoothや外部ヘッドセットを除外して内蔵マイク判定
+    function isBluetoothOrExternal(label) {
       const l = (label || '').toLowerCase();
       return l.includes('bluetooth') || l.includes('headset') || l.includes('hands-free') ||
-             l.includes('airpods') || l.includes('buds') || l.includes('wireless') || l.includes('earbuds');
+             l.includes('airpods') || l.includes('buds') || l.includes('wireless') ||
+             l.includes('earbuds') || l.includes('usb');
     }
 
     function addLog(msg) {
@@ -575,7 +602,61 @@
     }
 
     // =========================
-    // 1. Wi-Fi・通信量・電力・電池モニター
+    // 1. 内蔵マイク専用取得ロジック（BTマイク除外）
+    // =========================
+    async function getBuiltInMicStream() {
+      const baseConstraints = {
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false
+      };
+
+      // まずデバイス一覧を取得し、Bluetooth以外の内蔵マイクを特定
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const audioInputs = devices.filter(d => d.kind === 'audioinput');
+      const builtInMic = audioInputs.find(d => d.label && !isBluetoothOrExternal(d.label));
+
+      if (builtInMic && builtInMic.deviceId) {
+        return await navigator.mediaDevices.getUserMedia({
+          audio: { ...baseConstraints, deviceId: { exact: builtInMic.deviceId } }
+        });
+      }
+
+      // 初回許可前でラベルが空の場合は一度取得してからBluetoothかチェック
+      const initialStream = await navigator.mediaDevices.getUserMedia({ audio: baseConstraints });
+      const track = initialStream.getAudioTracks()[0];
+
+      if (track && isBluetoothOrExternal(track.label)) {
+        // Bluetoothマイクを掴んでしまった場合は即座に破棄し、内蔵マイクIDを探して再取得
+        initialStream.getTracks().forEach(t => t.stop());
+        const updatedDevices = await navigator.mediaDevices.enumerateDevices();
+        const internalDevice = updatedDevices.find(
+          d => d.kind === 'audioinput' && !isBluetoothOrExternal(d.label)
+        );
+        if (internalDevice && internalDevice.deviceId) {
+          return await navigator.mediaDevices.getUserMedia({
+            audio: { ...baseConstraints, deviceId: { exact: internalDevice.deviceId } }
+          });
+        }
+        throw new Error('内蔵マイクを特定できませんでした。Bluetoothの通話設定をオフにしてください。');
+      }
+
+      return initialStream;
+    }
+
+    // Bluetooth接続状態が変わっても内蔵マイク固定を維持
+    navigator.mediaDevices?.addEventListener('devicechange', async () => {
+      if (!isRunning || !micStream) return;
+      const currentTrack = micStream.getAudioTracks()[0];
+      if (!currentTrack || currentTrack.readyState === 'ended' || isBluetoothOrExternal(currentTrack.label)) {
+        addLog('デバイス変化を検知：内蔵マイクへの固定を再適用します...');
+        await stopSystem(true);
+        await startSystem();
+      }
+    });
+
+    // =========================
+    // 2. Wi-Fi・通信量・電力・電池モニター
     // =========================
     function updateNetworkInfo() {
       if (!navigator.onLine) {
@@ -633,6 +714,7 @@
           const charging = batteryManager.charging ? '⚡充電中' : '🔋放電中';
           batteryVal.textContent = `${pct}% (${charging})`;
           batteryVal.style.color = pct <= 20 && !batteryManager.charging ? 'var(--warn)' : 'var(--text)';
+          batterySubVal.textContent = batteryManager.charging ? '電源接続・長時間監視OK' : '電池駆動中';
         };
         renderBatt();
         batteryManager.addEventListener('levelchange', renderBatt);
@@ -642,45 +724,18 @@
       }
     }
 
-    // BLE機器（イヤホン等）の電池残量読み取り（GATT Battery Service）
-    bleBatteryBtn.addEventListener('click', async () => {
-      if (!navigator.bluetooth) {
-        addLog('⚠️このブラウザはWeb Bluetooth電池読取に非対応です');
-        return;
-      }
-      try {
-        addLog('BLE電池サービス対応機器を検索中...');
-        const device = await navigator.bluetooth.requestDevice({
-          filters: [{ services: ['battery_service'] }]
-        });
-        const server = await device.gatt.connect();
-        const service = await server.getPrimaryService('battery_service');
-        const char = await service.getCharacteristic('battery_level');
-        const val = await char.readValue();
-        const pct = val.getUint8(0);
-        bleBatteryVal.textContent = `外部(${device.name || 'BLE'}): ${pct}%`;
-        bleBatteryVal.style.color = 'var(--approach)';
-        addLog(`🎧 ${device.name || 'BLE機器'} の電池残量: ${pct}%`);
-      } catch (err) {
-        addLog(`BLE電池読取キャンセル/非対応: ${err.message}`);
-      }
-    });
-
     function updatePowerTelemetry() {
       if (!isRunning) {
         powerVal.textContent = '待機中 (~120mW)';
         return;
       }
-      // 稼働モジュールに応じた推定消費電力 (mW)
-      const isBt = isBluetoothLabel(micSelect.options[micSelect.selectedIndex]?.textContent);
-      const ultraActive = Number(volSlider.value) > 0 && !isBt;
+      const ultraActive = Number(volSlider.value) > 0;
       let estMw = 450; // 画面点灯 + ブラウザ基本負荷
       estMw += 380;    // YAMNet AIリアルタイム推論負荷
-      estMw += isBt ? 180 : 120; // Bluetooth通信 or 内蔵マイク
+      estMw += 120;    // 内蔵マイク集音
       if (ultraActive) estMw += 220; // 超音波スピーカー出力
-      if (isAlarmPlaying) estMw += 850; // 大音量警報＋バイブ
+      if (isAlarmPlaying) estMw += 850; // 警報＋フラッシュ＋バイブ
 
-      // 3.85V換算で1秒あたりの消費mAhを積算
       const ma = estMw / 3.85;
       cumulativeMah += ma / 3600;
 
@@ -689,12 +744,12 @@
     }
 
     // =========================
-    // 2. 異常音時の振動＆大音量サイレン警報
+    // 3. 異常音時の振動・フラッシュ・ソフトスタートサイレン警報
     // =========================
     function triggerDangerAlarm(reasonText) {
-      if (!alarmEnableCheck.checked || isAlarmPlaying) return;
+      if (isAlarmPlaying) return;
       const now = Date.now();
-      if (now - lastAlarmTriggerTime < 6000) return; // 連続誤作動クールダウン
+      if (now - lastAlarmTriggerTime < 6000) return;
       lastAlarmTriggerTime = now;
 
       isAlarmPlaying = true;
@@ -703,19 +758,32 @@
       stopAlarmBtn.style.display = 'block';
       addLog(`🚨緊急警報発動: ${reasonText}`);
 
-      // バイブレーション（長・短・長の緊急パターン）
-      if ('vibrate' in navigator) {
+      // 1. 画面全体フラッシュ点滅（サウンド0でも視覚で即通知）
+      if (flashEnableCheck.checked) {
+        flashOverlay.style.display = 'block';
+      }
+
+      // 2. バイブレーション（サウンド0でも振動で通知）
+      if (alarmEnableCheck.checked && 'vibrate' in navigator) {
         navigator.vibrate([600, 200, 600, 200, 1000, 300, 600, 200, 1000]);
       }
 
-      // Web Audio API で大音量サイレン生成（2800Hz〜3600Hzの耳に通りやすい警報音）
-      if (audioCtx) {
+      // 3. 耳元保護ソフトスタート付きサイレン警報
+      if (alarmEnableCheck.checked && audioCtx) {
         try {
+          const currentTime = audioCtx.currentTime;
           alarmOsc = audioCtx.createOscillator();
           alarmGain = audioCtx.createGain();
           alarmOsc.type = 'sawtooth';
-          alarmOsc.frequency.setValueAtTime(2800, audioCtx.currentTime);
-          alarmGain.gain.setValueAtTime(1.0, audioCtx.currentTime); // 最大出力
+          alarmOsc.frequency.setValueAtTime(2800, currentTime);
+
+          if (softStartCheck.checked) {
+            // イヤホン装着中の鼓膜保護：0.05から3秒かけて1.0へ滑らかに増幅
+            alarmGain.gain.setValueAtTime(0.05, currentTime);
+            alarmGain.gain.linearRampToValueAtTime(1.0, currentTime + 3.0);
+          } else {
+            alarmGain.gain.setValueAtTime(1.0, currentTime);
+          }
 
           alarmOsc.connect(alarmGain);
           alarmGain.connect(audioCtx.destination);
@@ -728,23 +796,26 @@
             alarmOsc.frequency.setValueAtTime(high ? 3500 : 2600, audioCtx.currentTime);
             if ('vibrate' in navigator) navigator.vibrate(400);
           }, 350);
-
-          // 5秒後に自動停止（手動でも即時停止可能）
-          setTimeout(() => stopDangerAlarm(), 5000);
         } catch (e) {
-          isAlarmPlaying = false;
+          // 音声再生失敗時もフラッシュ・バイブは継続
         }
       }
+
+      // 6秒後に自動停止（手動ボタンでも即時停止可能）
+      alarmTimeout = setTimeout(() => stopDangerAlarm(), 6000);
     }
 
     function stopDangerAlarm() {
+      if (alarmTimeout) { clearTimeout(alarmTimeout); alarmTimeout = null; }
       if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
       if (alarmOsc) { try { alarmOsc.stop(); } catch (e) {} alarmOsc.disconnect(); alarmOsc = null; }
       if (alarmGain) { alarmGain.disconnect(); alarmGain = null; }
       if ('vibrate' in navigator) navigator.vibrate(0);
 
+      flashOverlay.style.display = 'none';
       isAlarmPlaying = false;
       stopAlarmBtn.style.display = 'none';
+
       if (isRunning) {
         stateBadge.textContent = 'ACTIVE';
         stateBadge.className = 'badge active';
@@ -760,103 +831,12 @@
         audioCtx = new AudioContextClass();
       }
       if (audioCtx.state === 'suspended') await audioCtx.resume();
-      triggerDangerAlarm('手動警報テスト');
+      triggerDangerAlarm('手動警報＆フラッシュテスト');
     });
 
     stopAlarmBtn.addEventListener('click', () => {
       stopDangerAlarm();
       addLog('警報を手動停止しました');
-    });
-
-    // =========================
-    // 3. マイク自動切換えロジック
-    // =========================
-    async function loadAudioDevices(requestPermissionFirst = false) {
-      try {
-        if (requestPermissionFirst) {
-          const tempStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          tempStream.getTracks().forEach(t => t.stop());
-        }
-        const devices = await navigator.mediaDevices.enumerateDevices();
-        const audioInputs = devices.filter(d => d.kind === 'audioinput');
-        const prevSelectedId = micSelect.value;
-
-        micSelect.innerHTML = '';
-        if (audioInputs.length === 0) {
-          micSelect.innerHTML = '<option value="">マイク未検出</option>';
-          return audioInputs;
-        }
-
-        audioInputs.forEach((device, idx) => {
-          const opt = document.createElement('option');
-          opt.value = device.deviceId;
-          opt.textContent = device.label || `マイク ${idx + 1}`;
-          micSelect.appendChild(opt);
-        });
-
-        // 自動切換えONの場合：Bluetoothマイクがあれば優先選択、無ければ既定へ戻す
-        if (autoSwitchCheck.checked) {
-          const btDevice = audioInputs.find(d => isBluetoothLabel(d.label));
-          if (btDevice) {
-            micSelect.value = btDevice.deviceId;
-          } else {
-            micSelect.value = audioInputs[0].deviceId;
-          }
-        } else if ([...micSelect.options].some(o => o.value === prevSelectedId)) {
-          micSelect.value = prevSelectedId;
-        }
-
-        applyMicModeOptimization();
-        return audioInputs;
-      } catch (e) {
-        addLog(`マイク一覧取得エラー: ${e.message}`);
-        return [];
-      }
-    }
-
-    function applyMicModeOptimization() {
-      const selectedLabel = micSelect.options[micSelect.selectedIndex]?.textContent || '';
-      const isBt = isBluetoothLabel(selectedLabel);
-      if (isBt) {
-        if (Number(volSlider.value) > 0) {
-          savedUltrasonicVol = Number(volSlider.value);
-          volSlider.value = 0;
-          volVal.textContent = '0% (BT自動オフ)';
-          if (gainNode && audioCtx) gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
-        }
-      } else {
-        if (Number(volSlider.value) === 0 && savedUltrasonicVol > 0) {
-          volSlider.value = savedUltrasonicVol;
-          volVal.textContent = `${savedUltrasonicVol}%`;
-          if (gainNode && audioCtx) gainNode.gain.setValueAtTime(savedUltrasonicVol / 100, audioCtx.currentTime);
-        }
-      }
-    }
-
-    // Bluetoothの接続・切断を検知して稼働中でもシームレスに自動切換え
-    navigator.mediaDevices?.addEventListener('devicechange', async () => {
-      if (isSwitchingMic) return;
-      const oldId = micSelect.value;
-      await loadAudioDevices(false);
-      const newId = micSelect.value;
-
-      if (autoSwitchCheck.checked && isRunning && oldId !== newId) {
-        isSwitchingMic = true;
-        const newLabel = micSelect.options[micSelect.selectedIndex]?.textContent || '別マイク';
-        addLog(`🔄 デバイス変化検知：マイクを「${newLabel}」へ自動切換え中...`);
-        await stopSystem(true);
-        await startSystem();
-        isSwitchingMic = false;
-      }
-    });
-
-    refreshMicBtn.addEventListener('click', () => loadAudioDevices(true));
-    micSelect.addEventListener('change', async () => {
-      applyMicModeOptimization();
-      if (isRunning) {
-        await stopSystem(true);
-        await startSystem();
-      }
     });
 
     // =========================
@@ -866,7 +846,7 @@
       if ('mediaSession' in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: 'AI防犯音響ソナー監視中',
-          artist: 'YAMNet Acoustic Monitor',
+          artist: '内蔵マイク専用モード',
           album: 'Active Security'
         });
         navigator.mediaSession.playbackState = 'playing';
@@ -901,7 +881,6 @@
 
     volSlider.addEventListener('input', () => {
       const v = Number(volSlider.value);
-      if (v > 0) savedUltrasonicVol = v;
       volVal.textContent = `${v}%`;
       if (gainNode && audioCtx) {
         gainNode.gain.setValueAtTime(v / 100, audioCtx.currentTime);
@@ -960,7 +939,6 @@
         `;
       }).join('');
 
-      // 警戒音を一定以上の確信度で検知したら振動＋大音量警報
       if (isDangerSound(top.categoryName) && top.score >= 0.38 && !isAlarmPlaying) {
         triggerDangerAlarm(`${formatLabel(top.categoryName)} [${Math.round(top.score * 100)}%]`);
       }
@@ -971,22 +949,11 @@
         startBtn.disabled = true;
         await initAudioClassifier();
 
-        const selectedDeviceId = micSelect.value;
-        const audioConstraints = {
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false
-        };
-        if (selectedDeviceId) {
-          audioConstraints.deviceId = { exact: selectedDeviceId };
-        }
-
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
-        await loadAudioDevices(false);
-
+        micStream = await getBuiltInMicStream();
         const activeTrack = micStream.getAudioTracks()[0];
         if (activeTrack) {
-          addLog(`集音マイク稼働: ${activeTrack.label}`);
+          activeMicLabel.textContent = activeTrack.label || '端末内蔵マイク';
+          addLog(`内蔵マイクで集音開始: ${activeTrack.label || '内蔵マイク'}`);
         }
 
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -1015,7 +982,7 @@
         analyser.smoothingTimeConstant = 0.45;
         source.connect(analyser);
 
-        // AI音源分類（警報再生中は誤検知防止のため推論スキップ）
+        // AI音源分類
         scriptNode = audioCtx.createScriptProcessor(16384, 1, 1);
         muteGain = audioCtx.createGain();
         muteGain.gain.value = 0;
@@ -1040,7 +1007,6 @@
         setupMediaSession();
 
         isRunning = true;
-        sessionStartTime = Date.now();
         resetCalibration();
         stopBtn.disabled = false;
         stateBadge.textContent = 'ACTIVE';
@@ -1254,7 +1220,6 @@
     updateNetworkInfo();
     updateDataUsage();
     initBatteryMonitor();
-    loadAudioDevices(false);
     drawRadar();
 
     navigator.connection?.addEventListener('change', updateNetworkInfo);
