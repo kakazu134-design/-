@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Acoustic & Doppler Sonar v1.6</title>
+  <title>AI Acoustic & Doppler Sonar v1.7</title>
   <style>
     :root {
       --bg: #060b10;
@@ -240,13 +240,13 @@
     }
     canvas#radarCanvas {
       width: 100%;
-      max-width: 260px;
+      max-width: 270px;
       aspect-ratio: 1 / 1;
       display: block;
     }
     canvas#spectrumCanvas {
       width: 100%;
-      height: 72px;
+      height: 70px;
       margin-top: 6px;
       background: #04080c;
       border-radius: 6px;
@@ -395,7 +395,7 @@
       border: 1px solid #152638;
       border-radius: 8px;
       padding: 7px 10px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -499,11 +499,11 @@
 
   <div class="container">
     <header>
-      <h1>AI ACOUSTIC SONAR v1.6</h1>
+      <h1>AI ACOUSTIC SONAR v1.7</h1>
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
-    <!-- ① 最上段：超音波ドップラー＆対象・壁エコーソナー -->
+    <!-- ① 最上段：潜水艦スタイル・アクティブ＆AI対象識別ソナー -->
     <div class="card">
       <div class="section-title">
         <span>📡 アクティブ＆AI対象識別ソナー</span>
@@ -532,8 +532,8 @@
       </div>
 
       <div class="radar-wrap">
-        <canvas id="radarCanvas" width="360" height="360"></canvas>
-        <canvas id="spectrumCanvas" width="480" height="80"></canvas>
+        <canvas id="radarCanvas" width="380" height="380"></canvas>
+        <canvas id="spectrumCanvas" width="480" height="75"></canvas>
       </div>
 
       <div class="status-bar">
@@ -624,7 +624,10 @@
 
       <div class="mic-info-bar">
         <span style="color: var(--muted);">集音: <strong id="activeMicLabel" style="color: var(--accent);">内蔵マイク</strong></span>
-        <span style="color: var(--muted);">出力: <strong id="outputRouteLabel" style="color: var(--text);">確認中...</strong></span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <strong id="outputRouteLabel" style="color: var(--text);">🔊 本体スピーカー</strong>
+          <button type="button" id="toggleOutputModeBtn" class="sub-btn" style="padding:3px 7px; font-size:0.68rem;">手動切替</button>
+        </div>
       </div>
 
       <label class="toggle-row highlight">
@@ -746,6 +749,7 @@
     const recalEchoBtn = document.getElementById('recalEchoBtn');
     const activeMicLabel = document.getElementById('activeMicLabel');
     const outputRouteLabel = document.getElementById('outputRouteLabel');
+    const toggleOutputModeBtn = document.getElementById('toggleOutputModeBtn');
     const pocketModeCheck = document.getElementById('pocketModeCheck');
     const earphoneModeCheck = document.getElementById('earphoneModeCheck');
     const alarmEnableCheck = document.getElementById('alarmEnableCheck');
@@ -837,7 +841,8 @@
     let isCalibrated = false;
     let calibrationFrames = 0;
     let blips = [];
-    let currentEntityType = 'none'; // 'human' | 'animal' | 'vehicle' | 'none'
+    let currentEntityType = 'none';
+    let lastAiBlipTime = 0;
 
     const JP_LABELS = {
       'Speech': '話し声・会話',
@@ -898,7 +903,6 @@
       'Tire squeal': 'タイヤのスキール音'
     };
 
-    // 対象カテゴリ判定キーワード
     const HUMAN_KEYWORDS = [
       'Speech', 'Conversation', 'Whispering', 'Screaming', 'Crying', 'Laughter',
       'Footsteps', 'Walk', 'Run', 'Breathing', 'Pant', 'Gasp', 'Cough', 'Sneeze',
@@ -931,6 +935,49 @@
       return JP_LABELS[rawName] || rawName;
     }
 
+    // ★修正版：Android内蔵の「Headset earpiece（受話口）」を除外して本物の外部イヤホンだけを判定
+    function isGenuineExternalAudio(label) {
+      const l = (label || '').toLowerCase();
+      if (!l) return false;
+      // Android内蔵の受話口・内蔵スピーカーは除外
+      if (l.includes('earpiece') || l.includes('speakerphone') || l.includes('built-in') || l.includes('internal')) {
+        return false;
+      }
+      return (
+        l.includes('bluetooth') ||
+        l.includes('a2dp') ||
+        l.includes('airpods') ||
+        l.includes('buds') ||
+        l.includes('wired headset') ||
+        l.includes('wired headphones') ||
+        l.includes('headphone') ||
+        l.includes('earbuds') ||
+        l.includes('usb audio') ||
+        l.includes('wireless')
+      );
+    }
+
+    function applyOutputRouteState(connected) {
+      isEarphoneConnected = connected;
+      if (connected) {
+        outputRouteLabel.textContent = '🎧 イヤホン接続中';
+        outputRouteLabel.style.color = 'var(--approach)';
+        if (gainNode && audioCtx) gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+      } else {
+        outputRouteLabel.textContent = '🔊 本体スピーカー';
+        outputRouteLabel.style.color = 'var(--text)';
+        if (gainNode && audioCtx && !pocketModeCheck.checked) {
+          gainNode.gain.setValueAtTime(Number(volSlider.value) / 100, audioCtx.currentTime);
+        }
+      }
+      updatePowerTelemetry();
+    }
+
+    toggleOutputModeBtn.addEventListener('click', () => {
+      applyOutputRouteState(!isEarphoneConnected);
+      addLog(`出力モードを手動切替しました: ${isEarphoneConnected ? '🎧 イヤホン' : '🔊 本体スピーカー'}`);
+    });
+
     function classifyEntityCategory(categories) {
       for (const cat of categories) {
         const lower = cat.categoryName.toLowerCase();
@@ -940,16 +987,29 @@
         if (cat.score < 0.22) continue;
 
         if (VEHICLE_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) {
-          return { type: 'vehicle', icon: '🚗', title: '車・バイク接近', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)` };
+          return { type: 'vehicle', icon: '🚗', title: '車・バイク接近', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)`, score: cat.score };
         }
         if (ANIMAL_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) {
-          return { type: 'animal', icon: '🐾', title: '動物の気配・鳴き声', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)` };
+          return { type: 'animal', icon: '🐾', title: '動物の気配・鳴き声', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)`, score: cat.score };
         }
         if (HUMAN_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) {
-          return { type: 'human', icon: '🚶', title: '人の気配・足音・声', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)` };
+          return { type: 'human', icon: '🚶', title: '人の気配・足音・声', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)`, score: cat.score };
         }
       }
-      return { type: 'none', icon: '📡', title: '特定対象なし', detail: '人・動物・車の反応なし' };
+      return { type: 'none', icon: '📡', title: '特定対象なし', detail: '人・動物・車の反応なし', score: 0 };
+    }
+
+    // 潜水艦ソナー用ブリップ（光る丸点）追加ヘルパー
+    function spawnSubmarineBlip(distRatio, color, entityType) {
+      blips.push({
+        angle: sweepAngle,
+        dist: Math.max(0.16, Math.min(0.88, distRatio)),
+        alpha: 1.0,
+        ringRadius: 5,
+        color: color,
+        entity: entityType
+      });
+      if (blips.length > 24) blips.shift();
     }
 
     function updateEntityCard(categories) {
@@ -963,6 +1023,17 @@
       if (res.type === 'human') entityCard.classList.add('detected-human');
       else if (res.type === 'animal') entityCard.classList.add('detected-animal');
       else if (res.type === 'vehicle') entityCard.classList.add('detected-vehicle');
+
+      // AIが対象音を検知した時も潜水艦レーダーに丸点をプロット
+      if (res.type !== 'none') {
+        const now = Date.now();
+        if (now - lastAiBlipTime > 450) {
+          const colorMap = { human: '#ff3b5c', animal: '#ffb800', vehicle: '#00f0ff' };
+          const distByConfidence = Math.max(0.22, Math.min(0.85, 1.0 - res.score * 0.75));
+          spawnSubmarineBlip(distByConfidence, colorMap[res.type] || '#00ff9d', res.type);
+          lastAiBlipTime = now;
+        }
+      }
     }
 
     function isDangerSound(rawName) {
@@ -973,13 +1044,6 @@
         }
       }
       return DANGER_KEYWORDS.some(k => lower.includes(k.toLowerCase()));
-    }
-
-    function isBluetoothOrExternal(label) {
-      const l = (label || '').toLowerCase();
-      return l.includes('bluetooth') || l.includes('headset') || l.includes('hands-free') ||
-             l.includes('headphone') || l.includes('airpods') || l.includes('buds') ||
-             l.includes('wireless') || l.includes('earbuds') || l.includes('earphone') || l.includes('usb');
     }
 
     function addLog(msg) {
@@ -1018,22 +1082,10 @@
     async function detectAudioOutputRoute() {
       try {
         const devices = await navigator.mediaDevices.enumerateDevices();
-        const hasExternal = devices.some(d => isBluetoothOrExternal(d.label));
-        isEarphoneConnected = hasExternal;
-
-        if (hasExternal) {
-          outputRouteLabel.textContent = '🎧 イヤホン接続中';
-          outputRouteLabel.style.color = 'var(--approach)';
-          if (gainNode && audioCtx) gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
-        } else {
-          outputRouteLabel.textContent = '🔊 本体スピーカー';
-          outputRouteLabel.style.color = 'var(--text)';
-          if (gainNode && audioCtx && !pocketModeCheck.checked) {
-            gainNode.gain.setValueAtTime(Number(volSlider.value) / 100, audioCtx.currentTime);
-          }
-        }
+        const hasExternal = devices.some(d => isGenuineExternalAudio(d.label));
+        applyOutputRouteState(hasExternal);
       } catch (e) {
-        outputRouteLabel.textContent = '標準出力';
+        applyOutputRouteState(false);
       }
     }
 
@@ -1046,7 +1098,7 @@
 
       const devices = await navigator.mediaDevices.enumerateDevices();
       const audioInputs = devices.filter(d => d.kind === 'audioinput');
-      const builtInMic = audioInputs.find(d => d.label && !isBluetoothOrExternal(d.label));
+      const builtInMic = audioInputs.find(d => d.label && !isGenuineExternalAudio(d.label));
 
       if (builtInMic && builtInMic.deviceId) {
         return await navigator.mediaDevices.getUserMedia({
@@ -1057,11 +1109,11 @@
       const initialStream = await navigator.mediaDevices.getUserMedia({ audio: baseConstraints });
       const track = initialStream.getAudioTracks()[0];
 
-      if (track && isBluetoothOrExternal(track.label)) {
+      if (track && isGenuineExternalAudio(track.label)) {
         initialStream.getTracks().forEach(t => t.stop());
         const updatedDevices = await navigator.mediaDevices.enumerateDevices();
         const internalDevice = updatedDevices.find(
-          d => d.kind === 'audioinput' && !isBluetoothOrExternal(d.label)
+          d => d.kind === 'audioinput' && !isGenuineExternalAudio(d.label)
         );
         if (internalDevice && internalDevice.deviceId) {
           return await navigator.mediaDevices.getUserMedia({
@@ -1075,15 +1127,17 @@
     }
 
     navigator.mediaDevices?.addEventListener('devicechange', async () => {
+      const prevState = isEarphoneConnected;
       await detectAudioOutputRoute();
+      if (prevState !== isEarphoneConnected) {
+        addLog(isEarphoneConnected ? '🎧 外部イヤホン接続を検出しました' : '🔊 本体スピーカー出力に切り替わりました');
+      }
       if (!isRunning || !micStream) return;
       const currentTrack = micStream.getAudioTracks()[0];
-      if (!currentTrack || currentTrack.readyState === 'ended' || isBluetoothOrExternal(currentTrack.label)) {
-        addLog('デバイス変化検知：内蔵マイク固定を維持し再接続します...');
+      if (!currentTrack || currentTrack.readyState === 'ended' || isGenuineExternalAudio(currentTrack.label)) {
+        addLog('内蔵マイク固定を維持し再接続します...');
         await stopSystem(true);
         await startSystem();
-      } else {
-        addLog(isEarphoneConnected ? '🎧 イヤホン接続を検出（警報はイヤホン越しに通知します）' : '🔊 本体スピーカー出力に戻りました');
       }
     });
 
@@ -1307,7 +1361,6 @@
     }
 
     testAlarmBtn.addEventListener('click', async () => {
-      await detectAudioOutputRoute();
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContextClass();
@@ -1412,7 +1465,6 @@
     function renderAiResults(categories) {
       if (!categories || categories.length === 0) return;
 
-      // 人・動物・車アイコンカードの更新
       updateEntityCard(categories);
 
       aiResultList.innerHTML = categories.map(cat => {
@@ -1619,7 +1671,7 @@
         baselineLeft = baselineLeft * 0.96 + leftEnergy * 0.04;
         baselineRight = baselineRight * 0.96 + rightEnergy * 0.04;
 
-        // 壁・障害物エコー判定（開放空間基準からの反射音圧上昇を計測）
+        // 壁・障害物エコー判定
         if (isSonarEmitting) {
           currentWallDelta = carrierPeak - baselineCarrierEcho;
           wallEchoCard.className = 'entity-box';
@@ -1659,13 +1711,11 @@
           motionStatus.style.color = isApproaching ? 'var(--approach)' : 'var(--recede)';
 
           const normDist = Math.max(0.18, Math.min(0.88, 1 - (totalDiff / (threshold * 4))));
-          blips.push({
-            angle: sweepAngle,
-            dist: normDist,
-            alpha: 1.0,
-            color: isApproaching ? '#00ff9d' : '#ffb800',
-            entity: currentEntityType
-          });
+          spawnSubmarineBlip(
+            normDist,
+            isApproaching ? '#00ff9d' : '#ffb800',
+            currentEntityType
+          );
         } else {
           if (pocketModeCheck.checked) {
             motionStatus.textContent = '移動モード(超音波停止)';
@@ -1683,6 +1733,7 @@
       animId = requestAnimationFrame(loop);
     }
 
+    // 潜水艦ソナースタイルのレーダー描画（光る丸点＋波紋リング＋対象アイコン）
     function drawRadar() {
       const w = radarCanvas.width;
       const h = radarCanvas.height;
@@ -1690,25 +1741,39 @@
       const cy = h / 2;
       const radius = w * 0.44;
 
-      rCtx.fillStyle = 'rgba(6, 11, 16, 0.28)';
+      // 残像フェード（潜水艦ソナー特有の残光効果）
+      rCtx.fillStyle = 'rgba(4, 12, 16, 0.22)';
       rCtx.fillRect(0, 0, w, h);
 
-      // 同心円グリッド
-      rCtx.strokeStyle = '#163046';
+      // 外枠リング
+      rCtx.strokeStyle = 'rgba(0, 255, 157, 0.35)';
+      rCtx.lineWidth = 2;
+      rCtx.beginPath();
+      rCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+      rCtx.stroke();
+
+      // 同心円距離グリッド
+      rCtx.strokeStyle = 'rgba(0, 240, 255, 0.16)';
       rCtx.lineWidth = 1;
-      for (let i = 1; i <= 4; i++) {
+      for (let i = 1; i <= 3; i++) {
         rCtx.beginPath();
         rCtx.arc(cx, cy, (radius / 4) * i, 0, Math.PI * 2);
         rCtx.stroke();
       }
 
-      // 十字線
+      // 十字方位線
       rCtx.beginPath();
       rCtx.moveTo(cx - radius, cy);
       rCtx.lineTo(cx + radius, cy);
       rCtx.moveTo(cx, cy - radius);
       rCtx.lineTo(cx, cy + radius);
       rCtx.stroke();
+
+      // 自機（中心点）
+      rCtx.fillStyle = '#00f0ff';
+      rCtx.beginPath();
+      rCtx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+      rCtx.fill();
 
       // 壁・障害物エコーが検出されている場合、レーダー前方に壁アーチを描画
       if (currentWallDelta > 6) {
@@ -1720,25 +1785,36 @@
         rCtx.stroke();
       }
 
-      // 走査線（スイープ）
-      sweepAngle = (sweepAngle + 0.05) % (Math.PI * 2);
+      // 走査線（スイープ＋扇形の残光）
+      sweepAngle = (sweepAngle + 0.048) % (Math.PI * 2);
       const sx = cx + Math.cos(sweepAngle) * radius;
       const sy = cy + Math.sin(sweepAngle) * radius;
 
+      // スイープ扇形グラデーション
+      rCtx.save();
+      rCtx.beginPath();
+      rCtx.moveTo(cx, cy);
+      rCtx.arc(cx, cy, radius, sweepAngle - 0.35, sweepAngle);
+      rCtx.closePath();
+      rCtx.fillStyle = 'rgba(0, 255, 157, 0.09)';
+      rCtx.fill();
+      rCtx.restore();
+
+      // スイープメインライン
       const grad = rCtx.createLinearGradient(cx, cy, sx, sy);
-      grad.addColorStop(0, 'rgba(0, 240, 255, 0.05)');
-      grad.addColorStop(1, 'rgba(0, 240, 255, 0.85)');
+      grad.addColorStop(0, 'rgba(0, 255, 157, 0.1)');
+      grad.addColorStop(1, 'rgba(0, 255, 157, 0.95)');
 
       rCtx.strokeStyle = grad;
-      rCtx.lineWidth = 3;
+      rCtx.lineWidth = 2.5;
       rCtx.beginPath();
       rCtx.moveTo(cx, cy);
       rCtx.lineTo(sx, sy);
       rCtx.stroke();
 
-      // 検知ブリップ＆人/動物/車アイコン描画
-      rCtx.font = '18px sans-serif';
-      rCtx.textAlign = 'center';
+      // 潜水艦ソナーの光る丸点（ブリップ）＋波紋リング描画
+      rCtx.font = '14px sans-serif';
+      rCtx.textAlign = 'left';
       rCtx.textBaseline = 'middle';
 
       for (let i = blips.length - 1; i >= 0; i--) {
@@ -1746,21 +1822,44 @@
         const bx = cx + Math.cos(b.angle) * (radius * b.dist);
         const by = cy + Math.sin(b.angle) * (radius * b.dist);
 
+        rCtx.save();
         rCtx.globalAlpha = b.alpha;
+
+        // 1. 広がるソナー波紋リング
+        rCtx.strokeStyle = b.color;
+        rCtx.lineWidth = 1.5;
+        rCtx.beginPath();
+        rCtx.arc(bx, by, b.ringRadius, 0, Math.PI * 2);
+        rCtx.stroke();
+
+        // 2. 発光する丸点（コアブリップ）
+        rCtx.shadowColor = b.color;
+        rCtx.shadowBlur = 12;
+        rCtx.fillStyle = b.color;
+        rCtx.beginPath();
+        rCtx.arc(bx, by, 5.5, 0, Math.PI * 2);
+        rCtx.fill();
+
+        // 中心の白いハイライト点
+        rCtx.shadowBlur = 0;
+        rCtx.fillStyle = '#ffffff';
+        rCtx.beginPath();
+        rCtx.arc(bx, by, 2, 0, Math.PI * 2);
+        rCtx.fill();
+
+        // 3. 丸点の右横に小さく人/動物/車アイコンを添える
         if (b.entity === 'human') {
-          rCtx.fillText('🚶', bx, by);
+          rCtx.fillText('🚶', bx + 9, by - 6);
         } else if (b.entity === 'animal') {
-          rCtx.fillText('🐾', bx, by);
+          rCtx.fillText('🐾', bx + 9, by - 6);
         } else if (b.entity === 'vehicle') {
-          rCtx.fillText('🚗', bx, by);
-        } else {
-          rCtx.fillStyle = b.color;
-          rCtx.beginPath();
-          rCtx.arc(bx, by, 6, 0, Math.PI * 2);
-          rCtx.fill();
+          rCtx.fillText('🚗', bx + 9, by - 6);
         }
 
-        b.alpha -= 0.018;
+        rCtx.restore();
+
+        b.ringRadius += 0.45;
+        b.alpha -= 0.014;
         if (b.alpha <= 0) blips.splice(i, 1);
       }
       rCtx.globalAlpha = 1.0;
