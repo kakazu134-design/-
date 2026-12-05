@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Acoustic & Directional Sonar v2.1</title>
+  <title>AI Acoustic & Gemini Sonar v2.2</title>
   <style>
     :root {
       --bg: #060b10;
@@ -124,7 +124,7 @@
       gap: 8px;
     }
     h1 {
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       letter-spacing: 0.04em;
       color: var(--accent);
       white-space: nowrap;
@@ -189,6 +189,47 @@
       border: 1px solid rgba(0, 255, 157, 0.35);
       color: var(--approach);
       flex-shrink: 0;
+    }
+    /* Gemini二次判定カード */
+    .gemini-box {
+      width: 100%;
+      background: #081018;
+      border: 1px solid #1b3146;
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .gemini-box.analyzing {
+      border-color: var(--accent);
+      background: rgba(0, 240, 255, 0.08);
+    }
+    .gemini-box.confirmed-danger {
+      border-color: var(--warn);
+      background: rgba(255, 59, 92, 0.18);
+    }
+    .gemini-box.false-alarm {
+      border-color: var(--approach);
+      background: rgba(0, 255, 157, 0.10);
+    }
+    .gemini-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .gemini-body {
+      font-size: 0.78rem;
+      color: #fff;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .gemini-reason {
+      font-size: 0.68rem;
+      color: var(--muted);
+      line-height: 1.35;
     }
     /* 方位インジケーター（前・後ろ・右・左） */
     .direction-bar {
@@ -572,16 +613,25 @@
       flex-wrap: wrap;
       gap: 6px;
     }
-    .vol-tip {
-      font-size: 0.67rem;
-      color: var(--approach);
-      background: rgba(0, 255, 157, 0.08);
-      border: 1px solid rgba(0, 255, 157, 0.25);
-      border-radius: 6px;
-      padding: 6px 8px;
-      line-height: 1.4;
+    .gas-input-row {
+      display: flex;
+      gap: 6px;
+      width: 100%;
     }
-    /* トグルスイッチ行 */
+    .gas-url-input {
+      flex: 1;
+      min-width: 0;
+      background: #060b10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 9px;
+      color: #fff;
+      font-size: 0.74rem;
+    }
+    .gas-url-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
     .toggle-row {
       width: 100%;
       min-width: 0;
@@ -665,7 +715,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 10px;
-      height: 90px;
+      height: 95px;
       overflow-y: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.7rem;
@@ -694,7 +744,7 @@
 
   <div class="container">
     <header>
-      <h1>AI DIRECTIONAL SONAR v2.1</h1>
+      <h1>AI GEMINI SONAR v2.2</h1>
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
@@ -723,6 +773,16 @@
           <span class="ttc-num" id="ttcNum">--</span>
           <span class="ttc-unit" id="ttcUnit">接近予測</span>
         </div>
+      </div>
+
+      <!-- Gemini 二次精密判定ステータスカード -->
+      <div class="gemini-box" id="geminiBox">
+        <div class="gemini-header">
+          <span style="color: var(--accent);">✨ Gemini AI 二次精密判定（誤報フィルタ）</span>
+          <span id="geminiBadge" style="color: var(--muted);">GAS未設定</span>
+        </div>
+        <div class="gemini-body" id="geminiVerdictText">異常検知時に3.5秒の音声を自動送信して精密分析します</div>
+        <div class="gemini-reason" id="geminiReasonText">風切り音・環境ノイズは誤報として自動除外されます</div>
       </div>
 
       <!-- 人・動物・車アイコン ＆ 壁・障害物エコー表示 -->
@@ -765,10 +825,38 @@
       </div>
     </div>
 
-    <!-- ② AIリアルタイム音源識別パネル -->
+    <!-- ② GAS ＋ Gemini クラウド精密判定設定パネル -->
     <div class="card">
       <div class="section-title">
-        <span>AI リアルタイム音源識別 (521種)</span>
+        <span>☁️ GAS ＋ Gemini 二次精密判定・緊急通知設定</span>
+        <span class="lock-pill" id="gasConnPill">未接続</span>
+      </div>
+
+      <div class="gas-input-row">
+        <input type="url" id="gasUrlInput" class="gas-url-input" placeholder="https://script.google.com/macros/s/..../exec" />
+        <button type="button" id="saveGasUrlBtn" class="sub-btn" style="white-space:nowrap;">保存</button>
+      </div>
+
+      <label class="toggle-row highlight">
+        <span>🧠 異常検知時に音声をGAS経由でGeminiへ送り精密判定＆通知</span>
+        <input type="checkbox" id="geminiVerifyCheck" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>📍 緊急通報メールにGPS現在地（GoogleマップURL）を添付</span>
+        <input type="checkbox" id="gpsAttachCheck" checked />
+      </label>
+
+      <div class="btn-group">
+        <button type="button" id="testGasBtn" class="sub-btn">📤 録音＆Gemini判定テスト</button>
+        <button type="button" id="stopAlarmBtn" class="alarm-stop-btn">🔇 警報を止める</button>
+      </div>
+    </div>
+
+    <!-- ③ AIリアルタイム音源識別パネル -->
+    <div class="card">
+      <div class="section-title">
+        <span>AI 1次リアルタイム音源識別 (521種)</span>
         <span id="aiModelStatus" style="color: var(--muted); font-weight: normal; flex-shrink: 0;">未読込</span>
       </div>
 
@@ -789,7 +877,7 @@
       </div>
     </div>
 
-    <!-- ③ 端末・通信・電力・残り稼働時間モニター -->
+    <!-- ④ 端末・通信・電力・残り稼働時間モニター -->
     <div class="card">
       <div class="section-title">
         <span>端末・通信・電力モニター</span>
@@ -834,14 +922,10 @@
       </div>
     </div>
 
-    <!-- ④ コントロール・イヤホン通知・警報設定 -->
+    <!-- ⑤ コントロール・イヤホン通知・警報設定 -->
     <div class="card">
       <div class="section-title">
         <span>屋外誤反応防止・音楽同時再生・警報設定</span>
-      </div>
-
-      <div class="vol-tip">
-        🎵 <strong>音楽同時再生＆屋外最適化済み：</strong>音楽アプリの再生を止めないようオーディオフォーカス制御を解除しました。屋外での風切り音・衣擦れによる過剰反応も抑制しています。
       </div>
 
       <div class="mic-info-bar">
@@ -887,11 +971,6 @@
         <input type="checkbox" id="softStartCheck" checked />
       </label>
 
-      <div class="btn-group">
-        <button type="button" id="testAlarmBtn" class="sub-btn">🔔 方位＆大音量音声テスト</button>
-        <button type="button" id="stopAlarmBtn" class="alarm-stop-btn">🔇 警報を止める</button>
-      </div>
-
       <div class="control-row">
         <div class="control-header">
           <span>集音ゲイン増幅（屋外は1.0倍推奨 / 屋内微小音は3〜5倍）</span>
@@ -935,6 +1014,7 @@
     // 0. 初回端末パスワード認証 (kakazudesu)
     // =========================
     const AUTH_STORAGE_KEY = 'ai_sonar_device_unlocked_v1';
+    const GAS_URL_STORAGE_KEY = 'ai_sonar_gas_webapp_url_v1';
     const PASSCODE = 'kakazudesu';
     const authOverlay = document.getElementById('authOverlay');
     const authInput = document.getElementById('authInput');
@@ -955,9 +1035,7 @@
     function attemptUnlock() {
       const val = (authInput.value || '').trim();
       if (val === PASSCODE) {
-        try {
-          localStorage.setItem(AUTH_STORAGE_KEY, 'true');
-        } catch (e) {}
+        try { localStorage.setItem(AUTH_STORAGE_KEY, 'true'); } catch (e) {}
         authOverlay.style.display = 'none';
         authError.textContent = '';
       } else {
@@ -968,9 +1046,7 @@
     }
 
     authSubmitBtn.addEventListener('click', attemptUnlock);
-    authInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') attemptUnlock();
-    });
+    authInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') attemptUnlock(); });
     checkDeviceAuth();
 
     // =========================
@@ -991,9 +1067,20 @@
     const alarmEnableCheck = document.getElementById('alarmEnableCheck');
     const flashEnableCheck = document.getElementById('flashEnableCheck');
     const softStartCheck = document.getElementById('softStartCheck');
-    const testAlarmBtn = document.getElementById('testAlarmBtn');
     const stopAlarmBtn = document.getElementById('stopAlarmBtn');
     const flashOverlay = document.getElementById('flashOverlay');
+
+    // GAS & Gemini 関連DOM
+    const gasUrlInput = document.getElementById('gasUrlInput');
+    const saveGasUrlBtn = document.getElementById('saveGasUrlBtn');
+    const gasConnPill = document.getElementById('gasConnPill');
+    const geminiVerifyCheck = document.getElementById('geminiVerifyCheck');
+    const gpsAttachCheck = document.getElementById('gpsAttachCheck');
+    const testGasBtn = document.getElementById('testGasBtn');
+    const geminiBox = document.getElementById('geminiBox');
+    const geminiBadge = document.getElementById('geminiBadge');
+    const geminiVerdictText = document.getElementById('geminiVerdictText');
+    const geminiReasonText = document.getElementById('geminiReasonText');
 
     // 4方位チップ
     const dirFront = document.getElementById('dirFront');
@@ -1107,6 +1194,236 @@
     let lastWallCollisionWarnTime = 0;
     let lastHumanCollisionWarnTime = 0;
 
+    // =========================
+    // リングバッファ録音＆GAS/Gemini送信制御
+    // =========================
+    const RING_BUFFER_SECONDS = 4; // 最大4秒分のPCMを常時リング保持
+    let ringBuffer = null;
+    let ringWritePos = 0;
+    let ringSampleRate = 48000;
+    let isSendingToGas = false;
+    let lastGasSendTime = 0;
+
+    function initRingBuffer(sampleRate) {
+      ringSampleRate = sampleRate;
+      ringBuffer = new Float32Array(sampleRate * RING_BUFFER_SECONDS);
+      ringWritePos = 0;
+    }
+
+    function pushToRingBuffer(floatSamples) {
+      if (!ringBuffer) return;
+      const len = ringBuffer.length;
+      for (let i = 0; i < floatSamples.length; i++) {
+        ringBuffer[ringWritePos] = floatSamples[i];
+        ringWritePos = (ringWritePos + 1) % len;
+      }
+    }
+
+    // リングバッファから直近N秒を切り出し、16kHz モノラル WAV (Base64) に変換
+    function exportRecentAudioAsWavBase64(seconds = 3.5) {
+      if (!ringBuffer) return null;
+      const totalAvailable = ringBuffer.length;
+      const samplesToExtract = Math.min(totalAvailable, Math.floor(ringSampleRate * seconds));
+      const extracted = new Float32Array(samplesToExtract);
+
+      let readPos = (ringWritePos - samplesToExtract + totalAvailable) % totalAvailable;
+      for (let i = 0; i < samplesToExtract; i++) {
+        extracted[i] = ringBuffer[readPos];
+        readPos = (readPos + 1) % totalAvailable;
+      }
+
+      // 通信量削減のため 16000Hz にダウンサンプリング（約112KBに圧縮）
+      const targetRate = 16000;
+      const ratio = ringSampleRate / targetRate;
+      const newLength = Math.floor(samplesToExtract / ratio);
+      const resampled = new Int16Array(newLength);
+
+      for (let i = 0; i < newLength; i++) {
+        const srcIdx = Math.min(samplesToExtract - 1, Math.floor(i * ratio));
+        const s = Math.max(-1, Math.min(1, extracted[srcIdx]));
+        resampled[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+      }
+
+      // 標準WAVヘッダ生成 (44 bytes)
+      const dataBytes = resampled.length * 2;
+      const buffer = new ArrayBuffer(44 + dataBytes);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataBytes, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, targetRate, true);
+      view.setUint32(28, targetRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataBytes, true);
+
+      let offset = 44;
+      for (let i = 0; i < resampled.length; i++, offset += 2) {
+        view.setInt16(offset, resampled[i], true);
+      }
+
+      // ArrayBuffer -> Base64
+      const bytes = new Uint8Array(buffer);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function getSavedGasUrl() {
+      try { return (localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim(); } catch (e) { return ''; }
+    }
+
+    function updateGasConnectionUI() {
+      const url = getSavedGasUrl();
+      if (url && url.startsWith('https://script.google.com/')) {
+        gasUrlInput.value = url;
+        gasConnPill.textContent = 'GAS連携済';
+        gasConnPill.style.color = 'var(--approach)';
+        geminiBadge.textContent = '待機中';
+        geminiBadge.style.color = 'var(--accent)';
+      } else {
+        gasConnPill.textContent = '未設定';
+        gasConnPill.style.color = 'var(--muted)';
+        geminiBadge.textContent = 'GAS URL未入力';
+        geminiBadge.style.color = 'var(--muted)';
+      }
+    }
+
+    saveGasUrlBtn.addEventListener('click', () => {
+      const val = (gasUrlInput.value || '').trim();
+      try { localStorage.setItem(GAS_URL_STORAGE_KEY, val); } catch (e) {}
+      updateGasConnectionUI();
+      addLog(val ? 'GAS WebアプリURLを保存しました' : 'GAS URLをクリアしました');
+    });
+
+    function getCurrentCoords() {
+      return new Promise((resolve) => {
+        if (!gpsAttachCheck.checked || !('geolocation' in navigator)) {
+          resolve({ lat: null, lng: null });
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          () => resolve({ lat: null, lng: null }),
+          { enableHighAccuracy: true, timeout: 3000, maximumAge: 15000 }
+        );
+      });
+    }
+
+    // 異常検知から1.8秒待って「発生直前1.7秒＋発生後1.8秒＝計3.5秒」の音声をGAS経由でGeminiへ送信
+    async function captureAndVerifyWithGemini({ firstAiLabel, firstAiScore, direction, ttcSeconds, isTest = false }) {
+      const gasUrl = getSavedGasUrl();
+      if (!gasUrl || (!geminiVerifyCheck.checked && !isTest)) return;
+      if (isSendingToGas) return;
+
+      const now = Date.now();
+      if (!isTest && now - lastGasSendTime < 12000) return; // 連続送信防止（12秒クールダウン）
+      lastGasSendTime = now;
+      isSendingToGas = true;
+
+      geminiBox.className = 'gemini-box analyzing';
+      geminiBadge.textContent = '🎙️ 音声切出中...';
+      geminiBadge.style.color = 'var(--accent)';
+      geminiVerdictText.textContent = `「${firstAiLabel}」の前後3.5秒の音声を収集中...`;
+      geminiReasonText.textContent = 'Gemini APIへ送信して精密判定を行います';
+      addLog(`☁️ GAS経由でGemini精密判定を開始 (${firstAiLabel})`);
+
+      // 発生後の余韻・変化も含めるため1.8秒待機してからリングバッファを切り出す
+      await new Promise(r => setTimeout(r, 1800));
+
+      try {
+        const audioBase64 = exportRecentAudioAsWavBase64(3.5);
+        const coords = await getCurrentCoords();
+
+        geminiBadge.textContent = '🧠 Gemini分析中...';
+
+        const payload = {
+          audioBase64: audioBase64,
+          mimeType: 'audio/wav',
+          firstAiLabel: firstAiLabel,
+          firstAiScore: firstAiScore,
+          direction: direction,
+          ttcSeconds: ttcSeconds,
+          mode: pocketModeCheck.checked ? '屋外・歩行モード' : '屋内定点監視モード',
+          lat: coords.lat,
+          lng: coords.lng,
+          isTest: isTest
+        };
+
+        // GASへのPOSTはプリフライト回避のため text/plain で送信
+        const response = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        if (result.status !== 'ok' || !result.verdict) {
+          throw new Error(result.message || 'GAS応答エラー');
+        }
+
+        const v = result.verdict;
+        if (v.is_danger) {
+          geminiBox.className = 'gemini-box confirmed-danger';
+          geminiBadge.textContent = `🚨 危険確定 (${v.confidence}%)`;
+          geminiBadge.style.color = 'var(--warn)';
+          geminiVerdictText.textContent = `【危険確定】${v.sound_category} → ${v.action}`;
+          geminiReasonText.textContent = `理由: ${v.reason}（緊急メール送信済）`;
+          addLog(`🚨 Gemini危険確定: ${v.sound_category} (${v.reason})`);
+
+          if (loudVoiceCheck.checked) {
+            speakDirectMessage(`Gemini判定。危険な音です。${v.sound_category}。${v.action}`, true);
+          }
+        } else {
+          geminiBox.className = 'gemini-box false-alarm';
+          geminiBadge.textContent = `✅ 誤報カット (${v.confidence}%)`;
+          geminiBadge.style.color = 'var(--approach)';
+          geminiVerdictText.textContent = `【誤報判定】正体: ${v.sound_category}`;
+          geminiReasonText.textContent = `除外理由: ${v.reason}（メール通報スキップ）`;
+          addLog(`✅ Gemini誤報カット: ${v.sound_category} (${v.reason})`);
+        }
+      } catch (err) {
+        geminiBox.className = 'gemini-box';
+        geminiBadge.textContent = '⚠️ 送信エラー';
+        geminiBadge.style.color = 'var(--recede)';
+        geminiVerdictText.textContent = 'GAS / Gemini連携でエラーが発生しました';
+        geminiReasonText.textContent = err.message;
+        addLog(`❌ GAS送信エラー: ${err.message}`);
+      } finally {
+        isSendingToGas = false;
+      }
+    }
+
+    testGasBtn.addEventListener('click', () => {
+      if (!getSavedGasUrl()) {
+        addLog('⚠️ 先にGAS WebアプリのURLを入力して「保存」を押してください');
+        return;
+      }
+      captureAndVerifyWithGemini({
+        firstAiLabel: 'テスト送信（手動確認）',
+        firstAiScore: 99,
+        direction: getDirectionJpText(detectedDirection),
+        ttcSeconds: null,
+        isTest: true
+      });
+    });
+
+    // =========================
+    // 音声辞書・方位・AI分類ロジック
+    // =========================
     const JP_LABELS = {
       'Speech': '話し声・会話',
       'Conversation': '会話',
@@ -1180,13 +1497,11 @@
       'Engine', 'Traffic noise', 'Accelerating', 'Horn', 'Honking', 'Tire squeal', 'Siren'
     ];
 
-    // 屋外でもサイレン警報を鳴らす本当の緊急音（風切り音や通常の足音・遠くの走行音は除外）
     const CRITICAL_ALARM_KEYWORDS = [
       'Glass', 'Shatter', 'Breaking', 'Alarm', 'Siren',
       'Smoke detector', 'Fire alarm', 'Screaming', 'Tire squeal', 'Horn', 'Honking'
     ];
 
-    // 屋内定点監視時のみ追加する警戒音
     const INDOOR_EXTRA_DANGER_KEYWORDS = [
       'Knock', 'Slam', 'Keys jangling', 'Creak'
     ];
@@ -1257,7 +1572,6 @@
       );
     }
 
-    // 超音波オシレーターの完全接続/切り離し（Bluetooth音楽再生の邪魔を防ぐ）
     function syncUltrasonicOscillatorState() {
       if (!audioCtx) return;
       const shouldEmit = isRunning && !isEarphoneConnected && !pocketModeCheck.checked && Number(volSlider.value) > 0;
@@ -1302,7 +1616,7 @@
 
     toggleOutputModeBtn.addEventListener('click', () => {
       applyOutputRouteState(!isEarphoneConnected);
-      addLog(`出力モードを手動切替しました: ${isEarphoneConnected ? '🎧 イヤホン（音楽同時再生OK）' : '🔊 本体スピーカー'}`);
+      addLog(`出力モードを手動切替しました: ${isEarphoneConnected ? '🎧 イヤホン' : '🔊 本体スピーカー'}`);
     });
 
     function estimateSoundDirection(dataArray, sampleRate) {
@@ -1358,7 +1672,6 @@
       return { type: 'none', icon: '📡', title: '特定対象なし', detail: '周囲クリア', score: 0, raw: '' };
     }
 
-    // 屋外の環境騒音でも過剰反応しないよう調整した到達予測秒数（TTC）計算
     function estimateVehicleArrivalSeconds(vehicleScore) {
       const now = Date.now();
       ambientRmsHistory.push({ t: now, db: currentRmsDb });
@@ -1374,7 +1687,6 @@
       const dDb = currentRmsDb - oldest.db;
       const slope = dDb / dt;
 
-      // 屋外では確実に音が大きくなり続けている（+2.2dB/秒以上上昇）場合のみ接近と判定
       if (slope > 2.2 && vehicleScore >= 0.38) {
         const remainingDb = Math.max(2, -8 - currentRmsDb);
         let ttc = (remainingDb / slope) * (1.1 - vehicleScore * 0.3);
@@ -1434,7 +1746,6 @@
 
       const now = Date.now();
 
-      // 1. 乗り物（車・バイク）接近時の到達秒数＋方位警告
       if (res.type === 'vehicle') {
         const ttc = estimateVehicleArrivalSeconds(res.score);
         estimatedVehicleTtc = ttc;
@@ -1454,6 +1765,12 @@
             }
             if (!isAlarmPlaying) {
               triggerDangerAlarm(`${dirText}から車両急接近（あと約${ttc}秒）`, `${dirText}から接近まであと${ttc}秒の車`);
+              captureAndVerifyWithGemini({
+                firstAiLabel: `車両急接近 (${getShortJpLabel(res.raw)})`,
+                firstAiScore: Math.round(res.score * 100),
+                direction: dirText,
+                ttcSeconds: ttc
+              });
             }
           } else if (ttc <= 18) {
             updateCollisionStatusUI({
@@ -1478,7 +1795,6 @@
       } else {
         estimatedVehicleTtc = null;
 
-        // 2. 人との接触直前警告（屋外では大声や至近距離(-12dB以上)のみ反応させ過剰反応を防止）
         const humanDbLimit = pocketModeCheck.checked ? -12 : -20;
         if (res.type === 'human' && (currentRmsDb > humanDbLimit && res.score >= 0.55)) {
           updateDirectionChips(detectedDirection, true);
@@ -1565,7 +1881,7 @@
     });
 
     // =========================
-    // 1. イヤホン接続検出＆内蔵マイク専用取得（音楽再生維持）
+    // 1. イヤホン接続検出＆内蔵マイク専用取得
     // =========================
     async function detectAudioOutputRoute() {
       try {
@@ -1587,7 +1903,6 @@
 
       const devices = await navigator.mediaDevices.enumerateDevices();
       const audioInputs = devices.filter(d => d.kind === 'audioinput');
-      // Bluetooth以外の内蔵マイクを最優先で特定して指定する（Bluetooth通話モード起動を防ぐ）
       const builtInMic = audioInputs.find(d => d.label && !isGenuineExternalAudio(d.label));
 
       if (builtInMic && builtInMic.deviceId) {
@@ -1675,7 +1990,7 @@
       const mb = totalBytes / (1024 * 1024);
       const gb = totalBytes / (1024 * 1024 * 1024);
       dataUsageVal.textContent = mb >= 100 ? `${gb.toFixed(3)} GB` : `${mb.toFixed(2)} MB`;
-      dataDetailVal.textContent = audioClassifier ? 'AI読込済 (監視中の通信0KB)' : 'AI未読込';
+      dataDetailVal.textContent = audioClassifier ? 'AI読込済 (異常時のみ約0.1MB送信)' : 'AI未読込';
     }
 
     async function initBatteryMonitor() {
@@ -1877,36 +2192,11 @@
       }
     }
 
-    testAlarmBtn.addEventListener('click', async () => {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextClass();
-        masterCompressor = audioCtx.createDynamicsCompressor();
-        masterCompressor.threshold.setValueAtTime(-24, audioCtx.currentTime);
-        masterCompressor.ratio.setValueAtTime(12, audioCtx.currentTime);
-        masterCompressor.connect(audioCtx.destination);
-      }
-      if (audioCtx.state === 'suspended') await audioCtx.resume();
-      detectedDirection = 'right';
-      updateDirectionChips('right', true);
-      updateCollisionStatusUI({
-        level: 'danger',
-        label: '🚨 【右側】車両衝突危険！（テスト）',
-        message: '右側から車が接近！あと約5秒で通過の恐れ',
-        ttcSeconds: 5
-      });
-      speakDirectMessage('危険！右側から車が近づいています。接近まであと約5秒。回避してください。', true);
-      triggerDangerAlarm('右側からの車両接近カウントダウンテスト（あと5秒）', '接近まであと5秒の車');
-    });
-
     stopAlarmBtn.addEventListener('click', () => {
       stopDangerAlarm();
       addLog('警報を手動停止しました');
     });
 
-    // =========================
-    // 4. 画面復帰維持処理（音楽アプリの再生は奪わない）
-    // =========================
     document.addEventListener('visibilitychange', async () => {
       if (document.visibilityState === 'visible' && isRunning) {
         if (audioCtx && audioCtx.state === 'suspended') {
@@ -2001,14 +2291,21 @@
         `;
       }).join('');
 
-      // 誤反応防止のため、確信度 55% 以上の緊急音のみサイレン発動
       const detectedDanger = categories.slice(0, 2).find(c => isCriticalAlertSound(c.categoryName) && c.score >= 0.55);
       if (detectedDanger && !isAlarmPlaying) {
         const dirText = getDirectionJpText(detectedDirection);
-        triggerDangerAlarm(
-          `【${dirText}】${formatLabel(detectedDanger.categoryName)} [${Math.round(detectedDanger.score * 100)}%]`,
-          getShortJpLabel(detectedDanger.categoryName)
-        );
+        const jpLabel = getShortJpLabel(detectedDanger.categoryName);
+        const scorePct = Math.round(detectedDanger.score * 100);
+
+        triggerDangerAlarm(`【${dirText}】${formatLabel(detectedDanger.categoryName)} [${scorePct}%]`, jpLabel);
+
+        // GAS経由でGemini APIに音声を送り精密二次判定＆緊急通知
+        captureAndVerifyWithGemini({
+          firstAiLabel: jpLabel,
+          firstAiScore: scorePct,
+          direction: dirText,
+          ttcSeconds: estimatedVehicleTtc
+        });
       }
     }
 
@@ -2023,7 +2320,7 @@
         const activeTrack = micStream.getAudioTracks()[0];
         if (activeTrack) {
           activeMicLabel.textContent = activeTrack.label || '内蔵マイク';
-          addLog(`集音開始: ${activeTrack.label || '内蔵マイク'}（音楽再生と同時利用可能）`);
+          addLog(`集音開始: ${activeTrack.label || '内蔵マイク'}`);
         }
 
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -2031,6 +2328,9 @@
         if (audioCtx.state === 'suspended') {
           await audioCtx.resume();
         }
+
+        // 直前4秒分の音声リングバッファ初期化
+        initRingBuffer(audioCtx.sampleRate);
 
         masterCompressor = audioCtx.createDynamicsCompressor();
         masterCompressor.threshold.setValueAtTime(-24, audioCtx.currentTime);
@@ -2040,25 +2340,22 @@
         masterCompressor.release.setValueAtTime(0.15, audioCtx.currentTime);
         masterCompressor.connect(audioCtx.destination);
 
-        // マイク入力 ＋ 微小音ブースト
         const source = audioCtx.createMediaStreamSource(micStream);
         micBoostGain = audioCtx.createGain();
         micBoostGain.gain.setValueAtTime(Number(boostSlider.value), audioCtx.currentTime);
         source.connect(micBoostGain);
 
-        // ドップラー・壁エコー・周波数方位解析
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 8192;
         analyser.smoothingTimeConstant = 0.55;
         micBoostGain.connect(analyser);
 
-        // AI音源分類＋ステレオ2ch方位計測＋音圧RMS計測
         scriptNode = audioCtx.createScriptProcessor(16384, 2, 1);
         muteGain = audioCtx.createGain();
         muteGain.gain.value = 0;
 
         scriptNode.onaudioprocess = (event) => {
-          if (!audioClassifier || !audioCtx || isAlarmPlaying) return;
+          if (!audioClassifier || !audioCtx) return;
           const inBuf = event.inputBuffer;
           const numCh = inBuf.numberOfChannels;
           const c0 = inBuf.getChannelData(0);
@@ -2077,6 +2374,13 @@
             diffSum += Math.abs(v0 - v1);
             bufferCopy[i] = (v0 + v1) * 0.5;
           }
+
+          // 警報が鳴っていない間はリングバッファへ常時音声を蓄積（Gemini送信時に直前音を含めるため）
+          if (!isAlarmPlaying) {
+            pushToRingBuffer(bufferCopy);
+          }
+
+          if (isAlarmPlaying) return;
 
           ch0Rms = Math.sqrt(sumSq0 / c0.length);
           ch1Rms = Math.sqrt(sumSq1 / c1.length);
@@ -2207,7 +2511,6 @@
           isCalibrated = true;
         }
       } else if (!isAlarmPlaying) {
-        // 屋外の風・環境変化へ素早く追従させて過剰反応を抑制
         const adaptRate = pocketModeCheck.checked ? 0.12 : 0.04;
         baselineLeft = baselineLeft * (1 - adaptRate) + leftEnergy * adaptRate;
         baselineRight = baselineRight * (1 - adaptRate) + rightEnergy * adaptRate;
@@ -2498,6 +2801,7 @@
     }
 
     // 初期化実行
+    updateGasConnectionUI();
     updateNetworkInfo();
     updateDataUsage();
     initBatteryMonitor();
