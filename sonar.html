@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ultrasonic Doppler Sonar Prototype</title>
+  <style>
+    :root {
+      --bg: #060b10;
+      --panel: #0d1620;
+      --border: #1b2e42;
+      --accent: #00f0ff;
+      --warn: #ff3b5c;
+      --approach: #00ff9d;
+      --recede: #ffb800;
+      --text: #d8e8f5;
+      --muted: #6c859c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    h1 {
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #102030;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.active {
+      color: var(--approach);
+      border-color: var(--approach);
+      box-shadow: 0 0 8px rgba(0, 255, 157, 0.25);
+    }
+    .radar-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    canvas#radarCanvas {
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 1 / 1;
+      display: block;
+    }
+    canvas#spectrumCanvas {
+      width: 100%;
+      height: 110px;
+      margin-top: 8px;
+      background: #04080c;
+      border-radius: 6px;
+      border: 1px solid #132232;
+    }
+    .status-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #081018;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .status-text { font-weight: 700; }
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .control-header span:last-child {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    button {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    #startBtn {
+      background: var(--accent);
+      color: #031018;
+    }
+    #stopBtn {
+      background: #1d2b3a;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .log-box {
+      background: #04080c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      height: 86px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>DOPPLER SONAR v0.1</h1>
+      <span id="stateBadge" class="badge">STANDBY</span>
+    </header>
+
+    <div class="radar-card">
+      <canvas id="radarCanvas" width="400" height="400"></canvas>
+      <canvas id="spectrumCanvas" width="480" height="120"></canvas>
+      <div class="status-bar">
+        <span>反応状態: <span id="motionStatus" class="status-text" style="color: var(--muted);">待機中</span></span>
+        <span id="shiftReadout">ΔE: 0.0</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="btn-group">
+        <button id="startBtn">ソナー起動</button>
+        <button id="stopBtn" disabled>停止</button>
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span>送信周波数 (超音波キャリア)</span>
+          <span id="freqVal">19000 Hz</span>
+        </div>
+        <input type="range" id="freqSlider" min="17000" max="21000" step="100" value="19000" />
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span>検知感度 (しきい値)</span>
+          <span id="sensVal">18</span>
+        </div>
+        <input type="range" id="sensSlider" min="5" max="50" step="1" value="18" />
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span>送信音量</span>
+          <span id="volVal">70%</span>
+        </div>
+        <input type="range" id="volSlider" min="10" max="100" step="5" value="70" />
+      </div>
+    </div>
+
+    <div class="log-box" id="logBox"></div>
+  </div>
+
+  <script>
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const stateBadge = document.getElementById('stateBadge');
+    const motionStatus = document.getElementById('motionStatus');
+    const shiftReadout = document.getElementById('shiftReadout');
+    const logBox = document.getElementById('logBox');
+
+    const freqSlider = document.getElementById('freqSlider');
+    const sensSlider = document.getElementById('sensSlider');
+    const volSlider = document.getElementById('volSlider');
+    const freqVal = document.getElementById('freqVal');
+    const sensVal = document.getElementById('sensVal');
+    const volVal = document.getElementById('volVal');
+
+    const radarCanvas = document.getElementById('radarCanvas');
+    const rCtx = radarCanvas.getContext('2d');
+    const specCanvas = document.getElementById('spectrumCanvas');
+    const sCtx = specCanvas.getContext('2d');
+
+    let audioCtx = null;
+    let oscillator = null;
+    let gainNode = null;
+    let analyser = null;
+    let micStream = null;
+    let animId = null;
+    let wakeLock = null;
+
+    let sweepAngle = 0;
+    let baselineLeft = 0;
+    let baselineRight = 0;
+    let isCalibrated = false;
+    let calibrationFrames = 0;
+    let blips = [];
+    let lastAlertTime = 0;
+
+    function addLog(msg) {
+      const time = new Date().toLocaleTimeString('ja-JP');
+      logBox.innerHTML = `[${time}] ${msg}<br>` + logBox.innerHTML;
+    }
+
+    freqSlider.addEventListener('input', () => {
+      const f = Number(freqSlider.value);
+      freqVal.textContent = `${f} Hz`;
+      if (oscillator && audioCtx) {
+        oscillator.frequency.setValueAtTime(f, audioCtx.currentTime);
+        resetCalibration();
+      }
+    });
+
+    sensSlider.addEventListener('input', () => {
+      sensVal.textContent = sensSlider.value;
+    });
+
+    volSlider.addEventListener('input', () => {
+      const v = Number(volSlider.value);
+      volVal.textContent = `${v}%`;
+      if (gainNode && audioCtx) {
+        gainNode.gain.setValueAtTime(v / 100, audioCtx.currentTime);
+      }
+    });
+
+    function resetCalibration() {
+      baselineLeft = 0;
+      baselineRight = 0;
+      isCalibrated = false;
+      calibrationFrames = 0;
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (e) {
+        // Ignore if unsupported
+      }
+    }
+
+    startBtn.addEventListener('click', async () => {
+      try {
+        addLog('マイクと超音波発振器を初期化中...');
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          }
+        });
+
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
+
+        const carrierFreq = Number(freqSlider.value);
+
+        // 超音波送信（オシレーター）
+        oscillator = audioCtx.createOscillator();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(carrierFreq, audioCtx.currentTime);
+
+        gainNode = audioCtx.createGain();
+        gainNode.gain.setValueAtTime(Number(volSlider.value) / 100, audioCtx.currentTime);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.start();
+
+        // 反射音受信（アナライザー）
+        const source = audioCtx.createMediaStreamSource(micStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 16384; // 高分解能FFT（約2.9Hz単位）
+        analyser.smoothingTimeConstant = 0.45;
+        source.connect(analyser);
+
+        resetCalibration();
+        await requestWakeLock();
+
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        stateBadge.textContent = 'ACTIVE';
+        stateBadge.classList.add('active');
+        addLog(`稼働開始 (サンプルレート: ${audioCtx.sampleRate}Hz)`);
+        addLog('初期環境音をキャリブレーション中...');
+
+        loop();
+      } catch (err) {
+        addLog(`エラー: ${err.message} (HTTPS環境か確認してください)`);
+      }
+    });
+
+    stopBtn.addEventListener('click', () => {
+      if (animId) cancelAnimationFrame(animId);
+      if (oscillator) { try { oscillator.stop(); } catch (e) {} oscillator.disconnect(); }
+      if (micStream) micStream.getTracks().forEach(t => t.stop());
+      if (audioCtx) audioCtx.close();
+      if (wakeLock) { wakeLock.release(); wakeLock = null; }
+
+      audioCtx = null;
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      stateBadge.textContent = 'STANDBY';
+      stateBadge.classList.remove('active');
+      motionStatus.textContent = '停止中';
+      motionStatus.style.color = 'var(--muted)';
+      addLog('ソナーを停止しました');
+    });
+
+    function loop() {
+      if (!analyser || !audioCtx) return;
+
+      const bufferLength = analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+      analyser.getByteFrequencyData(dataArray);
+
+      const sampleRate = audioCtx.sampleRate;
+      const binWidth = sampleRate / analyser.fftSize;
+      const targetFreq = Number(freqSlider.value);
+      const centerBin = Math.round(targetFreq / binWidth);
+
+      // ドップラー側波帯のエネルギー計算（キャリアの±18Hz〜±160Hz）
+      const minOffset = Math.max(5, Math.round(18 / binWidth));
+      const maxOffset = Math.round(160 / binWidth);
+
+      let leftEnergy = 0;  // 周波数が下がる方向（遠ざかる動き）
+      let rightEnergy = 0; // 周波数が上がる方向（近づく動き）
+      let count = 0;
+
+      for (let i = minOffset; i <= maxOffset; i++) {
+        if (centerBin - i >= 0 && centerBin + i < bufferLength) {
+          leftEnergy += dataArray[centerBin - i];
+          rightEnergy += dataArray[centerBin + i];
+          count++;
+        }
+      }
+
+      leftEnergy /= count;
+      rightEnergy /= count;
+
+      // 最初の25フレームで静寂時の反射ベースラインを学習
+      if (!isCalibrated) {
+        baselineLeft += leftEnergy;
+        baselineRight += rightEnergy;
+        calibrationFrames++;
+        if (calibrationFrames >= 25) {
+          baselineLeft /= 25;
+          baselineRight /= 25;
+          isCalibrated = true;
+          addLog('キャリブレーション完了。端末の前で手を動かしてください。');
+        }
+      } else {
+        // 環境変化への緩やかな追従（EMA）
+        baselineLeft = baselineLeft * 0.97 + leftEnergy * 0.03;
+        baselineRight = baselineRight * 0.97 + rightEnergy * 0.03;
+
+        const diffLeft = Math.max(0, leftEnergy - baselineLeft);
+        const diffRight = Math.max(0, rightEnergy - baselineRight);
+        const totalDiff = diffLeft + diffRight;
+        const threshold = Number(sensSlider.value);
+
+        shiftReadout.textContent = `ΔE: ${totalDiff.toFixed(1)}`;
+
+        if (totalDiff > threshold) {
+          const isApproaching = diffRight >= diffLeft;
+          motionStatus.textContent = isApproaching ? '接近検知 (APPROACH)' : '離脱検知 (RECEDE)';
+          motionStatus.style.color = isApproaching ? 'var(--approach)' : 'var(--recede)';
+
+          // レーダー上に反応点をプロット
+          const normDist = Math.max(0.18, Math.min(0.88, 1 - (totalDiff / (threshold * 4))));
+          blips.push({
+            angle: sweepAngle,
+            dist: normDist,
+            alpha: 1.0,
+            color: isApproaching ? '#00ff9d' : '#ffb800'
+          });
+
+          const now = Date.now();
+          if (now - lastAlertTime > 1200) {
+            addLog(`${isApproaching ? '▲ 接近' : '▼ 離脱'}反応 (強度: ${totalDiff.toFixed(1)})`);
+            lastAlertTime = now;
+          }
+        } else {
+          motionStatus.textContent = '異常なし (CLEAR)';
+          motionStatus.style.color = 'var(--accent)';
+        }
+      }
+
+      drawRadar();
+      drawSpectrum(dataArray, centerBin, maxOffset);
+      animId = requestAnimationFrame(loop);
+    }
+
+    function drawRadar() {
+      const w = radarCanvas.width;
+      const h = radarCanvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const radius = w * 0.44;
+
+      rCtx.fillStyle = 'rgba(6, 11, 16, 0.28)';
+      rCtx.fillRect(0, 0, w, h);
+
+      // 同心円グリッド
+      rCtx.strokeStyle = '#163046';
+      rCtx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        rCtx.beginPath();
+        rCtx.arc(cx, cy, (radius / 4) * i, 0, Math.PI * 2);
+        rCtx.stroke();
+      }
+
+      // 十字線
+      rCtx.beginPath();
+      rCtx.moveTo(cx - radius, cy);
+      rCtx.lineTo(cx + radius, cy);
+      rCtx.moveTo(cx, cy - radius);
+      rCtx.lineTo(cx, cy + radius);
+      rCtx.stroke();
+
+      // 走査線（スイープ）
+      sweepAngle = (sweepAngle + 0.045) % (Math.PI * 2);
+      const sx = cx + Math.cos(sweepAngle) * radius;
+      const sy = cy + Math.sin(sweepAngle) * radius;
+
+      const grad = rCtx.createLinearGradient(cx, cy, sx, sy);
+      grad.addColorStop(0, 'rgba(0, 240, 255, 0.05)');
+      grad.addColorStop(1, 'rgba(0, 240, 255, 0.85)');
+
+      rCtx.strokeStyle = grad;
+      rCtx.lineWidth = 3;
+      rCtx.beginPath();
+      rCtx.moveTo(cx, cy);
+      rCtx.lineTo(sx, sy);
+      rCtx.stroke();
+
+      // 検知ブリップ描画
+      for (let i = blips.length - 1; i >= 0; i--) {
+        const b = blips[i];
+        const bx = cx + Math.cos(b.angle) * (radius * b.dist);
+        const by = cy + Math.sin(b.angle) * (radius * b.dist);
+
+        rCtx.fillStyle = b.color;
+        rCtx.globalAlpha = b.alpha;
+        rCtx.beginPath();
+        rCtx.arc(bx, by, 6, 0, Math.PI * 2);
+        rCtx.fill();
+
+        b.alpha -= 0.018;
+        if (b.alpha <= 0) blips.splice(i, 1);
+      }
+      rCtx.globalAlpha = 1.0;
+    }
+
+    function drawSpectrum(dataArray, centerBin, spanBins) {
+      const w = specCanvas.width;
+      const h = specCanvas.height;
+      sCtx.fillStyle = '#04080c';
+      sCtx.fillRect(0, 0, w, h);
+
+      const displayRange = spanBins + 10;
+      const startBin = Math.max(0, centerBin - displayRange);
+      const endBin = Math.min(dataArray.length - 1, centerBin + displayRange);
+      const totalBins = endBin - startBin;
+
+      // 中央線（送信キャリア周波数）
+      sCtx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+      sCtx.beginPath();
+      sCtx.moveTo(w / 2, 0);
+      sCtx.lineTo(w / 2, h);
+      sCtx.stroke();
+
+      // 周波数スペクトル波形
+      sCtx.strokeStyle = '#00f0ff';
+      sCtx.lineWidth = 2;
+      sCtx.beginPath();
+
+      for (let i = 0; i <= totalBins; i++) {
+        const val = dataArray[startBin + i] / 255;
+        const x = (i / totalBins) * w;
+        const y = h - val * (h - 10) - 4;
+        if (i === 0) sCtx.moveTo(x, y);
+        else sCtx.lineTo(x, y);
+      }
+      sCtx.stroke();
+    }
+
+    // 初期描画
+    drawRadar();
+  </script>
+</body>
+</html>
