@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Acoustic & Doppler Sonar v1.4</title>
+  <title>AI Acoustic & Doppler Sonar v1.5</title>
   <style>
     :root {
       --bg: #060b10;
@@ -27,6 +27,64 @@
       min-height: 100vh;
       padding: 12px;
       position: relative;
+    }
+    /* 初回端末ロック画面オーバーレイ */
+    #authOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20000;
+      background: rgba(4, 8, 12, 0.97);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    .auth-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+    .auth-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+      text-align: center;
+    }
+    .auth-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #060b10;
+      color: #fff;
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 0.08em;
+    }
+    .auth-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .auth-error {
+      font-size: 0.76rem;
+      color: var(--warn);
+      text-align: center;
+      min-height: 1.1em;
     }
     /* 画面全体フラッシュ警報オーバーレイ */
     #flashOverlay {
@@ -261,6 +319,10 @@
       font-size: 0.75rem;
       gap: 8px;
     }
+    .toggle-row.highlight {
+      border-color: rgba(0, 240, 255, 0.35);
+      background: rgba(0, 240, 255, 0.06);
+    }
     .toggle-row input[type="checkbox"] {
       width: 18px;
       height: 18px;
@@ -311,7 +373,7 @@
       cursor: pointer;
     }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
-    #startBtn { background: var(--accent); color: #031018; }
+    #startBtn, #authSubmitBtn { background: var(--accent); color: #031018; }
     #stopBtn { background: #1d2b3a; color: var(--text); border: 1px solid var(--border); }
     .sub-btn {
       background: #132334;
@@ -355,11 +417,25 @@
   </style>
 </head>
 <body>
+  <!-- 初回端末パスワードロック画面 -->
+  <div id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-title">🔒 TERMINAL ACCESS LOCK</div>
+      <div class="auth-desc">
+        初めての端末からのアクセスです。<br>
+        システムを起動するにはパスワードを入力してください。
+      </div>
+      <input type="password" id="authInput" class="auth-input" placeholder="パスワードを入力" autocomplete="off" />
+      <div id="authError" class="auth-error"></div>
+      <button type="button" id="authSubmitBtn">ロック解除して起動</button>
+    </div>
+  </div>
+
   <div id="flashOverlay"></div>
 
   <div class="container">
     <header>
-      <h1>AI ACOUSTIC SONAR v1.4</h1>
+      <h1>AI ACOUSTIC SONAR v1.5</h1>
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
@@ -436,13 +512,18 @@
     <!-- コントロール・イヤホン通知・警報設定 -->
     <div class="card">
       <div class="section-title">
-        <span>集音ロック・イヤホン出力・警報設定</span>
+        <span>集音ロック・ポケット対策・警報設定</span>
       </div>
 
       <div class="mic-info-bar">
         <span style="color: var(--muted);">集音: <strong id="activeMicLabel" style="color: var(--accent);">内蔵マイク</strong></span>
         <span style="color: var(--muted);">出力: <strong id="outputRouteLabel" style="color: var(--text);">確認中...</strong></span>
       </div>
+
+      <label class="toggle-row highlight">
+        <span>🚶 歩行・ポケットモード（自分の足音・息切れ・衣擦れを除外）</span>
+        <input type="checkbox" id="pocketModeCheck" />
+      </label>
 
       <label class="toggle-row">
         <span>🎧 イヤホン装着時はイヤホン越しに警報＋音声案内</span>
@@ -476,6 +557,14 @@
 
       <div class="control-row">
         <div class="control-header">
+          <span>微小音デジタル増幅（足音・鍵・息遣いの集音ブースト）</span>
+          <span id="boostVal">2.5倍</span>
+        </div>
+        <input type="range" id="boostSlider" min="1.0" max="8.0" step="0.5" value="2.5" />
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
           <span>超音波キャリア周波数</span>
           <span id="freqVal">19000 Hz</span>
         </div>
@@ -492,7 +581,7 @@
 
       <div class="control-row">
         <div class="control-header">
-          <span>超音波出力（イヤホン装着時は保護のため自動OFF）</span>
+          <span>超音波出力（イヤホン・ポケット時は自動OFF）</span>
           <span id="volVal">70%</span>
         </div>
         <input type="range" id="volSlider" min="0" max="100" step="5" value="70" />
@@ -521,10 +610,56 @@
   <script type="module">
     import { AudioClassifier, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@0.10.14';
 
+    // =========================
+    // 0. 初回端末パスワード認証 (kakazudesu)
+    // =========================
+    const AUTH_STORAGE_KEY = 'ai_sonar_device_unlocked_v1';
+    const PASSCODE = 'kakazudesu';
+    const authOverlay = document.getElementById('authOverlay');
+    const authInput = document.getElementById('authInput');
+    const authError = document.getElementById('authError');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+
+    function checkDeviceAuth() {
+      try {
+        if (localStorage.getItem(AUTH_STORAGE_KEY) === 'true') {
+          authOverlay.style.display = 'none';
+          return true;
+        }
+      } catch (e) {}
+      authOverlay.style.display = 'flex';
+      return false;
+    }
+
+    function attemptUnlock() {
+      const val = (authInput.value || '').trim();
+      if (val === PASSCODE) {
+        try {
+          localStorage.setItem(AUTH_STORAGE_KEY, 'true');
+        } catch (e) {}
+        authOverlay.style.display = 'none';
+        authError.textContent = '';
+      } else {
+        authError.textContent = 'パスワードが一致しません。再度入力してください。';
+        authInput.value = '';
+        authInput.focus();
+      }
+    }
+
+    authSubmitBtn.addEventListener('click', attemptUnlock);
+    authInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') attemptUnlock();
+    });
+    checkDeviceAuth();
+
+    // =========================
+    // DOM参照
+    // =========================
     const startBtn = document.getElementById('startBtn');
     const stopBtn = document.getElementById('stopBtn');
     const activeMicLabel = document.getElementById('activeMicLabel');
     const outputRouteLabel = document.getElementById('outputRouteLabel');
+    const pocketModeCheck = document.getElementById('pocketModeCheck');
     const earphoneModeCheck = document.getElementById('earphoneModeCheck');
     const alarmEnableCheck = document.getElementById('alarmEnableCheck');
     const flashEnableCheck = document.getElementById('flashEnableCheck');
@@ -556,9 +691,11 @@
     const powerVal = document.getElementById('powerVal');
     const powerCumVal = document.getElementById('powerCumVal');
 
+    const boostSlider = document.getElementById('boostSlider');
     const freqSlider = document.getElementById('freqSlider');
     const sensSlider = document.getElementById('sensSlider');
     const volSlider = document.getElementById('volSlider');
+    const boostVal = document.getElementById('boostVal');
     const freqVal = document.getElementById('freqVal');
     const sensVal = document.getElementById('sensVal');
     const volVal = document.getElementById('volVal');
@@ -571,6 +708,7 @@
     let audioCtx = null;
     let oscillator = null;
     let gainNode = null;
+    let micBoostGain = null;
     let analyser = null;
     let scriptNode = null;
     let muteGain = null;
@@ -612,10 +750,18 @@
       'Footsteps': '足音',
       'Walk, footsteps': '歩行・足音',
       'Run': '走る音',
+      'Breathing': '呼吸・息遣い',
+      'Pant': '荒い息・息切れ',
+      'Gasp': '息をのむ音',
+      'Snort': '鼻息',
       'Knock': 'ノック音',
       'Door': 'ドアの音',
       'Slam': 'ドアを強く閉める音',
       'Sliding door': '引き戸の音',
+      'Creak': 'きしみ音',
+      'Keys jangling': '鍵・金属音',
+      'Rustle': 'カサカサ・衣擦れ音',
+      'Scratch': '引っかき・擦れ音',
       'Glass': 'ガラス音',
       'Shatter': 'ガラスが割れる音',
       'Breaking': '物が壊れる音',
@@ -643,9 +789,16 @@
       'Car': '自動車の音'
     };
 
+    // 警戒対象音（定点監視時）
     const DANGER_KEYWORDS = [
       'Glass', 'Shatter', 'Breaking', 'Alarm', 'Siren',
-      'Smoke detector', 'Fire alarm', 'Screaming', 'Knock', 'Slam', 'Footsteps'
+      'Smoke detector', 'Fire alarm', 'Screaming', 'Knock', 'Slam',
+      'Footsteps', 'Breathing', 'Pant', 'Gasp', 'Keys jangling', 'Creak', 'Rustle'
+    ];
+
+    // 歩行・ポケットモード時に「自分自身の動作音」として除外するキーワード
+    const POCKET_SELF_NOISE = [
+      'Footsteps', 'Walk', 'Run', 'Breathing', 'Pant', 'Gasp', 'Snort', 'Rustle', 'Scratch', 'Wind'
     ];
 
     function formatLabel(rawName) {
@@ -657,7 +810,14 @@
     }
 
     function isDangerSound(rawName) {
-      return DANGER_KEYWORDS.some(k => rawName.toLowerCase().includes(k.toLowerCase()));
+      const lower = rawName.toLowerCase();
+      if (pocketModeCheck.checked) {
+        // ポケット・移動中は自分自身の足音・息切れ・衣擦れを除外し、外部の緊急音のみ反応
+        if (POCKET_SELF_NOISE.some(selfK => lower.includes(selfK.toLowerCase()))) {
+          return false;
+        }
+      }
+      return DANGER_KEYWORDS.some(k => lower.includes(k.toLowerCase()));
     }
 
     function isBluetoothOrExternal(label) {
@@ -672,6 +832,32 @@
       logBox.innerHTML = `[${time}] ${msg}<br>` + logBox.innerHTML;
     }
 
+    // ポケットモード切替時の自動最適化
+    pocketModeCheck.addEventListener('change', () => {
+      if (pocketModeCheck.checked) {
+        boostSlider.value = '1.0';
+        boostVal.textContent = '1.0倍 (移動モード)';
+        if (micBoostGain && audioCtx) {
+          micBoostGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+        }
+        if (gainNode && audioCtx) {
+          gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+        }
+        addLog('🚶 歩行・ポケットモードON（自分の足音・息切れ・衣擦れ・超音波誤検知を除外）');
+      } else {
+        boostSlider.value = '2.5';
+        boostVal.textContent = '2.5倍';
+        if (micBoostGain && audioCtx) {
+          micBoostGain.gain.setValueAtTime(2.5, audioCtx.currentTime);
+        }
+        if (gainNode && audioCtx && !isEarphoneConnected) {
+          gainNode.gain.setValueAtTime(Number(volSlider.value) / 100, audioCtx.currentTime);
+        }
+        addLog('🏠 定点監視モードに戻しました（足音・鍵・息遣いの高感度検知を有効化）');
+      }
+      updatePowerTelemetry();
+    });
+
     // =========================
     // 1. イヤホン接続検出＆内蔵マイク専用取得
     // =========================
@@ -684,14 +870,13 @@
         if (hasExternal) {
           outputRouteLabel.textContent = '🎧 イヤホン接続中';
           outputRouteLabel.style.color = 'var(--approach)';
-          // イヤホン装着中は超音波が耳元で鳴らないよう出力を保護ミュート
           if (gainNode && audioCtx) {
             gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
           }
         } else {
           outputRouteLabel.textContent = '🔊 本体スピーカー';
           outputRouteLabel.style.color = 'var(--text)';
-          if (gainNode && audioCtx) {
+          if (gainNode && audioCtx && !pocketModeCheck.checked) {
             gainNode.gain.setValueAtTime(Number(volSlider.value) / 100, audioCtx.currentTime);
           }
         }
@@ -835,15 +1020,15 @@
     }
 
     function updatePowerTelemetry() {
-      const ultraActive = isRunning && Number(volSlider.value) > 0 && !isEarphoneConnected;
-      let estMw = 140; // 待機ベース
+      const ultraActive = isRunning && Number(volSlider.value) > 0 && !isEarphoneConnected && !pocketModeCheck.checked;
+      let estMw = 140;
       if (isRunning) {
         estMw = 450;  // 画面点灯 + ブラウザ基本負荷
         estMw += 380; // YAMNet AIリアルタイム推論負荷
         estMw += 120; // 内蔵マイク集音
         if (ultraActive) estMw += 220; // 超音波スピーカー出力
-        if (isEarphoneConnected) estMw += 60; // Bluetooth音声待機
-        if (isAlarmPlaying) estMw += 850; // 警報＋フラッシュ＋バイブ
+        if (isEarphoneConnected) estMw += 60;
+        if (isAlarmPlaying) estMw += 850;
       }
 
       const ma = estMw / 3.85;
@@ -855,7 +1040,6 @@
       }
       powerCumVal.textContent = `累積消費: ${cumulativeMah.toFixed(2)} mAh`;
 
-      // 残り使用可能時間の計算
       if (batteryManager) {
         const capMah = Number(batteryCapSelect.value) || 4000;
         const remainingMah = capMah * batteryManager.level;
@@ -902,22 +1086,18 @@
       stopAlarmBtn.style.display = 'block';
       addLog(`🚨緊急警報発動: ${reasonText}`);
 
-      // 1. 画面全体フラッシュ点滅
       if (flashEnableCheck.checked) {
         flashOverlay.style.display = 'block';
       }
 
-      // 2. バイブレーション
       if (alarmEnableCheck.checked && 'vibrate' in navigator) {
         navigator.vibrate([600, 200, 600, 200, 1000, 300, 600, 200, 1000]);
       }
 
-      // 3. イヤホン装着時は日本語音声でもイヤホン越しに即時アナウンス
       if (earphoneModeCheck.checked && isEarphoneConnected) {
         speakEarphoneAlert(shortSoundName);
       }
 
-      // 4. サイレン警報（イヤホン時は聴き取りやすい2トーン電子チャイム＋ソフトスタート）
       if (alarmEnableCheck.checked && audioCtx) {
         try {
           const currentTime = audioCtx.currentTime;
@@ -1018,6 +1198,14 @@
     // =========================
     // 5. メイン起動・停止・解析ループ
     // =========================
+    boostSlider.addEventListener('input', () => {
+      const b = Number(boostSlider.value);
+      boostVal.textContent = `${b.toFixed(1)}倍`;
+      if (micBoostGain && audioCtx) {
+        micBoostGain.gain.setValueAtTime(b, audioCtx.currentTime);
+      }
+    });
+
     freqSlider.addEventListener('input', () => {
       const f = Number(freqSlider.value);
       freqVal.textContent = `${f} Hz`;
@@ -1032,7 +1220,7 @@
     volSlider.addEventListener('input', () => {
       const v = Number(volSlider.value);
       volVal.textContent = `${v}%`;
-      if (gainNode && audioCtx && !isEarphoneConnected) {
+      if (gainNode && audioCtx && !isEarphoneConnected && !pocketModeCheck.checked) {
         gainNode.gain.setValueAtTime(v / 100, audioCtx.currentTime);
       }
     });
@@ -1089,10 +1277,12 @@
         `;
       }).join('');
 
-      if (isDangerSound(top.categoryName) && top.score >= 0.38 && !isAlarmPlaying) {
+      // 上位2件以内の警戒音をチェック（微小音混在時も検知しやすくする）
+      const detectedDanger = categories.slice(0, 2).find(c => isDangerSound(c.categoryName) && c.score >= 0.35);
+      if (detectedDanger && !isAlarmPlaying) {
         triggerDangerAlarm(
-          `${formatLabel(top.categoryName)} [${Math.round(top.score * 100)}%]`,
-          getShortJpLabel(top.categoryName)
+          `${formatLabel(detectedDanger.categoryName)} [${Math.round(detectedDanger.score * 100)}%]`,
+          getShortJpLabel(detectedDanger.categoryName)
         );
       }
     }
@@ -1117,26 +1307,31 @@
           await audioCtx.resume();
         }
 
-        // 超音波送信（イヤホン接続時は ear protection として出力0）
+        // 超音波送信（イヤホン接続時・ポケット時は出力0）
         const carrierFreq = Number(freqSlider.value);
         oscillator = audioCtx.createOscillator();
         oscillator.type = 'sine';
         oscillator.frequency.setValueAtTime(carrierFreq, audioCtx.currentTime);
 
         gainNode = audioCtx.createGain();
-        const initialVol = isEarphoneConnected ? 0 : (Number(volSlider.value) / 100);
+        const initialVol = (isEarphoneConnected || pocketModeCheck.checked) ? 0 : (Number(volSlider.value) / 100);
         gainNode.gain.setValueAtTime(initialVol, audioCtx.currentTime);
 
         oscillator.connect(gainNode);
         gainNode.connect(audioCtx.destination);
         oscillator.start();
 
-        // ドップラー解析
+        // マイク入力 ＋ 微小音デジタル増幅（ブースト）
         const source = audioCtx.createMediaStreamSource(micStream);
+        micBoostGain = audioCtx.createGain();
+        micBoostGain.gain.setValueAtTime(Number(boostSlider.value), audioCtx.currentTime);
+        source.connect(micBoostGain);
+
+        // ドップラー解析
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 8192;
         analyser.smoothingTimeConstant = 0.45;
-        source.connect(analyser);
+        micBoostGain.connect(analyser);
 
         // AI音源分類
         scriptNode = audioCtx.createScriptProcessor(16384, 1, 1);
@@ -1146,14 +1341,18 @@
         scriptNode.onaudioprocess = (event) => {
           if (!audioClassifier || !audioCtx || isAlarmPlaying) return;
           const inputData = event.inputBuffer.getChannelData(0);
-          const bufferCopy = new Float32Array(inputData);
+          // クリッピング防止付きコピー
+          const bufferCopy = new Float32Array(inputData.length);
+          for (let i = 0; i < inputData.length; i++) {
+            bufferCopy[i] = Math.max(-1.0, Math.min(1.0, inputData[i]));
+          }
           const results = audioClassifier.classify(bufferCopy, audioCtx.sampleRate);
           if (results && results.length > 0 && results[0].classifications.length > 0) {
             renderAiResults(results[0].classifications[0].categories);
           }
         };
 
-        source.connect(scriptNode);
+        micBoostGain.connect(scriptNode);
         scriptNode.connect(muteGain);
         muteGain.connect(audioCtx.destination);
 
@@ -1181,6 +1380,7 @@
       stopDangerAlarm();
       if (animId) cancelAnimationFrame(animId);
       if (oscillator) { try { oscillator.stop(); } catch (e) {} oscillator.disconnect(); oscillator = null; }
+      if (micBoostGain) { micBoostGain.disconnect(); micBoostGain = null; }
       if (scriptNode) { scriptNode.disconnect(); scriptNode.onaudioprocess = null; scriptNode = null; }
       if (muteGain) { muteGain.disconnect(); muteGain = null; }
       if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
@@ -1263,7 +1463,7 @@
 
         shiftReadout.textContent = `ΔE: ${totalDiff.toFixed(1)}`;
 
-        const isSonarEmitting = Number(volSlider.value) > 0 && !isEarphoneConnected;
+        const isSonarEmitting = Number(volSlider.value) > 0 && !isEarphoneConnected && !pocketModeCheck.checked;
 
         if (totalDiff > threshold && isSonarEmitting) {
           const isApproaching = diffRight >= diffLeft;
@@ -1278,7 +1478,13 @@
             color: isApproaching ? '#00ff9d' : '#ffb800'
           });
         } else {
-          motionStatus.textContent = isEarphoneConnected ? 'イヤホン保護(超音波OFF)' : (Number(volSlider.value) === 0 ? '超音波OFF' : '異常なし');
+          if (pocketModeCheck.checked) {
+            motionStatus.textContent = '移動モード(超音波停止)';
+          } else if (isEarphoneConnected) {
+            motionStatus.textContent = 'イヤホン保護(超音波OFF)';
+          } else {
+            motionStatus.textContent = Number(volSlider.value) === 0 ? '超音波OFF' : '異常なし';
+          }
           motionStatus.style.color = 'var(--accent)';
         }
       }
