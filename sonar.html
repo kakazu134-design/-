@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Acoustic & Doppler Sonar</title>
+  <title>AI Acoustic & Doppler Sonar v1.1</title>
   <style>
     :root {
       --bg: #060b10;
@@ -117,6 +117,27 @@
     .ai-item.danger .ai-bar-fill {
       background: var(--warn);
     }
+    .mic-meter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .mic-meter-bar {
+      flex: 1;
+      height: 6px;
+      background: #04080c;
+      border-radius: 3px;
+      overflow: hidden;
+      border: 1px solid #132232;
+    }
+    .mic-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--approach);
+      transition: width 0.06s linear;
+    }
     /* レーダーエリア */
     .radar-wrap {
       display: flex;
@@ -125,13 +146,13 @@
     }
     canvas#radarCanvas {
       width: 100%;
-      max-width: 280px;
+      max-width: 260px;
       aspect-ratio: 1 / 1;
       display: block;
     }
     canvas#spectrumCanvas {
       width: 100%;
-      height: 85px;
+      height: 80px;
       margin-top: 8px;
       background: #04080c;
       border-radius: 6px;
@@ -163,6 +184,38 @@
     button:disabled { opacity: 0.4; cursor: not-allowed; }
     #startBtn { background: var(--accent); color: #031018; }
     #stopBtn { background: #1d2b3a; color: var(--text); border: 1px solid var(--border); }
+    .mic-select-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    select {
+      flex: 1;
+      background: #081018;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.82rem;
+      min-width: 0;
+    }
+    #refreshMicBtn {
+      background: #132334;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .bt-notice {
+      font-size: 0.73rem;
+      color: var(--recede);
+      background: rgba(255, 184, 0, 0.08);
+      border: 1px solid rgba(255, 184, 0, 0.25);
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: none;
+    }
     .control-row {
       display: flex;
       flex-direction: column;
@@ -193,20 +246,27 @@
 <body>
   <div class="container">
     <header>
-      <h1>AI ACOUSTIC SONAR v1.0</h1>
+      <h1>AI ACOUSTIC SONAR v1.1</h1>
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
     <!-- AIリアルタイム音源識別パネル -->
     <div class="card">
       <div class="section-title">
-        <span>AI リアルタイム音源識別 (521種)</span>
+        <span>AI リアルタイム音源識別 (YAMNet 521種)</span>
         <span id="aiModelStatus" style="color: var(--muted); font-weight: normal;">未読込</span>
       </div>
+
+      <div class="mic-meter">
+        <span>集音レベル</span>
+        <div class="mic-meter-bar"><div id="micLevelFill" class="mic-meter-fill"></div></div>
+        <span id="micLevelVal" style="min-width: 26px; text-align: right;">0</span>
+      </div>
+
       <div class="ai-result-list" id="aiResultList">
         <div class="ai-item">
           <div class="ai-item-top">
-            <span style="color: var(--muted);">ソナー起動で周囲の音を判定します</span>
+            <span style="color: var(--muted);">起動するとAIモデルを読み込み判定を開始します</span>
             <span>--%</span>
           </div>
           <div class="ai-bar-bg"><div class="ai-bar-fill" style="width: 0%;"></div></div>
@@ -214,24 +274,21 @@
       </div>
     </div>
 
-    <!-- 超音波ドップラーレーダーパネル -->
+    <!-- コントロール・マイク選択 -->
     <div class="card">
       <div class="section-title">
-        <span>超音波ドップラー接近レーダー</span>
-        <span id="shiftReadout" style="color: var(--muted); font-weight: normal;">ΔE: 0.0</span>
+        <span>集音マイク選択（Bluetooth対応）</span>
       </div>
-      <div class="radar-wrap">
-        <canvas id="radarCanvas" width="360" height="360"></canvas>
-        <canvas id="spectrumCanvas" width="480" height="100"></canvas>
+      <div class="mic-select-row">
+        <select id="micSelect">
+          <option value="">既定のマイク（起動後に一覧取得）</option>
+        </select>
+        <button type="button" id="refreshMicBtn">一覧更新</button>
       </div>
-      <div class="status-bar">
-        <span>接近検知: <strong id="motionStatus" style="color: var(--muted);">待機中</strong></span>
-        <span id="primarySoundBadge" style="color: var(--accent); font-weight: 700;">-</span>
+      <div id="btNotice" class="bt-notice">
+        ※Bluetoothマイク選択中：AI音源識別は正常動作しますが、Bluetoothの周波数制限により19kHz超音波ソナーは反応しません。
       </div>
-    </div>
 
-    <!-- コントロール -->
-    <div class="card">
       <div class="btn-group">
         <button id="startBtn">ソナー＆AI起動</button>
         <button id="stopBtn" disabled>停止</button>
@@ -255,10 +312,26 @@
 
       <div class="control-row">
         <div class="control-header">
-          <span>超音波出力</span>
+          <span>超音波出力（AI監視のみなら0%可）</span>
           <span id="volVal">70%</span>
         </div>
         <input type="range" id="volSlider" min="0" max="100" step="5" value="70" />
+      </div>
+    </div>
+
+    <!-- 超音波ドップラーレーダーパネル -->
+    <div class="card">
+      <div class="section-title">
+        <span>超音波ドップラー接近レーダー</span>
+        <span id="shiftReadout" style="color: var(--muted); font-weight: normal;">ΔE: 0.0</span>
+      </div>
+      <div class="radar-wrap">
+        <canvas id="radarCanvas" width="360" height="360"></canvas>
+        <canvas id="spectrumCanvas" width="480" height="100"></canvas>
+      </div>
+      <div class="status-bar">
+        <span>接近検知: <strong id="motionStatus" style="color: var(--muted);">待機中</strong></span>
+        <span id="primarySoundBadge" style="color: var(--accent); font-weight: 700;">-</span>
       </div>
     </div>
 
@@ -270,9 +343,14 @@
 
     const startBtn = document.getElementById('startBtn');
     const stopBtn = document.getElementById('stopBtn');
+    const refreshMicBtn = document.getElementById('refreshMicBtn');
+    const micSelect = document.getElementById('micSelect');
+    const btNotice = document.getElementById('btNotice');
     const stateBadge = document.getElementById('stateBadge');
     const aiModelStatus = document.getElementById('aiModelStatus');
     const aiResultList = document.getElementById('aiResultList');
+    const micLevelFill = document.getElementById('micLevelFill');
+    const micLevelVal = document.getElementById('micLevelVal');
     const motionStatus = document.getElementById('motionStatus');
     const primarySoundBadge = document.getElementById('primarySoundBadge');
     const shiftReadout = document.getElementById('shiftReadout');
@@ -309,7 +387,6 @@
     let blips = [];
     let lastDangerLog = 0;
 
-    // 防犯・生活音の日本語ラベル辞書（未登録の英語ラベルはそのまま併記）
     const JP_LABELS = {
       'Speech': '話し声・会話',
       'Conversation': '会話',
@@ -349,12 +426,10 @@
       'Water': '水の流れる音',
       'Vehicle': '車の走行音',
       'Car': '自動車の音',
-      'Keyboard (musical)': 'キーボード音',
       'Typing': 'タイピング音',
       'Computer keyboard': 'キーボード打鍵音'
     };
 
-    // 防犯上注意すべき音カテゴリ
     const DANGER_KEYWORDS = [
       'Glass', 'Shatter', 'Breaking', 'Alarm', 'Siren',
       'Smoke detector', 'Fire alarm', 'Screaming', 'Knock', 'Slam', 'Footsteps'
@@ -373,6 +448,57 @@
       logBox.innerHTML = `[${time}] ${msg}<br>` + logBox.innerHTML;
     }
 
+    // マイクデバイス一覧の取得（Bluetoothマイク含む）
+    async function loadAudioDevices(requestPermissionFirst = false) {
+      try {
+        if (requestPermissionFirst) {
+          const tempStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          tempStream.getTracks().forEach(t => t.stop());
+        }
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const audioInputs = devices.filter(d => d.kind === 'audioinput');
+        const currentVal = micSelect.value;
+
+        micSelect.innerHTML = '';
+        if (audioInputs.length === 0) {
+          micSelect.innerHTML = '<option value="">マイクが見つかりません</option>';
+          return;
+        }
+
+        audioInputs.forEach((device, idx) => {
+          const opt = document.createElement('option');
+          opt.value = device.deviceId;
+          opt.textContent = device.label || `マイク ${idx + 1} (起動後に名称表示)`;
+          micSelect.appendChild(opt);
+        });
+
+        if ([...micSelect.options].some(o => o.value === currentVal)) {
+          micSelect.value = currentVal;
+        }
+        checkSelectedMicType();
+        addLog(`集音マイクを ${audioInputs.length} 台検出しました`);
+      } catch (e) {
+        addLog(`マイク一覧取得エラー: ${e.message}`);
+      }
+    }
+
+    function checkSelectedMicType() {
+      const selectedOption = micSelect.options[micSelect.selectedIndex];
+      const label = selectedOption ? selectedOption.textContent.toLowerCase() : '';
+      const isBt = label.includes('bluetooth') || label.includes('headset') || label.includes('hands-free') || label.includes('airpods') || label.includes('buds');
+      btNotice.style.display = isBt ? 'block' : 'none';
+    }
+
+    micSelect.addEventListener('change', () => {
+      checkSelectedMicType();
+      if (audioCtx) {
+        addLog('マイクを変更しました。反映するには一度「停止」して再起動してください。');
+      }
+    });
+
+    refreshMicBtn.addEventListener('click', () => loadAudioDevices(true));
+    navigator.mediaDevices?.addEventListener('devicechange', () => loadAudioDevices(false));
+
     freqSlider.addEventListener('input', () => {
       const f = Number(freqSlider.value);
       freqVal.textContent = `${f} Hz`;
@@ -382,9 +508,7 @@
       }
     });
 
-    sensSlider.addEventListener('input', () => {
-      sensVal.textContent = sensSlider.value;
-    });
+    sensSlider.addEventListener('input', () => { sensVal.textContent = sensSlider.value; });
 
     volSlider.addEventListener('input', () => {
       const v = Number(volSlider.value);
@@ -405,7 +529,7 @@
       if (audioClassifier) return;
       aiModelStatus.textContent = 'AIモデル読込中...';
       aiModelStatus.style.color = 'var(--recede)';
-      addLog('AI音響識別モデル(YAMNet)をダウンロード中...');
+      addLog('本物のAIモデル(Google YAMNet)をダウンロード中...');
 
       const audioTasks = await FilesetResolver.forAudioTasks(
         'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@0.10.14/wasm'
@@ -418,9 +542,9 @@
         scoreThreshold: 0.12
       });
 
-      aiModelStatus.textContent = 'AI稼働中';
+      aiModelStatus.textContent = 'YAMNet AI稼働中';
       aiModelStatus.style.color = 'var(--approach)';
-      addLog('AI音響識別モデルの準備完了');
+      addLog('AIモデル読込完了：リアルタイム音分類を開始');
     }
 
     function renderAiResults(categories) {
@@ -446,7 +570,6 @@
         `;
       }).join('');
 
-      // 警戒音を高確率で検知したらログに記録
       if (isDangerSound(top.categoryName) && top.score >= 0.35) {
         const now = Date.now();
         if (now - lastDangerLog > 2500) {
@@ -461,20 +584,32 @@
         startBtn.disabled = true;
         await initAudioClassifier();
 
-        addLog('マイクを起動中...');
-        micStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: false,
-            noiseSuppression: false,
-            autoGainControl: false
-          }
-        });
+        const selectedDeviceId = micSelect.value;
+        const audioConstraints = {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        };
+        if (selectedDeviceId) {
+          audioConstraints.deviceId = { exact: selectedDeviceId };
+        }
+
+        addLog('選択されたマイクを起動中...');
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+
+        // 許可取得後にBluetooth等の正式なデバイス名をプルダウンへ反映
+        await loadAudioDevices(false);
+        const activeTrack = micStream.getAudioTracks()[0];
+        if (activeTrack) {
+          addLog(`集音中のマイク: ${activeTrack.label}`);
+        }
 
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContextClass();
         if (audioCtx.state === 'suspended') {
           await audioCtx.resume();
         }
+        addLog(`サンプルレート: ${audioCtx.sampleRate}Hz`);
 
         // 1. 超音波送信
         const carrierFreq = Number(freqSlider.value);
@@ -496,10 +631,10 @@
         analyser.smoothingTimeConstant = 0.45;
         source.connect(analyser);
 
-        // 3. AIリアルタイム音源判定用プロセッサ（約0.34秒ごとに分類）
+        // 3. AIリアルタイム音源判定用プロセッサ
         scriptNode = audioCtx.createScriptProcessor(16384, 1, 1);
         muteGain = audioCtx.createGain();
-        muteGain.gain.value = 0; // ハウリング防止のため出力は完全ミュート
+        muteGain.gain.value = 0;
 
         scriptNode.onaudioprocess = (event) => {
           if (!audioClassifier || !audioCtx) return;
@@ -523,7 +658,6 @@
         stopBtn.disabled = false;
         stateBadge.textContent = 'ACTIVE';
         stateBadge.classList.add('active');
-        addLog('ソナー＆AI音源判定が稼働しました');
 
         loop();
       } catch (err) {
@@ -550,6 +684,7 @@
       aiModelStatus.style.color = 'var(--muted)';
       motionStatus.textContent = '停止中';
       motionStatus.style.color = 'var(--muted)';
+      micLevelFill.style.width = '0%';
       addLog('システムを停止しました');
     });
 
@@ -559,6 +694,13 @@
       const bufferLength = analyser.frequencyBinCount;
       const dataArray = new Uint8Array(bufferLength);
       analyser.getByteFrequencyData(dataArray);
+
+      // マイク集音レベル計算
+      let sum = 0;
+      for (let i = 0; i < bufferLength; i++) sum += dataArray[i];
+      const level = Math.round((sum / bufferLength) * 4);
+      micLevelVal.textContent = level;
+      micLevelFill.style.width = `${Math.min(100, level)}%`;
 
       const sampleRate = audioCtx.sampleRate;
       const binWidth = sampleRate / analyser.fftSize;
@@ -716,6 +858,7 @@
       sCtx.stroke();
     }
 
+    loadAudioDevices(false);
     drawRadar();
   </script>
 </body>
