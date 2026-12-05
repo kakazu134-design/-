@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Acoustic & Doppler Sonar v1.5</title>
+  <title>AI Acoustic & Doppler Sonar v1.6</title>
   <style>
     :root {
       --bg: #060b10;
@@ -169,6 +169,100 @@
       border: 1px solid rgba(0, 255, 157, 0.35);
       color: var(--approach);
     }
+    /* 対象識別（人・動物・車）＆壁エコーパネル */
+    .entity-echo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .entity-box {
+      background: #081018;
+      border: 1px solid #152638;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .entity-box.detected-human {
+      border-color: var(--warn);
+      background: rgba(255, 59, 92, 0.14);
+    }
+    .entity-box.detected-animal {
+      border-color: var(--recede);
+      background: rgba(255, 184, 0, 0.14);
+    }
+    .entity-box.detected-vehicle {
+      border-color: var(--accent);
+      background: rgba(0, 240, 255, 0.14);
+    }
+    .entity-box.wall-near {
+      border-color: var(--recede);
+      background: rgba(255, 184, 0, 0.14);
+    }
+    .entity-icon {
+      font-size: 1.85rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .entity-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .entity-tag {
+      font-size: 0.66rem;
+      color: var(--muted);
+    }
+    .entity-name {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .entity-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* レーダーエリア */
+    .radar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    canvas#radarCanvas {
+      width: 100%;
+      max-width: 260px;
+      aspect-ratio: 1 / 1;
+      display: block;
+    }
+    canvas#spectrumCanvas {
+      width: 100%;
+      height: 72px;
+      margin-top: 6px;
+      background: #04080c;
+      border-radius: 6px;
+      border: 1px solid #132232;
+    }
+    .status-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      background: #081018;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      gap: 6px;
+    }
     /* 残り稼働可能時間ハイライトバナー */
     .runtime-banner {
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(0, 255, 157, 0.08));
@@ -191,7 +285,7 @@
       font-weight: 700;
     }
     .runtime-time {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 800;
       color: #fff;
       font-variant-numeric: tabular-nums;
@@ -329,36 +423,6 @@
       flex-shrink: 0;
       accent-color: var(--accent);
     }
-    /* レーダーエリア */
-    .radar-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    canvas#radarCanvas {
-      width: 100%;
-      max-width: 240px;
-      aspect-ratio: 1 / 1;
-      display: block;
-    }
-    canvas#spectrumCanvas {
-      width: 100%;
-      height: 75px;
-      margin-top: 6px;
-      background: #04080c;
-      border-radius: 6px;
-      border: 1px solid #132232;
-    }
-    .status-bar {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 10px;
-      background: #081018;
-      border-radius: 8px;
-      font-size: 0.8rem;
-    }
     .btn-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -435,18 +499,85 @@
 
   <div class="container">
     <header>
-      <h1>AI ACOUSTIC SONAR v1.5</h1>
+      <h1>AI ACOUSTIC SONAR v1.6</h1>
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
-    <!-- 端末・通信・電力・残り稼働時間モニター -->
+    <!-- ① 最上段：超音波ドップラー＆対象・壁エコーソナー -->
+    <div class="card">
+      <div class="section-title">
+        <span>📡 アクティブ＆AI対象識別ソナー</span>
+        <span id="shiftReadout" style="color: var(--muted); font-weight: normal;">ΔE: 0.0 / Echo: 0</span>
+      </div>
+
+      <!-- 人・動物・車アイコン ＆ 壁・障害物エコー表示 -->
+      <div class="entity-echo-grid">
+        <div class="entity-box" id="entityCard">
+          <div class="entity-icon" id="entityIcon">📡</div>
+          <div class="entity-info">
+            <span class="entity-tag">近づく対象識別</span>
+            <span class="entity-name" id="entityTitle">スキャン待機中</span>
+            <span class="entity-sub" id="entityDetail">人 / 動物 / 車を自動判別</span>
+          </div>
+        </div>
+
+        <div class="entity-box" id="wallEchoCard">
+          <div class="entity-icon" id="wallIcon">🧱</div>
+          <div class="entity-info">
+            <span class="entity-tag">反響エコー (壁・物体)</span>
+            <span class="entity-name" id="wallTitle">未計測</span>
+            <span class="entity-sub" id="wallDetail">前方 ~1.5mの反射波</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="radar-wrap">
+        <canvas id="radarCanvas" width="360" height="360"></canvas>
+        <canvas id="spectrumCanvas" width="480" height="80"></canvas>
+      </div>
+
+      <div class="status-bar">
+        <span>接近反応: <strong id="motionStatus" style="color: var(--muted);">待機中</strong></span>
+        <button type="button" id="recalEchoBtn" class="sub-btn" style="padding:4px 8px; font-size:0.7rem;">空間基準リセット</button>
+      </div>
+
+      <div class="btn-group">
+        <button id="startBtn">ソナー＆AI起動</button>
+        <button id="stopBtn" disabled>停止</button>
+      </div>
+    </div>
+
+    <!-- ② AIリアルタイム音源識別パネル -->
+    <div class="card">
+      <div class="section-title">
+        <span>AI リアルタイム音源識別 (521種)</span>
+        <span id="aiModelStatus" style="color: var(--muted); font-weight: normal;">未読込</span>
+      </div>
+
+      <div class="mic-meter">
+        <span>集音レベル</span>
+        <div class="mic-meter-bar"><div id="micLevelFill" class="mic-meter-fill"></div></div>
+        <span id="micLevelVal" style="min-width: 26px; text-align: right;">0</span>
+      </div>
+
+      <div class="ai-result-list" id="aiResultList">
+        <div class="ai-item">
+          <div class="ai-item-top">
+            <span style="color: var(--muted);">起動すると内蔵マイクで周囲の音を分類します</span>
+            <span>--%</span>
+          </div>
+          <div class="ai-bar-bg"><div class="ai-bar-fill" style="width: 0%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ③ 端末・通信・電力・残り稼働時間モニター -->
     <div class="card">
       <div class="section-title">
         <span>端末・通信・電力モニター</span>
         <span class="lock-pill">内蔵マイク固定</span>
       </div>
 
-      <!-- 残り稼働可能時間表示 -->
       <div class="runtime-banner">
         <div class="runtime-main">
           <span class="runtime-title">⏳ 推定残り連続使用可能時間</span>
@@ -485,31 +616,7 @@
       </div>
     </div>
 
-    <!-- AIリアルタイム音源識別パネル -->
-    <div class="card">
-      <div class="section-title">
-        <span>AI リアルタイム音源識別 (521種)</span>
-        <span id="aiModelStatus" style="color: var(--muted); font-weight: normal;">未読込</span>
-      </div>
-
-      <div class="mic-meter">
-        <span>集音レベル</span>
-        <div class="mic-meter-bar"><div id="micLevelFill" class="mic-meter-fill"></div></div>
-        <span id="micLevelVal" style="min-width: 26px; text-align: right;">0</span>
-      </div>
-
-      <div class="ai-result-list" id="aiResultList">
-        <div class="ai-item">
-          <div class="ai-item-top">
-            <span style="color: var(--muted);">起動すると内蔵マイクで周囲の音を分類します</span>
-            <span>--%</span>
-          </div>
-          <div class="ai-bar-bg"><div class="ai-bar-fill" style="width: 0%;"></div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- コントロール・イヤホン通知・警報設定 -->
+    <!-- ④ コントロール・イヤホン通知・警報設定 -->
     <div class="card">
       <div class="section-title">
         <span>集音ロック・ポケット対策・警報設定</span>
@@ -546,11 +653,6 @@
       </label>
 
       <div class="btn-group">
-        <button id="startBtn">ソナー＆AI起動</button>
-        <button id="stopBtn" disabled>停止</button>
-      </div>
-
-      <div class="btn-group">
         <button type="button" id="testAlarmBtn" class="sub-btn">🔔 警報＆イヤホン音声テスト</button>
         <button type="button" id="stopAlarmBtn" class="alarm-stop-btn">🔇 警報を止める</button>
       </div>
@@ -585,22 +687,6 @@
           <span id="volVal">70%</span>
         </div>
         <input type="range" id="volSlider" min="0" max="100" step="5" value="70" />
-      </div>
-    </div>
-
-    <!-- 超音波ドップラーレーダーパネル -->
-    <div class="card">
-      <div class="section-title">
-        <span>超音波ドップラー接近レーダー</span>
-        <span id="shiftReadout" style="color: var(--muted); font-weight: normal;">ΔE: 0.0</span>
-      </div>
-      <div class="radar-wrap">
-        <canvas id="radarCanvas" width="360" height="360"></canvas>
-        <canvas id="spectrumCanvas" width="480" height="90"></canvas>
-      </div>
-      <div class="status-bar">
-        <span>接近検知: <strong id="motionStatus" style="color: var(--muted);">待機中</strong></span>
-        <span id="primarySoundBadge" style="color: var(--accent); font-weight: 700;">-</span>
       </div>
     </div>
 
@@ -657,6 +743,7 @@
     // =========================
     const startBtn = document.getElementById('startBtn');
     const stopBtn = document.getElementById('stopBtn');
+    const recalEchoBtn = document.getElementById('recalEchoBtn');
     const activeMicLabel = document.getElementById('activeMicLabel');
     const outputRouteLabel = document.getElementById('outputRouteLabel');
     const pocketModeCheck = document.getElementById('pocketModeCheck');
@@ -668,6 +755,16 @@
     const stopAlarmBtn = document.getElementById('stopAlarmBtn');
     const flashOverlay = document.getElementById('flashOverlay');
 
+    // 対象識別＆壁エコーDOM
+    const entityCard = document.getElementById('entityCard');
+    const entityIcon = document.getElementById('entityIcon');
+    const entityTitle = document.getElementById('entityTitle');
+    const entityDetail = document.getElementById('entityDetail');
+    const wallEchoCard = document.getElementById('wallEchoCard');
+    const wallIcon = document.getElementById('wallIcon');
+    const wallTitle = document.getElementById('wallTitle');
+    const wallDetail = document.getElementById('wallDetail');
+
     const remainingTimeVal = document.getElementById('remainingTimeVal');
     const remainingSubVal = document.getElementById('remainingSubVal');
     const batteryCapSelect = document.getElementById('batteryCapSelect');
@@ -678,7 +775,6 @@
     const micLevelFill = document.getElementById('micLevelFill');
     const micLevelVal = document.getElementById('micLevelVal');
     const motionStatus = document.getElementById('motionStatus');
-    const primarySoundBadge = document.getElementById('primarySoundBadge');
     const shiftReadout = document.getElementById('shiftReadout');
     const logBox = document.getElementById('logBox');
 
@@ -732,13 +828,16 @@
     let cumulativeMah = 0;
     let telemetryTimer = null;
 
-    // ソナー演算用
+    // ソナー・壁エコー演算用
     let sweepAngle = 0;
     let baselineLeft = 0;
     let baselineRight = 0;
+    let baselineCarrierEcho = 0;
+    let currentWallDelta = 0;
     let isCalibrated = false;
     let calibrationFrames = 0;
     let blips = [];
+    let currentEntityType = 'none'; // 'human' | 'animal' | 'vehicle' | 'none'
 
     const JP_LABELS = {
       'Speech': '話し声・会話',
@@ -776,6 +875,9 @@
       'Dog': '犬の鳴き声',
       'Bark': '犬の吠え声',
       'Cat': '猫の鳴き声',
+      'Meow': '猫の鳴き声',
+      'Bird': '鳥の鳴き声',
+      'Animal': '動物の気配',
       'Applause': '拍手',
       'Clapping': '手を叩く音',
       'Finger snapping': '指パッチン',
@@ -785,18 +887,38 @@
       'Wind': '風切り音',
       'Rain': '雨音',
       'Water': '水の流れる音',
-      'Vehicle': '車の走行音',
-      'Car': '自動車の音'
+      'Vehicle': '車両の走行音',
+      'Car': '自動車の音',
+      'Motor vehicle (road)': '自動車・バイク',
+      'Motorcycle': 'バイクのエンジン音',
+      'Truck': 'トラックの走行音',
+      'Bus': 'バスの走行音',
+      'Engine': 'エンジン音',
+      'Car horn, honking': '車のクラクション',
+      'Tire squeal': 'タイヤのスキール音'
     };
 
-    // 警戒対象音（定点監視時）
+    // 対象カテゴリ判定キーワード
+    const HUMAN_KEYWORDS = [
+      'Speech', 'Conversation', 'Whispering', 'Screaming', 'Crying', 'Laughter',
+      'Footsteps', 'Walk', 'Run', 'Breathing', 'Pant', 'Gasp', 'Cough', 'Sneeze',
+      'Knock', 'Keys jangling', 'Human voice', 'Shout', 'Yell'
+    ];
+    const ANIMAL_KEYWORDS = [
+      'Dog', 'Bark', 'Growling', 'Whimper', 'Cat', 'Meow', 'Purr', 'Hiss',
+      'Bird', 'Chirp', 'Crow', 'Animal', 'Wildlife', 'Domestic animals', 'Rodent'
+    ];
+    const VEHICLE_KEYWORDS = [
+      'Vehicle', 'Car', 'Motor vehicle', 'Motorcycle', 'Truck', 'Bus',
+      'Engine', 'Traffic noise', 'Accelerating', 'Horn', 'Honking', 'Tire squeal', 'Siren'
+    ];
+
     const DANGER_KEYWORDS = [
       'Glass', 'Shatter', 'Breaking', 'Alarm', 'Siren',
       'Smoke detector', 'Fire alarm', 'Screaming', 'Knock', 'Slam',
-      'Footsteps', 'Breathing', 'Pant', 'Gasp', 'Keys jangling', 'Creak', 'Rustle'
+      'Footsteps', 'Breathing', 'Pant', 'Gasp', 'Keys jangling', 'Creak', 'Rustle', 'Tire squeal', 'Horn'
     ];
 
-    // 歩行・ポケットモード時に「自分自身の動作音」として除外するキーワード
     const POCKET_SELF_NOISE = [
       'Footsteps', 'Walk', 'Run', 'Breathing', 'Pant', 'Gasp', 'Snort', 'Rustle', 'Scratch', 'Wind'
     ];
@@ -809,10 +931,43 @@
       return JP_LABELS[rawName] || rawName;
     }
 
+    function classifyEntityCategory(categories) {
+      for (const cat of categories) {
+        const lower = cat.categoryName.toLowerCase();
+        if (pocketModeCheck.checked && POCKET_SELF_NOISE.some(s => lower.includes(s.toLowerCase()))) {
+          continue;
+        }
+        if (cat.score < 0.22) continue;
+
+        if (VEHICLE_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) {
+          return { type: 'vehicle', icon: '🚗', title: '車・バイク接近', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)` };
+        }
+        if (ANIMAL_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) {
+          return { type: 'animal', icon: '🐾', title: '動物の気配・鳴き声', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)` };
+        }
+        if (HUMAN_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) {
+          return { type: 'human', icon: '🚶', title: '人の気配・足音・声', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)` };
+        }
+      }
+      return { type: 'none', icon: '📡', title: '特定対象なし', detail: '人・動物・車の反応なし' };
+    }
+
+    function updateEntityCard(categories) {
+      const res = classifyEntityCategory(categories);
+      currentEntityType = res.type;
+      entityIcon.textContent = res.icon;
+      entityTitle.textContent = res.title;
+      entityDetail.textContent = res.detail;
+
+      entityCard.className = 'entity-box';
+      if (res.type === 'human') entityCard.classList.add('detected-human');
+      else if (res.type === 'animal') entityCard.classList.add('detected-animal');
+      else if (res.type === 'vehicle') entityCard.classList.add('detected-vehicle');
+    }
+
     function isDangerSound(rawName) {
       const lower = rawName.toLowerCase();
       if (pocketModeCheck.checked) {
-        // ポケット・移動中は自分自身の足音・息切れ・衣擦れを除外し、外部の緊急音のみ反応
         if (POCKET_SELF_NOISE.some(selfK => lower.includes(selfK.toLowerCase()))) {
           return false;
         }
@@ -832,28 +987,27 @@
       logBox.innerHTML = `[${time}] ${msg}<br>` + logBox.innerHTML;
     }
 
-    // ポケットモード切替時の自動最適化
+    recalEchoBtn.addEventListener('click', () => {
+      resetCalibration();
+      addLog('空間基準（壁エコー・環境反響）を再計測します...');
+    });
+
     pocketModeCheck.addEventListener('change', () => {
       if (pocketModeCheck.checked) {
         boostSlider.value = '1.0';
         boostVal.textContent = '1.0倍 (移動モード)';
-        if (micBoostGain && audioCtx) {
-          micBoostGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
-        }
-        if (gainNode && audioCtx) {
-          gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
-        }
+        if (micBoostGain && audioCtx) micBoostGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+        if (gainNode && audioCtx) gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
         addLog('🚶 歩行・ポケットモードON（自分の足音・息切れ・衣擦れ・超音波誤検知を除外）');
       } else {
         boostSlider.value = '2.5';
         boostVal.textContent = '2.5倍';
-        if (micBoostGain && audioCtx) {
-          micBoostGain.gain.setValueAtTime(2.5, audioCtx.currentTime);
-        }
+        if (micBoostGain && audioCtx) micBoostGain.gain.setValueAtTime(2.5, audioCtx.currentTime);
         if (gainNode && audioCtx && !isEarphoneConnected) {
           gainNode.gain.setValueAtTime(Number(volSlider.value) / 100, audioCtx.currentTime);
         }
-        addLog('🏠 定点監視モードに戻しました（足音・鍵・息遣いの高感度検知を有効化）');
+        resetCalibration();
+        addLog('🏠 定点監視モードに戻しました');
       }
       updatePowerTelemetry();
     });
@@ -870,9 +1024,7 @@
         if (hasExternal) {
           outputRouteLabel.textContent = '🎧 イヤホン接続中';
           outputRouteLabel.style.color = 'var(--approach)';
-          if (gainNode && audioCtx) {
-            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
-          }
+          if (gainNode && audioCtx) gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
         } else {
           outputRouteLabel.textContent = '🔊 本体スピーカー';
           outputRouteLabel.style.color = 'var(--text)';
@@ -1023,10 +1175,10 @@
       const ultraActive = isRunning && Number(volSlider.value) > 0 && !isEarphoneConnected && !pocketModeCheck.checked;
       let estMw = 140;
       if (isRunning) {
-        estMw = 450;  // 画面点灯 + ブラウザ基本負荷
-        estMw += 380; // YAMNet AIリアルタイム推論負荷
-        estMw += 120; // 内蔵マイク集音
-        if (ultraActive) estMw += 220; // 超音波スピーカー出力
+        estMw = 450;
+        estMw += 380;
+        estMw += 120;
+        if (ultraActive) estMw += 220;
         if (isEarphoneConnected) estMw += 60;
         if (isAlarmPlaying) estMw += 850;
       }
@@ -1222,12 +1374,15 @@
       volVal.textContent = `${v}%`;
       if (gainNode && audioCtx && !isEarphoneConnected && !pocketModeCheck.checked) {
         gainNode.gain.setValueAtTime(v / 100, audioCtx.currentTime);
+        resetCalibration();
       }
     });
 
     function resetCalibration() {
       baselineLeft = 0;
       baselineRight = 0;
+      baselineCarrierEcho = 0;
+      currentWallDelta = 0;
       isCalibrated = false;
       calibrationFrames = 0;
     }
@@ -1257,9 +1412,8 @@
     function renderAiResults(categories) {
       if (!categories || categories.length === 0) return;
 
-      const top = categories[0];
-      const topLabel = getShortJpLabel(top.categoryName);
-      primarySoundBadge.textContent = `音: ${topLabel} (${Math.round(top.score * 100)}%)`;
+      // 人・動物・車アイコンカードの更新
+      updateEntityCard(categories);
 
       aiResultList.innerHTML = categories.map(cat => {
         const pct = Math.min(100, Math.round(cat.score * 100));
@@ -1277,7 +1431,6 @@
         `;
       }).join('');
 
-      // 上位2件以内の警戒音をチェック（微小音混在時も検知しやすくする）
       const detectedDanger = categories.slice(0, 2).find(c => isDangerSound(c.categoryName) && c.score >= 0.35);
       if (detectedDanger && !isAlarmPlaying) {
         triggerDangerAlarm(
@@ -1307,7 +1460,7 @@
           await audioCtx.resume();
         }
 
-        // 超音波送信（イヤホン接続時・ポケット時は出力0）
+        // 超音波送信
         const carrierFreq = Number(freqSlider.value);
         oscillator = audioCtx.createOscillator();
         oscillator.type = 'sine';
@@ -1321,13 +1474,13 @@
         gainNode.connect(audioCtx.destination);
         oscillator.start();
 
-        // マイク入力 ＋ 微小音デジタル増幅（ブースト）
+        // マイク入力 ＋ 微小音ブースト
         const source = audioCtx.createMediaStreamSource(micStream);
         micBoostGain = audioCtx.createGain();
         micBoostGain.gain.setValueAtTime(Number(boostSlider.value), audioCtx.currentTime);
         source.connect(micBoostGain);
 
-        // ドップラー解析
+        // ドップラー・壁エコー解析
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 8192;
         analyser.smoothingTimeConstant = 0.45;
@@ -1341,7 +1494,6 @@
         scriptNode.onaudioprocess = (event) => {
           if (!audioClassifier || !audioCtx || isAlarmPlaying) return;
           const inputData = event.inputBuffer.getChannelData(0);
-          // クリッピング防止付きコピー
           const bufferCopy = new Float32Array(inputData.length);
           for (let i = 0; i < inputData.length; i++) {
             bufferCopy[i] = Math.max(-1.0, Math.min(1.0, inputData[i]));
@@ -1423,6 +1575,13 @@
       const targetFreq = Number(freqSlider.value);
       const centerBin = Math.round(targetFreq / binWidth);
 
+      // キャリア中心周波数の反射波強度（壁・近接物体エコー検出用）
+      let carrierPeak = 0;
+      for (let b = Math.max(0, centerBin - 2); b <= Math.min(bufferLength - 1, centerBin + 2); b++) {
+        if (dataArray[b] > carrierPeak) carrierPeak = dataArray[b];
+      }
+
+      // ドップラー側波帯（動き検出用）
       const minOffset = Math.max(3, Math.round(18 / binWidth));
       const maxOffset = Math.max(minOffset + 5, Math.round(160 / binWidth));
 
@@ -1443,27 +1602,56 @@
         rightEnergy /= count;
       }
 
+      const isSonarEmitting = Number(volSlider.value) > 0 && !isEarphoneConnected && !pocketModeCheck.checked;
+
       if (!isCalibrated) {
         baselineLeft += leftEnergy;
         baselineRight += rightEnergy;
+        baselineCarrierEcho += carrierPeak;
         calibrationFrames++;
-        if (calibrationFrames >= 20) {
-          baselineLeft /= 20;
-          baselineRight /= 20;
+        if (calibrationFrames >= 25) {
+          baselineLeft /= 25;
+          baselineRight /= 25;
+          baselineCarrierEcho /= 25;
           isCalibrated = true;
         }
       } else if (!isAlarmPlaying) {
         baselineLeft = baselineLeft * 0.96 + leftEnergy * 0.04;
         baselineRight = baselineRight * 0.96 + rightEnergy * 0.04;
 
+        // 壁・障害物エコー判定（開放空間基準からの反射音圧上昇を計測）
+        if (isSonarEmitting) {
+          currentWallDelta = carrierPeak - baselineCarrierEcho;
+          wallEchoCard.className = 'entity-box';
+          if (currentWallDelta > 14) {
+            wallEchoCard.classList.add('wall-near');
+            wallIcon.textContent = '🧱';
+            wallTitle.textContent = '近くに壁・物体あり';
+            wallDetail.textContent = `強反射エコー (+${currentWallDelta.toFixed(0)}dB / ~50cm以内)`;
+          } else if (currentWallDelta > 6) {
+            wallEchoCard.classList.add('wall-near');
+            wallIcon.textContent = '📦';
+            wallTitle.textContent = '前方に障害物反応';
+            wallDetail.textContent = `反響エコー検出 (+${currentWallDelta.toFixed(0)}dB / ~1.5m以内)`;
+          } else {
+            wallIcon.textContent = '🌌';
+            wallTitle.textContent = '開放空間 (壁なし)';
+            wallDetail.textContent = `反射エコー基準内 (${currentWallDelta.toFixed(0)})`;
+          }
+        } else {
+          currentWallDelta = 0;
+          wallEchoCard.className = 'entity-box';
+          wallIcon.textContent = '🔇';
+          wallTitle.textContent = '超音波停止中';
+          wallDetail.textContent = 'イヤホン/移動モード時はOFF';
+        }
+
         const diffLeft = Math.max(0, leftEnergy - baselineLeft);
         const diffRight = Math.max(0, rightEnergy - baselineRight);
         const totalDiff = diffLeft + diffRight;
         const threshold = Number(sensSlider.value);
 
-        shiftReadout.textContent = `ΔE: ${totalDiff.toFixed(1)}`;
-
-        const isSonarEmitting = Number(volSlider.value) > 0 && !isEarphoneConnected && !pocketModeCheck.checked;
+        shiftReadout.textContent = `ΔE: ${totalDiff.toFixed(1)} / Echo: ${currentWallDelta.toFixed(0)}`;
 
         if (totalDiff > threshold && isSonarEmitting) {
           const isApproaching = diffRight >= diffLeft;
@@ -1475,7 +1663,8 @@
             angle: sweepAngle,
             dist: normDist,
             alpha: 1.0,
-            color: isApproaching ? '#00ff9d' : '#ffb800'
+            color: isApproaching ? '#00ff9d' : '#ffb800',
+            entity: currentEntityType
           });
         } else {
           if (pocketModeCheck.checked) {
@@ -1504,6 +1693,7 @@
       rCtx.fillStyle = 'rgba(6, 11, 16, 0.28)';
       rCtx.fillRect(0, 0, w, h);
 
+      // 同心円グリッド
       rCtx.strokeStyle = '#163046';
       rCtx.lineWidth = 1;
       for (let i = 1; i <= 4; i++) {
@@ -1512,6 +1702,7 @@
         rCtx.stroke();
       }
 
+      // 十字線
       rCtx.beginPath();
       rCtx.moveTo(cx - radius, cy);
       rCtx.lineTo(cx + radius, cy);
@@ -1519,6 +1710,17 @@
       rCtx.lineTo(cx, cy + radius);
       rCtx.stroke();
 
+      // 壁・障害物エコーが検出されている場合、レーダー前方に壁アーチを描画
+      if (currentWallDelta > 6) {
+        const wallDistRatio = currentWallDelta > 14 ? 0.35 : 0.65;
+        rCtx.strokeStyle = currentWallDelta > 14 ? 'rgba(255, 59, 92, 0.85)' : 'rgba(255, 184, 0, 0.75)';
+        rCtx.lineWidth = 6;
+        rCtx.beginPath();
+        rCtx.arc(cx, cy, radius * wallDistRatio, -Math.PI * 0.75, -Math.PI * 0.25);
+        rCtx.stroke();
+      }
+
+      // 走査線（スイープ）
       sweepAngle = (sweepAngle + 0.05) % (Math.PI * 2);
       const sx = cx + Math.cos(sweepAngle) * radius;
       const sy = cy + Math.sin(sweepAngle) * radius;
@@ -1534,18 +1736,31 @@
       rCtx.lineTo(sx, sy);
       rCtx.stroke();
 
+      // 検知ブリップ＆人/動物/車アイコン描画
+      rCtx.font = '18px sans-serif';
+      rCtx.textAlign = 'center';
+      rCtx.textBaseline = 'middle';
+
       for (let i = blips.length - 1; i >= 0; i--) {
         const b = blips[i];
         const bx = cx + Math.cos(b.angle) * (radius * b.dist);
         const by = cy + Math.sin(b.angle) * (radius * b.dist);
 
-        rCtx.fillStyle = b.color;
         rCtx.globalAlpha = b.alpha;
-        rCtx.beginPath();
-        rCtx.arc(bx, by, 6, 0, Math.PI * 2);
-        rCtx.fill();
+        if (b.entity === 'human') {
+          rCtx.fillText('🚶', bx, by);
+        } else if (b.entity === 'animal') {
+          rCtx.fillText('🐾', bx, by);
+        } else if (b.entity === 'vehicle') {
+          rCtx.fillText('🚗', bx, by);
+        } else {
+          rCtx.fillStyle = b.color;
+          rCtx.beginPath();
+          rCtx.arc(bx, by, 6, 0, Math.PI * 2);
+          rCtx.fill();
+        }
 
-        b.alpha -= 0.02;
+        b.alpha -= 0.018;
         if (b.alpha <= 0) blips.splice(i, 1);
       }
       rCtx.globalAlpha = 1.0;
