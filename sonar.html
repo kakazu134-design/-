@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ultrasonic Doppler Sonar Prototype</title>
+  <title>AI Acoustic & Doppler Sonar</title>
   <style>
     :root {
       --bg: #060b10;
@@ -25,29 +25,29 @@
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
-      padding: 16px;
+      padding: 14px;
     }
     .container {
       width: 100%;
       max-width: 540px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
+      padding-bottom: 8px;
     }
     h1 {
-      font-size: 1.05rem;
-      letter-spacing: 0.08em;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
       color: var(--accent);
     }
     .badge {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       padding: 3px 8px;
       border-radius: 999px;
       background: #102030;
@@ -59,25 +59,79 @@
       border-color: var(--approach);
       box-shadow: 0 0 8px rgba(0, 255, 157, 0.25);
     }
-    .radar-card {
+    .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
       display: flex;
       flex-direction: column;
+      gap: 10px;
+    }
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      position: relative;
+    }
+    /* AI音源判定表示エリア */
+    .ai-result-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ai-item {
+      background: #081018;
+      border: 1px solid #152638;
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ai-item.danger {
+      border-color: var(--warn);
+      background: rgba(255, 59, 92, 0.12);
+    }
+    .ai-item-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .ai-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #04080c;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .ai-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.15s ease-out;
+    }
+    .ai-item.danger .ai-bar-fill {
+      background: var(--warn);
+    }
+    /* レーダーエリア */
+    .radar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
     canvas#radarCanvas {
       width: 100%;
-      max-width: 340px;
+      max-width: 280px;
       aspect-ratio: 1 / 1;
       display: block;
     }
     canvas#spectrumCanvas {
       width: 100%;
-      height: 110px;
+      height: 85px;
       margin-top: 8px;
       background: #04080c;
       border-radius: 6px;
@@ -88,76 +142,50 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 10px;
-      padding: 8px 12px;
+      padding: 8px 10px;
       background: #081018;
       border-radius: 8px;
-      font-size: 0.85rem;
-    }
-    .status-text { font-weight: 700; }
-    .controls {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .control-row {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .control-header {
-      display: flex;
-      justify-content: space-between;
       font-size: 0.82rem;
-      color: var(--muted);
-    }
-    .control-header span:last-child {
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
     }
     .btn-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
     button {
-      padding: 12px;
+      padding: 11px;
       border: none;
       border-radius: 8px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
-      transition: opacity 0.15s, transform 0.1s;
     }
-    button:active { transform: scale(0.98); }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
-    #startBtn {
-      background: var(--accent);
-      color: #031018;
+    #startBtn { background: var(--accent); color: #031018; }
+    #stopBtn { background: #1d2b3a; color: var(--text); border: 1px solid var(--border); }
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
-    #stopBtn {
-      background: #1d2b3a;
-      color: var(--text);
-      border: 1px solid var(--border);
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
+    .control-header span:last-child { color: var(--text); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
     .log-box {
       background: #04080c;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 10px;
-      height: 86px;
+      height: 95px;
       overflow-y: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.75rem;
-      color: var(--muted);
+      font-size: 0.72rem;
+      color: #9bb4ca;
       line-height: 1.45;
     }
   </style>
@@ -165,28 +193,53 @@
 <body>
   <div class="container">
     <header>
-      <h1>DOPPLER SONAR v0.1</h1>
+      <h1>AI ACOUSTIC SONAR v1.0</h1>
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
-    <div class="radar-card">
-      <canvas id="radarCanvas" width="400" height="400"></canvas>
-      <canvas id="spectrumCanvas" width="480" height="120"></canvas>
-      <div class="status-bar">
-        <span>反応状態: <span id="motionStatus" class="status-text" style="color: var(--muted);">待機中</span></span>
-        <span id="shiftReadout">ΔE: 0.0</span>
+    <!-- AIリアルタイム音源識別パネル -->
+    <div class="card">
+      <div class="section-title">
+        <span>AI リアルタイム音源識別 (521種)</span>
+        <span id="aiModelStatus" style="color: var(--muted); font-weight: normal;">未読込</span>
+      </div>
+      <div class="ai-result-list" id="aiResultList">
+        <div class="ai-item">
+          <div class="ai-item-top">
+            <span style="color: var(--muted);">ソナー起動で周囲の音を判定します</span>
+            <span>--%</span>
+          </div>
+          <div class="ai-bar-bg"><div class="ai-bar-fill" style="width: 0%;"></div></div>
+        </div>
       </div>
     </div>
 
-    <div class="controls">
+    <!-- 超音波ドップラーレーダーパネル -->
+    <div class="card">
+      <div class="section-title">
+        <span>超音波ドップラー接近レーダー</span>
+        <span id="shiftReadout" style="color: var(--muted); font-weight: normal;">ΔE: 0.0</span>
+      </div>
+      <div class="radar-wrap">
+        <canvas id="radarCanvas" width="360" height="360"></canvas>
+        <canvas id="spectrumCanvas" width="480" height="100"></canvas>
+      </div>
+      <div class="status-bar">
+        <span>接近検知: <strong id="motionStatus" style="color: var(--muted);">待機中</strong></span>
+        <span id="primarySoundBadge" style="color: var(--accent); font-weight: 700;">-</span>
+      </div>
+    </div>
+
+    <!-- コントロール -->
+    <div class="card">
       <div class="btn-group">
-        <button id="startBtn">ソナー起動</button>
+        <button id="startBtn">ソナー＆AI起動</button>
         <button id="stopBtn" disabled>停止</button>
       </div>
 
       <div class="control-row">
         <div class="control-header">
-          <span>送信周波数 (超音波キャリア)</span>
+          <span>超音波キャリア周波数</span>
           <span id="freqVal">19000 Hz</span>
         </div>
         <input type="range" id="freqSlider" min="17000" max="21000" step="100" value="19000" />
@@ -194,29 +247,34 @@
 
       <div class="control-row">
         <div class="control-header">
-          <span>検知感度 (しきい値)</span>
-          <span id="sensVal">18</span>
+          <span>接近検知感度（小さいほど高感度）</span>
+          <span id="sensVal">16</span>
         </div>
-        <input type="range" id="sensSlider" min="5" max="50" step="1" value="18" />
+        <input type="range" id="sensSlider" min="4" max="45" step="1" value="16" />
       </div>
 
       <div class="control-row">
         <div class="control-header">
-          <span>送信音量</span>
+          <span>超音波出力</span>
           <span id="volVal">70%</span>
         </div>
-        <input type="range" id="volSlider" min="10" max="100" step="5" value="70" />
+        <input type="range" id="volSlider" min="0" max="100" step="5" value="70" />
       </div>
     </div>
 
     <div class="log-box" id="logBox"></div>
   </div>
 
-  <script>
+  <script type="module">
+    import { AudioClassifier, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@0.10.14';
+
     const startBtn = document.getElementById('startBtn');
     const stopBtn = document.getElementById('stopBtn');
     const stateBadge = document.getElementById('stateBadge');
+    const aiModelStatus = document.getElementById('aiModelStatus');
+    const aiResultList = document.getElementById('aiResultList');
     const motionStatus = document.getElementById('motionStatus');
+    const primarySoundBadge = document.getElementById('primarySoundBadge');
     const shiftReadout = document.getElementById('shiftReadout');
     const logBox = document.getElementById('logBox');
 
@@ -236,9 +294,12 @@
     let oscillator = null;
     let gainNode = null;
     let analyser = null;
+    let scriptNode = null;
+    let muteGain = null;
     let micStream = null;
     let animId = null;
     let wakeLock = null;
+    let audioClassifier = null;
 
     let sweepAngle = 0;
     let baselineLeft = 0;
@@ -246,7 +307,66 @@
     let isCalibrated = false;
     let calibrationFrames = 0;
     let blips = [];
-    let lastAlertTime = 0;
+    let lastDangerLog = 0;
+
+    // 防犯・生活音の日本語ラベル辞書（未登録の英語ラベルはそのまま併記）
+    const JP_LABELS = {
+      'Speech': '話し声・会話',
+      'Conversation': '会話',
+      'Whispering': 'ささやき声',
+      'Screaming': '叫び声・悲鳴',
+      'Crying, sobbing': '泣き声',
+      'Laughter': '笑い声',
+      'Footsteps': '足音',
+      'Walk, footsteps': '歩行・足音',
+      'Run': '走る音',
+      'Knock': 'ノック音',
+      'Door': 'ドアの音',
+      'Slam': 'ドアを強く閉める音',
+      'Sliding door': '引き戸の音',
+      'Glass': 'ガラス音',
+      'Shatter': 'ガラスが割れる音',
+      'Breaking': '物が壊れる音',
+      'Alarm': '警報・アラーム',
+      'Alarm clock': 'アラーム音',
+      'Siren': 'サイレン',
+      'Smoke detector, smoke alarm': '火災報知器',
+      'Fire alarm': '火災警報',
+      'Buzzer': 'ブザー音',
+      'Bell': 'ベル・チャイム',
+      'Doorbell': 'ドアホン・チャイム',
+      'Dog': '犬の鳴き声',
+      'Bark': '犬の吠え声',
+      'Cat': '猫の鳴き声',
+      'Applause': '拍手',
+      'Clapping': '手を叩く音',
+      'Finger snapping': '指パッチン',
+      'Music': '音楽',
+      'Silence': '静寂・無音',
+      'White noise': '環境ノイズ',
+      'Wind': '風切り音',
+      'Rain': '雨音',
+      'Water': '水の流れる音',
+      'Vehicle': '車の走行音',
+      'Car': '自動車の音',
+      'Keyboard (musical)': 'キーボード音',
+      'Typing': 'タイピング音',
+      'Computer keyboard': 'キーボード打鍵音'
+    };
+
+    // 防犯上注意すべき音カテゴリ
+    const DANGER_KEYWORDS = [
+      'Glass', 'Shatter', 'Breaking', 'Alarm', 'Siren',
+      'Smoke detector', 'Fire alarm', 'Screaming', 'Knock', 'Slam', 'Footsteps'
+    ];
+
+    function formatLabel(rawName) {
+      return JP_LABELS[rawName] ? `${JP_LABELS[rawName]} (${rawName})` : rawName;
+    }
+
+    function isDangerSound(rawName) {
+      return DANGER_KEYWORDS.some(k => rawName.toLowerCase().includes(k.toLowerCase()));
+    }
 
     function addLog(msg) {
       const time = new Date().toLocaleTimeString('ja-JP');
@@ -281,19 +401,67 @@
       calibrationFrames = 0;
     }
 
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator) {
-          wakeLock = await navigator.wakeLock.request('screen');
+    async function initAudioClassifier() {
+      if (audioClassifier) return;
+      aiModelStatus.textContent = 'AIモデル読込中...';
+      aiModelStatus.style.color = 'var(--recede)';
+      addLog('AI音響識別モデル(YAMNet)をダウンロード中...');
+
+      const audioTasks = await FilesetResolver.forAudioTasks(
+        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@0.10.14/wasm'
+      );
+      audioClassifier = await AudioClassifier.createFromOptions(audioTasks, {
+        baseOptions: {
+          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite'
+        },
+        maxResults: 3,
+        scoreThreshold: 0.12
+      });
+
+      aiModelStatus.textContent = 'AI稼働中';
+      aiModelStatus.style.color = 'var(--approach)';
+      addLog('AI音響識別モデルの準備完了');
+    }
+
+    function renderAiResults(categories) {
+      if (!categories || categories.length === 0) return;
+
+      const top = categories[0];
+      const topLabel = JP_LABELS[top.categoryName] || top.categoryName;
+      primarySoundBadge.textContent = `音: ${topLabel} (${Math.round(top.score * 100)}%)`;
+
+      aiResultList.innerHTML = categories.map(cat => {
+        const pct = Math.min(100, Math.round(cat.score * 100));
+        const danger = isDangerSound(cat.categoryName) && pct >= 25;
+        return `
+          <div class="ai-item ${danger ? 'danger' : ''}">
+            <div class="ai-item-top">
+              <span>${danger ? '⚠️ ' : ''}${formatLabel(cat.categoryName)}</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="ai-bar-bg">
+              <div class="ai-bar-fill" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 警戒音を高確率で検知したらログに記録
+      if (isDangerSound(top.categoryName) && top.score >= 0.35) {
+        const now = Date.now();
+        if (now - lastDangerLog > 2500) {
+          addLog(`⚠️警戒音検知: ${formatLabel(top.categoryName)} [${Math.round(top.score * 100)}%]`);
+          lastDangerLog = now;
         }
-      } catch (e) {
-        // Ignore if unsupported
       }
     }
 
     startBtn.addEventListener('click', async () => {
       try {
-        addLog('マイクと超音波発振器を初期化中...');
+        startBtn.disabled = true;
+        await initAudioClassifier();
+
+        addLog('マイクを起動中...');
         micStream = await navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: false,
@@ -302,14 +470,14 @@
           }
         });
 
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
         if (audioCtx.state === 'suspended') {
           await audioCtx.resume();
         }
 
+        // 1. 超音波送信
         const carrierFreq = Number(freqSlider.value);
-
-        // 超音波送信（オシレーター）
         oscillator = audioCtx.createOscillator();
         oscillator.type = 'sine';
         oscillator.frequency.setValueAtTime(carrierFreq, audioCtx.currentTime);
@@ -321,32 +489,54 @@
         gainNode.connect(audioCtx.destination);
         oscillator.start();
 
-        // 反射音受信（アナライザー）
+        // 2. ドップラー解析用Analyser
         const source = audioCtx.createMediaStreamSource(micStream);
         analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 16384; // 高分解能FFT（約2.9Hz単位）
+        analyser.fftSize = 8192;
         analyser.smoothingTimeConstant = 0.45;
         source.connect(analyser);
 
-        resetCalibration();
-        await requestWakeLock();
+        // 3. AIリアルタイム音源判定用プロセッサ（約0.34秒ごとに分類）
+        scriptNode = audioCtx.createScriptProcessor(16384, 1, 1);
+        muteGain = audioCtx.createGain();
+        muteGain.gain.value = 0; // ハウリング防止のため出力は完全ミュート
 
-        startBtn.disabled = true;
+        scriptNode.onaudioprocess = (event) => {
+          if (!audioClassifier || !audioCtx) return;
+          const inputData = event.inputBuffer.getChannelData(0);
+          const bufferCopy = new Float32Array(inputData);
+          const results = audioClassifier.classify(bufferCopy, audioCtx.sampleRate);
+          if (results && results.length > 0 && results[0].classifications.length > 0) {
+            renderAiResults(results[0].classifications[0].categories);
+          }
+        };
+
+        source.connect(scriptNode);
+        scriptNode.connect(muteGain);
+        muteGain.connect(audioCtx.destination);
+
+        if ('wakeLock' in navigator) {
+          try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+        }
+
+        resetCalibration();
         stopBtn.disabled = false;
         stateBadge.textContent = 'ACTIVE';
         stateBadge.classList.add('active');
-        addLog(`稼働開始 (サンプルレート: ${audioCtx.sampleRate}Hz)`);
-        addLog('初期環境音をキャリブレーション中...');
+        addLog('ソナー＆AI音源判定が稼働しました');
 
         loop();
       } catch (err) {
-        addLog(`エラー: ${err.message} (HTTPS環境か確認してください)`);
+        startBtn.disabled = false;
+        addLog(`❌エラー: ${err.message}`);
       }
     });
 
     stopBtn.addEventListener('click', () => {
       if (animId) cancelAnimationFrame(animId);
       if (oscillator) { try { oscillator.stop(); } catch (e) {} oscillator.disconnect(); }
+      if (scriptNode) { scriptNode.disconnect(); scriptNode.onaudioprocess = null; }
+      if (muteGain) muteGain.disconnect();
       if (micStream) micStream.getTracks().forEach(t => t.stop());
       if (audioCtx) audioCtx.close();
       if (wakeLock) { wakeLock.release(); wakeLock = null; }
@@ -356,9 +546,11 @@
       stopBtn.disabled = true;
       stateBadge.textContent = 'STANDBY';
       stateBadge.classList.remove('active');
+      aiModelStatus.textContent = '待機中';
+      aiModelStatus.style.color = 'var(--muted)';
       motionStatus.textContent = '停止中';
       motionStatus.style.color = 'var(--muted)';
-      addLog('ソナーを停止しました');
+      addLog('システムを停止しました');
     });
 
     function loop() {
@@ -373,12 +565,11 @@
       const targetFreq = Number(freqSlider.value);
       const centerBin = Math.round(targetFreq / binWidth);
 
-      // ドップラー側波帯のエネルギー計算（キャリアの±18Hz〜±160Hz）
-      const minOffset = Math.max(5, Math.round(18 / binWidth));
-      const maxOffset = Math.round(160 / binWidth);
+      const minOffset = Math.max(3, Math.round(18 / binWidth));
+      const maxOffset = Math.max(minOffset + 5, Math.round(160 / binWidth));
 
-      let leftEnergy = 0;  // 周波数が下がる方向（遠ざかる動き）
-      let rightEnergy = 0; // 周波数が上がる方向（近づく動き）
+      let leftEnergy = 0;
+      let rightEnergy = 0;
       let count = 0;
 
       for (let i = minOffset; i <= maxOffset; i++) {
@@ -389,24 +580,23 @@
         }
       }
 
-      leftEnergy /= count;
-      rightEnergy /= count;
+      if (count > 0) {
+        leftEnergy /= count;
+        rightEnergy /= count;
+      }
 
-      // 最初の25フレームで静寂時の反射ベースラインを学習
       if (!isCalibrated) {
         baselineLeft += leftEnergy;
         baselineRight += rightEnergy;
         calibrationFrames++;
-        if (calibrationFrames >= 25) {
-          baselineLeft /= 25;
-          baselineRight /= 25;
+        if (calibrationFrames >= 20) {
+          baselineLeft /= 20;
+          baselineRight /= 20;
           isCalibrated = true;
-          addLog('キャリブレーション完了。端末の前で手を動かしてください。');
         }
       } else {
-        // 環境変化への緩やかな追従（EMA）
-        baselineLeft = baselineLeft * 0.97 + leftEnergy * 0.03;
-        baselineRight = baselineRight * 0.97 + rightEnergy * 0.03;
+        baselineLeft = baselineLeft * 0.96 + leftEnergy * 0.04;
+        baselineRight = baselineRight * 0.96 + rightEnergy * 0.04;
 
         const diffLeft = Math.max(0, leftEnergy - baselineLeft);
         const diffRight = Math.max(0, rightEnergy - baselineRight);
@@ -417,10 +607,9 @@
 
         if (totalDiff > threshold) {
           const isApproaching = diffRight >= diffLeft;
-          motionStatus.textContent = isApproaching ? '接近検知 (APPROACH)' : '離脱検知 (RECEDE)';
+          motionStatus.textContent = isApproaching ? '接近検知' : '離脱検知';
           motionStatus.style.color = isApproaching ? 'var(--approach)' : 'var(--recede)';
 
-          // レーダー上に反応点をプロット
           const normDist = Math.max(0.18, Math.min(0.88, 1 - (totalDiff / (threshold * 4))));
           blips.push({
             angle: sweepAngle,
@@ -428,14 +617,8 @@
             alpha: 1.0,
             color: isApproaching ? '#00ff9d' : '#ffb800'
           });
-
-          const now = Date.now();
-          if (now - lastAlertTime > 1200) {
-            addLog(`${isApproaching ? '▲ 接近' : '▼ 離脱'}反応 (強度: ${totalDiff.toFixed(1)})`);
-            lastAlertTime = now;
-          }
         } else {
-          motionStatus.textContent = '異常なし (CLEAR)';
+          motionStatus.textContent = '異常なし';
           motionStatus.style.color = 'var(--accent)';
         }
       }
@@ -455,7 +638,6 @@
       rCtx.fillStyle = 'rgba(6, 11, 16, 0.28)';
       rCtx.fillRect(0, 0, w, h);
 
-      // 同心円グリッド
       rCtx.strokeStyle = '#163046';
       rCtx.lineWidth = 1;
       for (let i = 1; i <= 4; i++) {
@@ -464,7 +646,6 @@
         rCtx.stroke();
       }
 
-      // 十字線
       rCtx.beginPath();
       rCtx.moveTo(cx - radius, cy);
       rCtx.lineTo(cx + radius, cy);
@@ -472,8 +653,7 @@
       rCtx.lineTo(cx, cy + radius);
       rCtx.stroke();
 
-      // 走査線（スイープ）
-      sweepAngle = (sweepAngle + 0.045) % (Math.PI * 2);
+      sweepAngle = (sweepAngle + 0.05) % (Math.PI * 2);
       const sx = cx + Math.cos(sweepAngle) * radius;
       const sy = cy + Math.sin(sweepAngle) * radius;
 
@@ -488,7 +668,6 @@
       rCtx.lineTo(sx, sy);
       rCtx.stroke();
 
-      // 検知ブリップ描画
       for (let i = blips.length - 1; i >= 0; i--) {
         const b = blips[i];
         const bx = cx + Math.cos(b.angle) * (radius * b.dist);
@@ -500,7 +679,7 @@
         rCtx.arc(bx, by, 6, 0, Math.PI * 2);
         rCtx.fill();
 
-        b.alpha -= 0.018;
+        b.alpha -= 0.02;
         if (b.alpha <= 0) blips.splice(i, 1);
       }
       rCtx.globalAlpha = 1.0;
@@ -515,16 +694,14 @@
       const displayRange = spanBins + 10;
       const startBin = Math.max(0, centerBin - displayRange);
       const endBin = Math.min(dataArray.length - 1, centerBin + displayRange);
-      const totalBins = endBin - startBin;
+      const totalBins = Math.max(1, endBin - startBin);
 
-      // 中央線（送信キャリア周波数）
       sCtx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
       sCtx.beginPath();
       sCtx.moveTo(w / 2, 0);
       sCtx.lineTo(w / 2, h);
       sCtx.stroke();
 
-      // 周波数スペクトル波形
       sCtx.strokeStyle = '#00f0ff';
       sCtx.lineWidth = 2;
       sCtx.beginPath();
@@ -539,7 +716,6 @@
       sCtx.stroke();
     }
 
-    // 初期描画
     drawRadar();
   </script>
 </body>
