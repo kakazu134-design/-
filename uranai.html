@@ -18,7 +18,7 @@
     .row > div { flex: 1; }
     .btn-main { width: 100%; padding: 14px; border-radius: 8px; border: none; background: linear-gradient(135deg, #e11d48, #be123c); color: white; font-weight: bold; font-size: 15px; cursor: pointer; }
     .btn-compat { width: 100%; padding: 14px; border-radius: 8px; border: none; background: linear-gradient(135deg, #db2777, #9d174d); color: white; font-weight: bold; font-size: 15px; cursor: pointer; }
-    .btn-tarot { width: 100%; padding : 14px; border-radius: 8px; border: none; background: linear-gradient(135deg, #7c3aed, #5b21b6); color: white; font-weight: bold; font-size: 15px; cursor: pointer; }
+    .btn-tarot { width: 100%; padding: 14px; border-radius: 8px; border: none; background: linear-gradient(135deg, #7c3aed, #5b21b6); color: white; font-weight: bold; font-size: 15px; cursor: pointer; }
     .btn-sub { background: #334155; color: #e2e8f0; border: none; border-radius: 6px; font-size: 12px; padding: 6px 10px; cursor: pointer; }
     .btn-sub.active-mode { background: #0284c7; color: #fff; font-weight: bold; }
     .result-item { border-bottom: 1px solid #334155; padding: 10px 0; line-height: 1.5; font-size: 14px; }
@@ -54,7 +54,6 @@
     .karte-btn-sub { background: #334155; color: #f8fafc; border: 1px solid #475569; }
     .karte-btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
 
-    /* 相性占いカルテ呼び出しボックス */
     .compat-karte-box { background: #0f172a; border: 1px solid #475569; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
     .compat-karte-box label { color: #f472b6; font-weight: bold; }
     /* ▲▲ 個人カルテモジュール用スタイル ▲▲ */
@@ -126,23 +125,24 @@
   <!-- タブ1：全占術統合・天気・ニュース・バイオリズム・方位風水・基本資質 -->
   <div id="viewAll">
 
-    <!-- ▼▼ 個人カルテ管理＆詳細入力モジュール（IndexedDB大容量保存） ▼▼ -->
+    <!-- ▼▼ 個人カルテ管理＆詳細入力モジュール（スプレッドシート＆IndexedDBクラウド同期） ▼▼ -->
     <section id="karte-section" class="karte-container">
       <div class="karte-toolbar">
         <div class="karte-select-wrap">
           <label for="karte-selector">📋 個人カルテ：</label>
           <select id="karte-selector" class="karte-select">
-            <option value="">-- 新規 / 未選択 --</option>
+            <option value="">-- クラウド同期中... --</option>
           </select>
         </div>
         <div class="karte-actions">
+          <button type="button" id="btn-karte-sync" class="karte-btn karte-btn-sub" title="スプレッドシートと再同期">🔄 同期</button>
           <button type="button" id="btn-karte-new" class="karte-btn karte-btn-sub">＋ 新規</button>
           <button type="button" id="btn-karte-toggle" class="karte-btn karte-btn-sub">詳細を閉じる ▲</button>
         </div>
       </div>
 
       <div id="karte-detail-panel" class="karte-panel">
-        <p class="karte-guide">複数人分の「現状・仕事・願望・悩み」をブラウザ内の大容量DBに保存し、ワンタップで切り替えられます。</p>
+        <p class="karte-guide">Googleスプレッドシート（占いDB）と自動同期します。PCで保存したカルテをスマホからもそのまま読み込めます。</p>
 
         <div class="row">
           <div>
@@ -200,7 +200,7 @@
         </div>
 
         <label for="karte-job-detail">現在の仕事内容・業務状況</label>
-        <input type="text" id="karte-job-detail" placeholder="例：11月から新しい平日業務を開始、土日祝は在宅案件を受注中 など">
+        <input type="text" id="karte-job-detail" placeholder="例：平日はデータ入力、休日はAIアプリ開発・仮想通貨運用など">
 
         <label>今もっとも叶えたい願望・テーマ（複数選択可）</label>
         <div class="karte-checkbox-group" id="karte-wishes">
@@ -219,7 +219,7 @@
           <span id="karte-status-msg" class="karte-status"></span>
           <div class="karte-footer-btns">
             <button type="button" id="btn-karte-delete" class="karte-btn karte-btn-danger">削除</button>
-            <button type="button" id="btn-karte-save" class="karte-btn karte-btn-primary">💾 カルテをDB保存</button>
+            <button type="button" id="btn-karte-save" class="karte-btn karte-btn-primary">☁️ スプレッドシート＆DB保存</button>
           </div>
         </div>
       </div>
@@ -227,7 +227,7 @@
     <!-- ▲▲ 個人カルテ管理＆詳細入力モジュール ▲▲ -->
 
     <div class="card">
-      <div class="section-title">1. 基本プロフィール <span class="saved-badge" id="saveStatus">💾 カルテ連動ON</span></div>
+      <div class="section-title">1. 基本プロフィール <span class="saved-badge" id="saveStatus">☁️ クラウドカルテ連動ON</span></div>
       <span class="gps-badge" id="gpsStatus">📍 現在地の天気・地域ニュース連携：位置情報取得中...</span>
 
       <label>お名前（漢字・スペース区切り）</label>
@@ -273,7 +273,7 @@
       <button class="btn-main" onclick="executeAllFortune()">天気×ニュース×全占術でAI統合鑑定</button>
     </div>
 
-    <!-- 運勢バイオリズム（恋愛運・仕事運・金運＆最強開運日ベスト3） -->
+    <!-- 運勢バイオリズム -->
     <div class="card">
       <div class="section-title">📈 運勢バイオリズム（恋愛運・仕事運・金運＆左右スライド）</div>
       <div class="bio-controls">
@@ -297,7 +297,6 @@
         <button type="button" onclick="shiftBio(1)">未来へずらす ▶</button>
       </div>
 
-      <!-- 今月の最強開運日ベスト3 自動抽出パネル -->
       <div class="best-days-box" id="bestDaysBox">
         <div class="best-days-title">🏆 今月の最強開運日ベスト3（恋愛・仕事・金運の総合波動）</div>
         <div id="bestDaysList">算出中...</div>
@@ -335,12 +334,11 @@
     </div>
   </div>
 
-  <!-- タブ2：相性占い（個人カルテ選択連動） -->
+  <!-- タブ2：相性占い -->
   <div id="viewCompat" style="display:none;">
     <div class="card">
       <div class="section-title">💕 全占術クロス相性占い（あなた × お相手）</div>
 
-      <!-- カルテから選ぶ欄 -->
       <div class="compat-karte-box">
         <div class="row">
           <div>
@@ -356,7 +354,7 @@
             </select>
           </div>
         </div>
-        <div style="font-size:11px; color:#94a3b8;">※DBに保存したカルテを選ぶと、名前・生年月日・血液型・現状メモが自動連動します。</div>
+        <div style="font-size:11px; color:#94a3b8;">※スプレッドシートに保存したカルテを選ぶと、名前・生年月日・血液型・現状メモが自動連動します。</div>
       </div>
 
       <label>お相手の名前（漢字・スペース区切り）</label>
@@ -413,7 +411,7 @@
         <option value="three_time">スリーカード（過去・現在・未来）</option>
         <option value="three_advice">スリーカード（現状・課題・対策）</option>
         <option value="choice">二者択一（5枚引き・AとBどちらを選ぶべきか）</option>
-        <option value="celtic">ケルト十字（10枚引き・本格深層リーディング）</option>
+        <option value="celtic">ケルト十字（10枚本格鑑定）</option>
       </select>
       <label>占いたいテーマ・質問（任意）</label>
       <textarea id="tarotQuestion" rows="2" placeholder="例：今月の仕事の進め方／新しい案件を受けるべきか？（空欄でもカルテ連動で占えます）"></textarea>
@@ -436,7 +434,7 @@
     let bioMode = 'day';
     let bioShift = 0;
 
-    // ▼▼ IndexedDB 個人カルテ管理システム ▼▼
+    // ▼▼ Googleスプレッドシート ＋ IndexedDB ハイブリッド個人カルテ同期システム ▼▼
     const KARTE_DB_NAME = "UranaiKarteDB";
     const KARTE_DB_VERSION = 1;
     const KARTE_STORE_NAME = "kartes";
@@ -465,7 +463,7 @@
       });
     }
 
-    async function getAllKartes() {
+    async function getLocalKartes() {
       const db = await openKarteDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(KARTE_STORE_NAME, "readonly");
@@ -474,14 +472,25 @@
         req.onsuccess = () => {
           const list = req.result || [];
           list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-          cachedKarteList = list;
           resolve(list);
         };
         req.onerror = () => reject(req.error);
       });
     }
 
-    async function saveKarteRecord(record) {
+    async function replaceLocalKartes(list) {
+      const db = await openKarteDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(KARTE_STORE_NAME, "readwrite");
+        const store = tx.objectStore(KARTE_STORE_NAME);
+        store.clear();
+        list.forEach(item => store.put(item));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function saveLocalKarte(record) {
       const db = await openKarteDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(KARTE_STORE_NAME, "readwrite");
@@ -492,7 +501,7 @@
       });
     }
 
-    async function deleteKarteRecord(id) {
+    async function deleteLocalKarte(id) {
       const db = await openKarteDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(KARTE_STORE_NAME, "readwrite");
@@ -501,6 +510,77 @@
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error);
       });
+    }
+
+    // スプレッドシート（クラウド）から最新カルテ一覧を取得し、端末DBともマージ同期
+    async function syncKartesWithCloud(selectIdAfter = null) {
+      showKarteStatus("☁️ スプレッドシートと同期中...");
+      let list = await getLocalKartes();
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "getKartes" })
+        });
+        const json = await res.json();
+        if (json && Array.isArray(json.kartes)) {
+          // クラウド側にデータがあれば優先採用、もしクラウドが空でローカルに既存カルテがあればクラウドへ初回アップロード
+          if (json.kartes.length > 0) {
+            list = json.kartes;
+            await replaceLocalKartes(list);
+          } else if (list.length > 0) {
+            for (const localItem of list) {
+              await fetch(GAS_WEB_APP_URL, {
+                method: "POST",
+                body: JSON.stringify({ action: "saveKarte", karte: localItem })
+              });
+            }
+          }
+          showKarteStatus(`✅ クラウド同期完了（${list.length}件）`);
+        }
+      } catch (e) {
+        showKarteStatus("⚠️ オフラインのため端末DBから読み込みました");
+      }
+
+      cachedKarteList = list;
+      renderKarteDropdowns(list, selectIdAfter);
+    }
+
+    function renderKarteDropdowns(list, selectIdAfter = null) {
+      const selector = document.getElementById("karte-selector");
+      const compatMySel = document.getElementById("compat-my-karte");
+      const compatPartnerSel = document.getElementById("compat-partner-karte");
+
+      selector.innerHTML = '<option value="">-- 新規 / 未選択 --</option>';
+      compatMySel.innerHTML = '<option value="">-- 現在の入力値を使用 --</option>';
+      compatPartnerSel.innerHTML = '<option value="">-- 手入力 / 未選択 --</option>';
+
+      list.forEach(item => {
+        const labelName = item.name || "名称未設定";
+        const labelBirth = item.birth ? ` (${item.birth})` : "";
+        const text = `👤 ${labelName}${labelBirth}`;
+
+        [selector, compatMySel, compatPartnerSel].forEach(sel => {
+          const opt = document.createElement("option");
+          opt.value = item.id;
+          opt.textContent = text;
+          sel.appendChild(opt);
+        });
+      });
+
+      const targetId = selectIdAfter || localStorage.getItem(ACTIVE_KARTE_KEY);
+      const found = list.find(k => k.id === targetId) || list[0];
+
+      if (found) {
+        selector.value = found.id;
+        compatMySel.value = found.id;
+        applyKarteToForm(found);
+      } else {
+        selector.value = "";
+        document.getElementById("karte-name").value = document.getElementById("name").value || "";
+        document.getElementById("karte-birth").value = document.getElementById("birthday").value || "1981-03-21";
+        document.getElementById("karte-blood").value = document.getElementById("blood").value || "A";
+      }
     }
 
     function collectKarteFormData() {
@@ -553,63 +633,23 @@
       window.dispatchEvent(new CustomEvent("karteChanged", { detail: karte }));
     }
 
-    async function refreshKarteSelector(selectIdAfter = null) {
-      const list = await getAllKartes();
-      const selector = document.getElementById("karte-selector");
-      const compatMySel = document.getElementById("compat-my-karte");
-      const compatPartnerSel = document.getElementById("compat-partner-karte");
-
-      selector.innerHTML = '<option value="">-- 新規 / 未選択 --</option>';
-      compatMySel.innerHTML = '<option value="">-- 現在の入力値を使用 --</option>';
-      compatPartnerSel.innerHTML = '<option value="">-- 手入力 / 未選択 --</option>';
-
-      list.forEach(item => {
-        const labelName = item.name || "名称未設定";
-        const labelBirth = item.birth ? ` (${item.birth})` : "";
-        const text = `👤 ${labelName}${labelBirth}`;
-
-        [selector, compatMySel, compatPartnerSel].forEach(sel => {
-          const opt = document.createElement("option");
-          opt.value = item.id;
-          opt.textContent = text;
-          sel.appendChild(opt);
-        });
-      });
-
-      const targetId = selectIdAfter || localStorage.getItem(ACTIVE_KARTE_KEY);
-      const found = list.find(k => k.id === targetId) || list[0];
-
-      if (found) {
-        selector.value = found.id;
-        compatMySel.value = found.id;
-        applyKarteToForm(found);
-      } else {
-        selector.value = "";
-        document.getElementById("karte-name").value = document.getElementById("name").value || "";
-        document.getElementById("karte-birth").value = document.getElementById("birthday").value || "1981-03-21";
-        document.getElementById("karte-blood").value = document.getElementById("blood").value || "A";
-      }
-    }
-
     window.getActiveKarte = function () {
       return collectKarteFormData();
     };
-    window.getAllSavedKartes = getAllKartes;
 
     function showKarteStatus(msg) {
       const el = document.getElementById("karte-status-msg");
       el.textContent = msg;
       setTimeout(() => {
         if (el.textContent === msg) el.textContent = "";
-      }, 4000);
+      }, 4500);
     }
 
     function initKarteEvents() {
-      document.getElementById("karte-selector").addEventListener("change", async (e) => {
+      document.getElementById("karte-selector").addEventListener("change", (e) => {
         const id = e.target.value;
         if (!id) { applyKarteToForm(null); return; }
-        const list = await getAllKartes();
-        const target = list.find(k => k.id === id);
+        const target = cachedKarteList.find(k => k.id === id);
         if (target) {
           applyKarteToForm(target);
           document.getElementById("compat-my-karte").value = target.id;
@@ -617,7 +657,6 @@
         }
       });
 
-      // 相性占いタブ：自分のカルテ選択
       document.getElementById("compat-my-karte").addEventListener("change", (e) => {
         const target = cachedKarteList.find(k => k.id === e.target.value);
         if (target) {
@@ -628,7 +667,6 @@
         }
       });
 
-      // 相性占いタブ：お相手のカルテ選択
       document.getElementById("compat-partner-karte").addEventListener("change", (e) => {
         const target = cachedKarteList.find(k => k.id === e.target.value);
         if (target) {
@@ -639,12 +677,16 @@
         }
       });
 
+      document.getElementById("btn-karte-sync").addEventListener("click", async () => {
+        await syncKartesWithCloud(currentKarteId);
+      });
+
       document.getElementById("btn-karte-new").addEventListener("click", () => {
         document.getElementById("karte-selector").value = "";
         applyKarteToForm(null);
         document.getElementById("karte-detail-panel").classList.remove("is-collapsed");
         document.getElementById("btn-karte-toggle").textContent = "詳細を閉じる ▲";
-        showKarteStatus("新規カルテを入力して「💾 カルテをDB保存」を押してください");
+        showKarteStatus("新規カルテを入力して保存ボタンを押してください");
       });
 
       document.getElementById("btn-karte-toggle").addEventListener("click", (e) => {
@@ -653,24 +695,67 @@
         e.target.textContent = isCollapsed ? "詳細を開く ▼" : "詳細を閉じる ▲";
       });
 
+      // スプレッドシート＆端末DBの両方に保存
       document.getElementById("btn-karte-save").addEventListener("click", async () => {
         const data = collectKarteFormData();
         if (!data.name) { alert("カルテを識別するため、お名前を入力してください。"); return; }
-        await saveKarteRecord(data);
-        await refreshKarteSelector(data.id);
-        showKarteStatus(`✅ 「${data.name}」のカルテをDB保存しました！`);
+
+        showKarteStatus("☁️ スプレッドシートへ保存中...");
+        await saveLocalKarte(data);
+
+        try {
+          const res = await fetch(GAS_WEB_APP_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "saveKarte", karte: data })
+          });
+          const json = await res.json();
+          if (json && Array.isArray(json.kartes)) {
+            cachedKarteList = json.kartes;
+            await replaceLocalKartes(json.kartes);
+            renderKarteDropdowns(json.kartes, data.id);
+            showKarteStatus(`✅ 「${data.name}」をスプレッドシート＆DBに保存しました！`);
+            return;
+          }
+        } catch (e) {}
+
+        const localList = await getLocalKartes();
+        cachedKarteList = localList;
+        renderKarteDropdowns(localList, data.id);
+        showKarteStatus(`✅ 「${data.name}」を端末DBに保存しました（クラウド通信待機）`);
       });
 
+      // スプレッドシート＆端末DBの両方から削除
       document.getElementById("btn-karte-delete").addEventListener("click", async () => {
         if (!currentKarteId) return;
-        if (!confirm("現在選択中のカルテをデータベースから削除しますか？")) return;
-        await deleteKarteRecord(currentKarteId);
+        if (!confirm("現在選択中のカルテをスプレッドシートと端末DBから削除しますか？")) return;
+
+        const targetId = currentKarteId;
+        showKarteStatus("🗑️ 削除中...");
+        await deleteLocalKarte(targetId);
         localStorage.removeItem(ACTIVE_KARTE_KEY);
-        await refreshKarteSelector();
-        showKarteStatus("🗑️ カルテを削除しました");
+
+        try {
+          const res = await fetch(GAS_WEB_APP_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "deleteKarte", id: targetId })
+          });
+          const json = await res.json();
+          if (json && Array.isArray(json.kartes)) {
+            cachedKarteList = json.kartes;
+            await replaceLocalKartes(json.kartes);
+            renderKarteDropdowns(json.kartes, null);
+            showKarteStatus("🗑️ スプレッドシートとDBからカルテを削除しました");
+            return;
+          }
+        } catch (e) {}
+
+        const localList = await getLocalKartes();
+        cachedKarteList = localList;
+        renderKarteDropdowns(localList, null);
+        showKarteStatus("🗑️ 端末DBからカルテを削除しました");
       });
     }
-    // ▲▲ IndexedDB 個人カルテ管理システム ▲▲
+    // ▲▲ Googleスプレッドシート ＋ IndexedDB ハイブリッド個人カルテ同期システム ▲▲
 
     function initGeolocation() {
       if ("geolocation" in navigator) {
@@ -730,7 +815,7 @@
       setupCanvasSwipe();
       initKarteEvents();
       await openKarteDB();
-      await refreshKarteSelector();
+      await syncKartesWithCloud();
     };
 
     function switchTab(mode) {
