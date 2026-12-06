@@ -18,7 +18,7 @@
     .row > div { flex: 1; }
     .btn-main { width: 100%; padding: 14px; border-radius: 8px; border: none; background: linear-gradient(135deg, #e11d48, #be123c); color: white; font-weight: bold; font-size: 15px; cursor: pointer; }
     .btn-compat { width: 100%; padding: 14px; border-radius: 8px; border: none; background: linear-gradient(135deg, #db2777, #9d174d); color: white; font-weight: bold; font-size: 15px; cursor: pointer; }
-    .btn-tarot { width: 100%; padding: 14px; border-radius: 8px; border: none; background: linear-gradient(135deg, #7c3aed, #5b21b6); color: white; font-weight: bold; font-size: 15px; cursor: pointer; }
+    .btn-tarot { width: 100%; padding : 14px; border-radius: 8px; border: none; background: linear-gradient(135deg, #7c3aed, #5b21b6); color: white; font-weight: bold; font-size: 15px; cursor: pointer; }
     .btn-sub { background: #334155; color: #e2e8f0; border: none; border-radius: 6px; font-size: 12px; padding: 6px 10px; cursor: pointer; }
     .btn-sub.active-mode { background: #0284c7; color: #fff; font-weight: bold; }
     .result-item { border-bottom: 1px solid #334155; padding: 10px 0; line-height: 1.5; font-size: 14px; }
@@ -34,128 +34,31 @@
       margin-bottom: 14px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
     }
-    .karte-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .karte-select-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      min-width: 200px;
-    }
-    .karte-select-wrap label {
-      font-weight: bold;
-      color: #fbbf24;
-      white-space: nowrap;
-      margin-bottom: 0;
-      font-size: 13px;
-    }
-    .karte-select {
-      flex: 1;
-      padding: 8px 10px;
-      margin-bottom: 0;
-      border-radius: 8px;
-      border: 1px solid rgba(251, 191, 36, 0.5);
-      background: #0f172a;
-      color: #fff;
-      font-size: 13px;
-    }
-    .karte-actions {
-      display: flex;
-      gap: 6px;
-    }
-    .karte-panel {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px dashed #475569;
-    }
-    .karte-panel.is-collapsed {
-      display: none;
-    }
-    .karte-guide {
-      font-size: 12px;
-      color: #94a3b8;
-      margin: 0 0 12px 0;
-      line-height: 1.5;
-    }
-    .karte-checkbox-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .karte-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: #0f172a;
-      border: 1px solid #475569;
-      padding: 6px 10px;
-      border-radius: 20px;
-      font-size: 12px;
-      color: #e2e8f0;
-      cursor: pointer;
-      user-select: none;
-      margin-bottom: 0;
-    }
-    .karte-chip input[type="checkbox"] {
-      width: auto;
-      margin: 0;
-    }
-    .karte-chip:has(input:checked) {
-      background: rgba(251, 191, 36, 0.18);
-      border-color: #fbbf24;
-      color: #fde047;
-      font-weight: bold;
-    }
-    .karte-footer {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-top: 6px;
-    }
-    .karte-status {
-      font-size: 12px;
-      color: #34d399;
-      font-weight: bold;
-    }
-    .karte-footer-btns {
-      display: flex;
-      gap: 8px;
-      margin-left: auto;
-    }
-    .karte-btn {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: none;
-      font-weight: bold;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .karte-btn-primary {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #fff;
-    }
-    .karte-btn-sub {
-      background: #334155;
-      color: #f8fafc;
-      border: 1px solid #475569;
-    }
-    .karte-btn-danger {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-    }
+    .karte-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .karte-select-wrap { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 200px; }
+    .karte-select-wrap label { font-weight: bold; color: #fbbf24; white-space: nowrap; margin-bottom: 0; font-size: 13px; }
+    .karte-select { flex: 1; padding: 8px 10px; margin-bottom: 0; border-radius: 8px; border: 1px solid rgba(251, 191, 36, 0.5); background: #0f172a; color: #fff; font-size: 13px; }
+    .karte-actions { display: flex; gap: 6px; }
+    .karte-panel { margin-top: 14px; padding-top: 14px; border-top: 1px dashed #475569; }
+    .karte-panel.is-collapsed { display: none; }
+    .karte-guide { font-size: 12px; color: #94a3b8; margin: 0 0 12px 0; line-height: 1.5; }
+    .karte-checkbox-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .karte-chip { display: inline-flex; align-items: center; gap: 5px; background: #0f172a; border: 1px solid #475569; padding: 6px 10px; border-radius: 20px; font-size: 12px; color: #e2e8f0; cursor: pointer; user-select: none; margin-bottom: 0; }
+    .karte-chip input[type="checkbox"] { width: auto; margin: 0; }
+    .karte-chip:has(input:checked) { background: rgba(251, 191, 36, 0.18); border-color: #fbbf24; color: #fde047; font-weight: bold; }
+    .karte-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+    .karte-status { font-size: 12px; color: #34d399; font-weight: bold; }
+    .karte-footer-btns { display: flex; gap: 8px; margin-left: auto; }
+    .karte-btn { padding: 8px 12px; border-radius: 8px; border: none; font-weight: bold; font-size: 12px; cursor: pointer; }
+    .karte-btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+    .karte-btn-sub { background: #334155; color: #f8fafc; border: 1px solid #475569; }
+    .karte-btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    /* 相性占いカルテ呼び出しボックス */
+    .compat-karte-box { background: #0f172a; border: 1px solid #475569; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+    .compat-karte-box label { color: #f472b6; font-weight: bold; }
     /* ▲▲ 個人カルテモジュール用スタイル ▲▲ */
 
-    /* 最強開運日ベスト3パネル */
     .best-days-box { background: #0f172a; border: 1px solid #f59e0b; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
     .best-days-title { font-size: 12px; font-weight: bold; color: #fbbf24; margin-bottom: 6px; }
     .best-day-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: #1e293b; border-radius: 6px; margin-bottom: 5px; font-size: 12px; }
@@ -164,7 +67,6 @@
     .medal-2 { color: #e2e8f0; font-weight: bold; }
     .medal-3 { color: #fdba74; font-weight: bold; }
 
-    /* 総合スコア＆GOサイン（アクション指標）ボックス */
     .rank-banner { background: linear-gradient(135deg, #1e1b4b, #312e81); border: 2px solid #f59e0b; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 12px; }
     .rank-score { font-size: 30px; font-weight: bold; color: #fbbf24; }
     .rank-label { font-size: 15px; font-weight: bold; color: #fff; margin-top: 2px; }
@@ -187,6 +89,7 @@
     .luck-box.birthp { border-left-color: #06b6d4; }
     .luck-box.fengshui { border-left-color: #14b8a6; }
     .luck-box.profile-core { border-left-color: #f43f5e; background: #141a2e; }
+    .luck-box.gap-box { border-left-color: #fbbf24; background: linear-gradient(145deg, #1e1b4b, #172554); border: 1px solid rgba(251, 191, 36, 0.35); }
     .luck-box.cover-box { border-left-color: #22c55e; background: #0f241e; }
     .luck-box.name-detail { border-left-color: #c084fc; background: #1b142e; }
     .luck-box.dir-detail { border-left-color: #34d399; background: #0d2224; }
@@ -310,7 +213,7 @@
         </div>
 
         <label for="karte-free-memo">フリー相談スペース（現在の悩み・具体的な目標・占ってほしい背景など）</label>
-        <textarea id="karte-free-memo" rows="3" placeholder="例：新しい業務の習得をスムーズに進めたい。宝くじや勝負運のチャンス日も知りたい。"></textarea>
+        <textarea id="karte-free-memo" rows="3" placeholder="例：独立できるのか。結婚できるのか。未来はどのようになっていくか。"></textarea>
 
         <div class="karte-footer">
           <span id="karte-status-msg" class="karte-status"></span>
@@ -425,17 +328,37 @@
       </div>
 
       <div class="card">
-        <div class="section-title">🧬 命術基本データ ＆ 詳細姓名判断・方位・弱点カバー全書</div>
+        <div class="section-title">🧬 命術基本データ ＆ 現状ギャップ診断・方位・弱点カバー全書</div>
         <div id="coreProfileContainer" style="margin-bottom:12px;"></div>
         <div id="staticResults"></div>
       </div>
     </div>
   </div>
 
-  <!-- タブ2：相性占い -->
+  <!-- タブ2：相性占い（個人カルテ選択連動） -->
   <div id="viewCompat" style="display:none;">
     <div class="card">
       <div class="section-title">💕 全占術クロス相性占い（あなた × お相手）</div>
+
+      <!-- カルテから選ぶ欄 -->
+      <div class="compat-karte-box">
+        <div class="row">
+          <div>
+            <label for="compat-my-karte">👤 自分のカルテから選択</label>
+            <select id="compat-my-karte" style="margin-bottom:4px;">
+              <option value="">-- 現在の入力値を使用 --</option>
+            </select>
+          </div>
+          <div>
+            <label for="compat-partner-karte">💞 お相手のカルテから選択</label>
+            <select id="compat-partner-karte" style="margin-bottom:4px;">
+              <option value="">-- 手入力 / 未選択 --</option>
+            </select>
+          </div>
+        </div>
+        <div style="font-size:11px; color:#94a3b8;">※DBに保存したカルテを選ぶと、名前・生年月日・血液型・現状メモが自動連動します。</div>
+      </div>
+
       <label>お相手の名前（漢字・スペース区切り）</label>
       <input type="text" id="partnerName" placeholder="例：山田 花子" oninput="saveProfile()">
       <div class="row">
@@ -459,7 +382,7 @@
         <option value="仕事・ビジネスパートナー">💼 仕事・ビジネスパートナー</option>
         <option value="友人・人間関係">🤝 友人・人間関係</option>
       </select>
-      <button class="btn-compat" onclick="executeCompatibility()">全占術で2人の相性を精密鑑定</button>
+      <button class="btn-compat" onclick="executeCompatibility()">全占術×カルテ情報で2人の相性を精密鑑定</button>
     </div>
 
     <div id="compatResultArea" class="card" style="display:none;">
@@ -469,7 +392,7 @@
         <div class="score-num" id="compatScore">--%</div>
         <div style="font-size:11px; color:#e2e8f0; margin-top:6px;" id="compatPairInfo"></div>
       </div>
-      <div id="compatLuckContainer">AIが2人の星回りと画数を分析中...</div>
+      <div id="compatLuckContainer">AIが2人の星回り・画数・カルテ状況を分析中...</div>
     </div>
   </div>
 
@@ -493,7 +416,7 @@
         <option value="celtic">ケルト十字（10枚引き・本格深層リーディング）</option>
       </select>
       <label>占いたいテーマ・質問（任意）</label>
-      <textarea id="tarotQuestion" rows="2" placeholder="例：今月の仕事の進め方／新しい案件を受けるべきか？"></textarea>
+      <textarea id="tarotQuestion" rows="2" placeholder="例：今月の仕事の進め方／新しい案件を受けるべきか？（空欄でもカルテ連動で占えます）"></textarea>
       <button class="btn-tarot" onclick="executeTarotOnly()">カードをシャッフルしてスコア＆5大運勢を鑑定</button>
     </div>
 
@@ -521,6 +444,7 @@
 
     let karteDbInstance = null;
     let currentKarteId = null;
+    let cachedKarteList = [];
 
     function openKarteDB() {
       return new Promise((resolve, reject) => {
@@ -550,6 +474,7 @@
         req.onsuccess = () => {
           const list = req.result || [];
           list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          cachedKarteList = list;
           resolve(list);
         };
         req.onerror = () => reject(req.error);
@@ -617,7 +542,6 @@
         localStorage.setItem(ACTIVE_KARTE_KEY, currentKarteId);
       }
 
-      // 既存の「1. 基本プロフィール」欄とバイオリズムへ自動同期
       if (karte) {
         if (karte.name) document.getElementById("name").value = karte.name;
         if (karte.birth) document.getElementById("birthday").value = karte.birth;
@@ -632,15 +556,24 @@
     async function refreshKarteSelector(selectIdAfter = null) {
       const list = await getAllKartes();
       const selector = document.getElementById("karte-selector");
+      const compatMySel = document.getElementById("compat-my-karte");
+      const compatPartnerSel = document.getElementById("compat-partner-karte");
+
       selector.innerHTML = '<option value="">-- 新規 / 未選択 --</option>';
+      compatMySel.innerHTML = '<option value="">-- 現在の入力値を使用 --</option>';
+      compatPartnerSel.innerHTML = '<option value="">-- 手入力 / 未選択 --</option>';
 
       list.forEach(item => {
-        const opt = document.createElement("option");
-        opt.value = item.id;
         const labelName = item.name || "名称未設定";
         const labelBirth = item.birth ? ` (${item.birth})` : "";
-        opt.textContent = `👤 ${labelName}${labelBirth}`;
-        selector.appendChild(opt);
+        const text = `👤 ${labelName}${labelBirth}`;
+
+        [selector, compatMySel, compatPartnerSel].forEach(sel => {
+          const opt = document.createElement("option");
+          opt.value = item.id;
+          opt.textContent = text;
+          sel.appendChild(opt);
+        });
       });
 
       const targetId = selectIdAfter || localStorage.getItem(ACTIVE_KARTE_KEY);
@@ -648,10 +581,10 @@
 
       if (found) {
         selector.value = found.id;
+        compatMySel.value = found.id;
         applyKarteToForm(found);
       } else {
         selector.value = "";
-        // 初回未登録時は既存の入力欄の値をカルテ欄に引き継ぐ
         document.getElementById("karte-name").value = document.getElementById("name").value || "";
         document.getElementById("karte-birth").value = document.getElementById("birthday").value || "1981-03-21";
         document.getElementById("karte-blood").value = document.getElementById("blood").value || "A";
@@ -674,15 +607,35 @@
     function initKarteEvents() {
       document.getElementById("karte-selector").addEventListener("change", async (e) => {
         const id = e.target.value;
-        if (!id) {
-          applyKarteToForm(null);
-          return;
-        }
+        if (!id) { applyKarteToForm(null); return; }
         const list = await getAllKartes();
         const target = list.find(k => k.id === id);
         if (target) {
           applyKarteToForm(target);
+          document.getElementById("compat-my-karte").value = target.id;
           showKarteStatus(`「${target.name || "名称未設定"}」を読み込みました`);
+        }
+      });
+
+      // 相性占いタブ：自分のカルテ選択
+      document.getElementById("compat-my-karte").addEventListener("change", (e) => {
+        const target = cachedKarteList.find(k => k.id === e.target.value);
+        if (target) {
+          document.getElementById("name").value = target.name || "";
+          document.getElementById("birthday").value = target.birth || "1981-03-21";
+          document.getElementById("blood").value = target.blood || "A";
+          saveProfile();
+        }
+      });
+
+      // 相性占いタブ：お相手のカルテ選択
+      document.getElementById("compat-partner-karte").addEventListener("change", (e) => {
+        const target = cachedKarteList.find(k => k.id === e.target.value);
+        if (target) {
+          document.getElementById("partnerName").value = target.name || "";
+          document.getElementById("partnerBirthday").value = target.birth || "1985-05-15";
+          document.getElementById("partnerBlood").value = target.blood || "A";
+          saveProfile();
         }
       });
 
@@ -702,10 +655,7 @@
 
       document.getElementById("btn-karte-save").addEventListener("click", async () => {
         const data = collectKarteFormData();
-        if (!data.name) {
-          alert("カルテを識別するため、お名前を入力してください。");
-          return;
-        }
+        if (!data.name) { alert("カルテを識別するため、お名前を入力してください。"); return; }
         await saveKarteRecord(data);
         await refreshKarteSelector(data.id);
         showKarteStatus(`✅ 「${data.name}」のカルテをDB保存しました！`);
@@ -1023,10 +973,15 @@
       const nd = res.nameDetails || {};
       const df = res.directionAndFengShui || {};
       return `
+        <div class="luck-box gap-box">
+          <div class="luck-title">🧭 宿命（本質・適職）と現状のギャップ診断 ＆ 今後の進め方</div>
+          <div class="luck-text">${cat.karteGapAdvice || 'カルテ情報をもとに現在の立ち位置と本質との一致度を分析しました。'}</div>
+        </div>
+
         <div class="luck-box profile-core"><div class="luck-title">🧠 生まれ持った基本性格・本質</div><div class="luck-text">${cat.basePersonality || '-'}</div></div>
         <div class="luck-box profile-core"><div class="luck-title">⚔️ 最大の強み・武器</div><div class="luck-text">${cat.baseStrength || '-'}</div></div>
         <div class="luck-box profile-core"><div class="luck-title">⚠️ 弱み・陥りやすい注意点</div><div class="luck-text">${cat.baseWeakness || '-'}</div></div>
-        <div class="luck-box cover-box"><div class="luck-title">🛡️ 弱点をカバーする具体的対策＆リカバリー習慣</div><div class="luck-text">${cat.baseWeaknessCover || '-'}</div></div>
+        <div class="luck-box cover-box"><div class="luck-title">🛡️ 弱点をカバーする具体的対策＆リカバリー習慣（カルテ連動）</div><div class="luck-text">${cat.baseWeaknessCover || '-'}</div></div>
 
         <div class="luck-box name-detail">
           <div class="luck-title">✍️ 姓名判断・五格詳細鑑定（三才配置：${nd.sansai || '-'}）</div>
@@ -1042,7 +997,7 @@
         </div>
 
         <div class="luck-box dir-detail">
-          <div class="luck-title">🧭 吉方位・凶方位 ＆ 開運アクション</div>
+          <div class="luck-title">🧭 吉方位・凶方位 ＆ 開運アクション（カルテ連動）</div>
           <div class="luck-text">
             <strong>✅ 吉方位（開運の方角）：</strong><span style="color:#34d399; font-weight:bold;">${df.luckyDirs || '-'}</span><br>
             <strong>🚫 凶方位（注意すべき方角）：</strong><span style="color:#f87171; font-weight:bold;">${df.unluckyDirs || '-'}</span><br>
@@ -1052,7 +1007,7 @@
         </div>
 
         <div class="luck-box profile-core"><div class="luck-title">🎨 基本のラッキーカラー＆ラッキーアイテム</div><div class="luck-text">${cat.baseLuckyColor || '-'}</div></div>
-        <div class="luck-box profile-core"><div class="luck-title">🏢 向いている仕事・適職（天職）</div><div class="luck-text">${cat.baseSuitableJobs || '-'}</div></div>
+        <div class="luck-box profile-core"><div class="luck-title">🏢 向いている仕事・適職（天職）＆独立・副業との相性</div><div class="luck-text">${cat.baseSuitableJobs || '-'}</div></div>
         <div class="luck-box profile-core"><div class="luck-title">📚 得意科目・伸ばすべき専門分野</div><div class="luck-text">${cat.baseGoodSubjects || '-'}</div></div>
       `;
     }
@@ -1150,6 +1105,11 @@
 
     function executeCompatibility() {
       saveProfile();
+      const myKarteId = document.getElementById('compat-my-karte').value;
+      const partnerKarteId = document.getElementById('compat-partner-karte').value;
+      const myKarte = cachedKarteList.find(k => k.id === myKarteId) || (window.getActiveKarte ? window.getActiveKarte() : null);
+      const partnerKarte = cachedKarteList.find(k => k.id === partnerKarteId) || null;
+
       const data = {
         myName: document.getElementById('name').value,
         myBirthday: document.getElementById('birthday').value,
@@ -1157,13 +1117,15 @@
         partnerName: document.getElementById('partnerName').value,
         partnerBirthday: document.getElementById('partnerBirthday').value,
         partnerBlood: document.getElementById('partnerBlood').value,
-        relationType: document.getElementById('relationType').value
+        relationType: document.getElementById('relationType').value,
+        myKarte,
+        partnerKarte
       };
       if (!data.myName || !data.partnerName) return alert('あなたとお相手の名前を両方入力してください');
 
       document.getElementById('compatResultArea').style.display = 'block';
       document.getElementById('compatScore').innerText = '演算中...';
-      document.getElementById('compatLuckContainer').innerHTML = '<div class="luck-box love">全占術で2人の相性を精密鑑定中...</div>';
+      document.getElementById('compatLuckContainer').innerHTML = '<div class="luck-box love">全占術×双方のカルテ状況で2人の相性を精密鑑定中...</div>';
 
       callBackend('compatibility', data, res => {
         document.getElementById('compatScore').innerText = `${res.score}%`;
