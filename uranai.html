@@ -24,7 +24,16 @@
     .result-item { border-bottom: 1px solid #334155; padding: 10px 0; line-height: 1.5; font-size: 14px; }
     .result-item:last-child { border-bottom: none; }
     .highlight-box { background: #0f172a; padding: 10px 12px; border-radius: 8px; border-left: 4px solid #f59e0b; margin-top: 6px; font-size: 13px; line-height: 1.6; }
-    
+
+    /* 最強開運日ベスト3パネル */
+    .best-days-box { background: #0f172a; border: 1px solid #f59e0b; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+    .best-days-title { font-size: 12px; font-weight: bold; color: #fbbf24; margin-bottom: 6px; }
+    .best-day-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: #1e293b; border-radius: 6px; margin-bottom: 5px; font-size: 12px; }
+    .best-day-item:last-child { margin-bottom: 0; }
+    .medal-1 { color: #fde047; font-weight: bold; }
+    .medal-2 { color: #e2e8f0; font-weight: bold; }
+    .medal-3 { color: #fdba74; font-weight: bold; }
+
     /* 総合スコア＆GOサイン（アクション指標）ボックス */
     .rank-banner { background: linear-gradient(135deg, #1e1b4b, #312e81); border: 2px solid #f59e0b; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 12px; }
     .rank-score { font-size: 30px; font-weight: bold; color: #fbbf24; }
@@ -63,7 +72,7 @@
     .bio-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
     .bio-nav button { flex: 1; padding: 8px; background: #334155; color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     canvas { width: 100%; height: 220px; background: #0f172a; border-radius: 8px; touch-action: pan-y; }
-    .legend { display: flex; justify-content: space-around; font-size: 11px; margin-top: 6px; }
+    .legend { display: flex; justify-content: space-around; font-size: 11px; margin-top: 6px; font-weight: bold; }
 
     .score-banner { text-align: center; background: linear-gradient(135deg, #831843, #4c1d95); padding: 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #f472b6; }
     .score-num { font-size: 36px; font-weight: bold; color: #fbcfe8; }
@@ -88,7 +97,7 @@
   <div id="viewAll">
     <div class="card">
       <div class="section-title">1. 基本プロフィール <span class="saved-badge" id="saveStatus">💾 自動記憶ON</span></div>
-      <span class="gps-badge" id="gpsStatus">📍 現在地の天気・ニュース連携：位置情報取得中...</span>
+      <span class="gps-badge" id="gpsStatus">📍 現在地の天気・地域ニュース連携：位置情報取得中...</span>
       
       <label>お名前（漢字・スペース区切り）</label>
       <input type="text" id="name" placeholder="例：嘉数 久史" oninput="saveProfile(); updateBioChart();">
@@ -132,9 +141,9 @@
       <button class="btn-main" onclick="executeAllFortune()">天気×ニュース×全占術でAI統合鑑定</button>
     </div>
 
-    <!-- インタラクティブ・バイオリズム -->
+    <!-- 運勢バイオリズム（恋愛運・仕事運・金運＆最強開運日ベスト3） -->
     <div class="card">
-      <div class="section-title">📈 運気バイオリズム（日毎・月間・年間＆左右スライド）</div>
+      <div class="section-title">📈 運勢バイオリズム（恋愛運・仕事運・金運＆左右スライド）</div>
       <div class="bio-controls">
         <div>
           <button type="button" class="btn-sub active-mode" id="bioModeDay" onclick="setBioMode('day')">日毎（7日間）</button>
@@ -145,21 +154,27 @@
       </div>
       <canvas id="bioCanvas" width="540" height="220"></canvas>
       <div class="legend">
-        <span style="color:#ef4444;">● 身体(P)</span>
-        <span style="color:#10b981;">● 感情(S)</span>
-        <span style="color:#3b82f6;">● 知性(I)</span>
-        <span style="color:#f59e0b; font-weight:bold;">━ 総合運気波動</span>
+        <span style="color:#ec4899;">● 恋愛運</span>
+        <span style="color:#3b82f6;">● 仕事運</span>
+        <span style="color:#eab308;">● 金運</span>
+        <span style="color:#f97316;">━ 総合運気波動</span>
       </div>
       <div class="bio-nav">
         <button type="button" onclick="shiftBio(-1)">◀ 過去へずらす</button>
         <button type="button" onclick="resetBioOffset(); updateBioChart();">基準日に戻す</button>
         <button type="button" onclick="shiftBio(1)">未来へずらす ▶</button>
       </div>
+
+      <!-- 今月の最強開運日ベスト3 自動抽出パネル -->
+      <div class="best-days-box" id="bestDaysBox">
+        <div class="best-days-title">🏆 今月の最強開運日ベスト3（恋愛・仕事・金運の総合波動）</div>
+        <div id="bestDaysList">算出中...</div>
+      </div>
     </div>
 
     <div id="allResultArea" style="display:none;">
       <div class="card">
-        <div class="section-title">🌤️ 現在地の天気・最新ニュース連動データ</div>
+        <div class="section-title">🌤️ 現在地の天気・地域限定ニュース連動データ</div>
         <div id="envDataContainer"></div>
       </div>
 
@@ -276,7 +291,7 @@
           pos => {
             userLat = pos.coords.latitude;
             userLon = pos.coords.longitude;
-            document.getElementById('gpsStatus').innerText = `📍 現在地の天気・地域ニュース連携：ON（緯度:${userLat.toFixed(2)}, 経度:${userLon.toFixed(2)}）`;
+            document.getElementById('gpsStatus').innerText = `📍 現在地の天気・地域限定ニュース連携：ON（緯度:${userLat.toFixed(2)}, 経度:${userLon.toFixed(2)}）`;
           },
           err => {
             document.getElementById('gpsStatus').innerText = "📍 位置情報未許可（全国ニュース基準で鑑定します）";
@@ -367,6 +382,50 @@
       });
     }
 
+    // 生年月日から特定日の「恋愛運・仕事運・金運・総合波動」を算出する共通関数
+    function calcDailyLuckWaves(birthDate, targetDate) {
+      const diffDays = Math.floor((targetDate - birthDate) / (1000 * 60 * 60 * 24));
+      const love = Math.round(Math.sin((2 * Math.PI * diffDays) / 28) * 100);   // 28日周期：恋愛・対人波動
+      const work = Math.round(Math.sin((2 * Math.PI * diffDays) / 33) * 100);   // 33日周期：仕事・知性波動
+      const money = Math.round(Math.sin((2 * Math.PI * diffDays) / 23) * 100);  // 23日周期：金運・行動勝負波動
+      const total = Math.round((love + work + money) / 3);
+      return { love, work, money, total };
+    }
+
+    // 今月の最強開運日ベスト3を自動算出して表示
+    function updateMonthlyBestDays(birthDate, baseDate) {
+      const year = baseDate.getFullYear();
+      const month = baseDate.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const candidates = [];
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const d = new Date(year, month, day);
+        const w = calcDailyLuckWaves(birthDate, d);
+        // -100〜+100を 0〜100点スケールに換算
+        const score100 = Math.round((w.total + 100) / 2);
+        let peakType = "総合バランス◎";
+        if (w.money >= w.work && w.money >= w.love) peakType = "💰金運・勝負運MAX";
+        else if (w.work >= w.love && w.work >= w.money) peakType = "💼仕事運・決断力MAX";
+        else peakType = "💖恋愛運・対人運MAX";
+
+        candidates.push({ day, score100, peakType, rawTotal: w.total });
+      }
+
+      candidates.sort((a, b) => b.rawTotal - a.rawTotal);
+      const top3 = candidates.slice(0, 3);
+      const medals = ["🥇 1位", "🥈 2位", "🥉 3位"];
+      const classes = ["medal-1", "medal-2", "medal-3"];
+
+      document.getElementById('bestDaysList').innerHTML = top3.map((item, idx) => `
+        <div class="best-day-item">
+          <span class="${classes[idx]}">${medals[idx]}：${month + 1}月${item.day}日</span>
+          <span style="color:#cbd5e1;">${item.peakType}</span>
+          <span style="color:#fbbf24; font-weight:bold;">波動 ${item.score100}点</span>
+        </div>
+      `).join('');
+    }
+
     function updateBioChart() {
       const bStr = document.getElementById('birthday').value || '1981-03-21';
       const tStr = document.getElementById('targetDate').value;
@@ -374,8 +433,14 @@
 
       const birthDate = new Date(bStr);
       const baseDate = new Date(tStr);
-      const labels = [], physical = [], emotional = [], intellectual = [], totalLuck = [];
+      const labels = [], loveArr = [], workArr = [], moneyArr = [], totalLuck = [];
       let rangeTitle = "";
+
+      // 最強開運日ベスト3を更新（月間モードでずらしている場合はその月を対象にする）
+      const bestTargetMonthDate = bioMode === 'month'
+        ? new Date(baseDate.getFullYear(), baseDate.getMonth() + bioShift, 1)
+        : baseDate;
+      updateMonthlyBestDays(birthDate, bestTargetMonthDate);
 
       if (bioMode === 'day') {
         const centerDate = new Date(baseDate);
@@ -385,13 +450,9 @@
         for (let offset = -3; offset <= 3; offset++) {
           const d = new Date(centerDate);
           d.setDate(d.getDate() + offset);
-          const diffDays = Math.floor((d - birthDate) / (1000 * 60 * 60 * 24));
-          const p = Math.round(Math.sin((2 * Math.PI * diffDays) / 23) * 100);
-          const e = Math.round(Math.sin((2 * Math.PI * diffDays) / 28) * 100);
-          const i = Math.round(Math.sin((2 * Math.PI * diffDays) / 33) * 100);
+          const w = calcDailyLuckWaves(birthDate, d);
           labels.push(`${d.getMonth()+1}/${d.getDate()}`);
-          physical.push(p); emotional.push(e); intellectual.push(i);
-          totalLuck.push(Math.round((p + e + i) / 3));
+          loveArr.push(w.love); workArr.push(w.work); moneyArr.push(w.money); totalLuck.push(w.total);
         }
       } else if (bioMode === 'month') {
         const startMonthDate = new Date(baseDate.getFullYear(), baseDate.getMonth() + bioShift, 1);
@@ -400,13 +461,9 @@
 
         for (let day = 1; day <= daysInMonth; day++) {
           const d = new Date(startMonthDate.getFullYear(), startMonthDate.getMonth(), day);
-          const diffDays = Math.floor((d - birthDate) / (1000 * 60 * 60 * 24));
-          const p = Math.round(Math.sin((2 * Math.PI * diffDays) / 23) * 100);
-          const e = Math.round(Math.sin((2 * Math.PI * diffDays) / 28) * 100);
-          const i = Math.round(Math.sin((2 * Math.PI * diffDays) / 33) * 100);
+          const w = calcDailyLuckWaves(birthDate, d);
           labels.push(day === 1 || day % 5 === 0 ? `${day}日` : '');
-          physical.push(p); emotional.push(e); intellectual.push(i);
-          totalLuck.push(Math.round((p + e + i) / 3));
+          loveArr.push(w.love); workArr.push(w.work); moneyArr.push(w.money); totalLuck.push(w.total);
         }
       } else if (bioMode === 'year') {
         const targetYear = baseDate.getFullYear() + bioShift;
@@ -414,18 +471,14 @@
 
         for (let m = 0; m < 12; m++) {
           const d = new Date(targetYear, m, 15);
-          const diffDays = Math.floor((d - birthDate) / (1000 * 60 * 60 * 24));
-          const p = Math.round(Math.sin((2 * Math.PI * diffDays) / 23) * 100);
-          const e = Math.round(Math.sin((2 * Math.PI * diffDays) / 28) * 100);
-          const i = Math.round(Math.sin((2 * Math.PI * diffDays) / 33) * 100);
+          const w = calcDailyLuckWaves(birthDate, d);
           labels.push(`${m+1}月`);
-          physical.push(p); emotional.push(e); intellectual.push(i);
-          totalLuck.push(Math.round((p + e + i) / 3));
+          loveArr.push(w.love); workArr.push(w.work); moneyArr.push(w.money); totalLuck.push(w.total);
         }
       }
 
       document.getElementById('bioRangeLabel').innerText = rangeTitle;
-      drawBiorhythmCanvas({ labels, physical, emotional, intellectual, totalLuck });
+      drawBiorhythmCanvas({ labels, loveArr, workArr, moneyArr, totalLuck });
     }
 
     function drawBiorhythmCanvas(bio) {
@@ -447,10 +500,10 @@
         });
         ctx.stroke();
       }
-      drawLine(bio.physical, '#ef4444', 1.5);
-      drawLine(bio.emotional, '#10b981', 1.5);
-      drawLine(bio.intellectual, '#3b82f6', 1.5);
-      drawLine(bio.totalLuck, '#f59e0b', 3);
+      drawLine(bio.loveArr, '#ec4899', 1.8);   // 恋愛運：ピンク
+      drawLine(bio.workArr, '#3b82f6', 1.8);   // 仕事運：ブルー
+      drawLine(bio.moneyArr, '#eab308', 1.8);  // 金運：ゴールド
+      drawLine(bio.totalLuck, '#f97316', 3);   // 総合波動：オレンジ太線
 
       ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
       bio.labels.forEach((lbl, idx) => {
@@ -461,7 +514,6 @@
       });
     }
 
-    // 点数から星ゲージ（★★★★★ 92点）を生成するヘルパー
     function formatStarGauge(score) {
       const s = Number(score) || 75;
       const starCount = s >= 90 ? 5 : s >= 80 ? 4 : s >= 65 ? 3 : s >= 50 ? 2 : 1;
@@ -469,7 +521,6 @@
       return `${stars} (${s}点)`;
     }
 
-    // 総合スコアバナー＆GOサイン（勝負指数・ベストアクション・NGアクション）生成
     function renderScoreAndGoSignHtml(cat, luckyDirStr) {
       const sc = cat.scores || { total: 80, love: 75, work: 80, money: 80, health: 80 };
       const overallScore = cat.overallScore || sc.total || 80;
@@ -533,7 +584,7 @@
           <div class="luck-title"><span>🍀 健康運</span><span class="star-badge">${formatStarGauge(sc.health)}</span></div>
           <div class="luck-text">${cat.health}</div>
         </div>
-        <div class="luck-box env"><div class="luck-title">🌤️ 現在地の天気×最新ニュースのシンクロ啓示</div><div class="luck-text">${cat.weatherNewsSynchro || '-'}</div></div>
+        <div class="luck-box env"><div class="luck-title">🌤️ 現在地の天気×地域ニュースのシンクロ啓示</div><div class="luck-text">${cat.weatherNewsSynchro || '-'}</div></div>
         <div class="luck-box namep"><div class="luck-title">✍️ 姓名判断で見る期間運</div><div class="luck-text">${cat.namePeriod || '-'}</div></div>
         <div class="luck-box birthp"><div class="luck-title">🎂 生年月日（四柱・九星・数秘・星座）で見る期間運</div><div class="luck-text">${cat.birthPeriod || '-'}</div></div>
         <div class="luck-box fengshui"><div class="luck-title">🐉 風水・開運アクション</div><div class="luck-text">${cat.fengshuiAdvice || '-'}</div></div>
@@ -640,7 +691,7 @@
       if (!data.name || !data.birthday || !data.targetDate) return alert('お名前・生年月日・基準日を入力してください');
 
       document.getElementById('allResultArea').style.display = 'block';
-      document.getElementById('envDataContainer').innerHTML = '現在地の天気と地域ニュースを取得中...';
+      document.getElementById('envDataContainer').innerHTML = '現在地の天気と地域限定ニュースを取得中...';
       document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">AIがスコア・勝負運指数・GOサイン・全占術を統合分析中...</div>';
 
       callBackend('all', data, res => {
@@ -649,8 +700,8 @@
         const env = res.envInfo;
         const newsHtml = env.newsList.map(n => `<li>${n}</li>`).join('');
         document.getElementById('envDataContainer').innerHTML = `
-          <div class="result-item"><strong>📍 観測エリア：</strong>${env.locationName} ／ <strong>天気：</strong>${env.weatherText}</div>
-          <div class="result-item"><strong>📰 現在地の最新ニュース（気の流れ）：</strong><ul style="margin:6px 0 0 18px; padding:0; font-size:12px; color:#cbd5e1;">${newsHtml}</ul></div>
+          <div class="result-item"><strong>📍 地域限定エリア：</strong>${env.locationName} ／ <strong>天気：</strong>${env.weatherText}</div>
+          <div class="result-item"><strong>📰 この地域の最新ニュース（気の流れ）：</strong><ul style="margin:6px 0 0 18px; padding:0; font-size:12px; color:#cbd5e1;">${newsHtml}</ul></div>
         `;
 
         const luckyDirs = res.directionAndFengShui ? res.directionAndFengShui.luckyDirs : '';
