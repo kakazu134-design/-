@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>総合運命鑑定＆78枚タロットAIシステム</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0b1120; color: #f8fafc; padding: 14px; max-width: 580px; margin: auto; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0b1120; color: #f8fafc; padding: 14px; max-width: 600px; margin: auto; }
     h2 { text-align: center; color: #38bdf8; margin: 8px 0 14px; font-size: 20px; }
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
     .tab-btn { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #94a3b8; font-weight: bold; cursor: pointer; font-size: 14px; }
@@ -22,7 +22,17 @@
     .result-item { border-bottom: 1px solid #334155; padding: 10px 0; line-height: 1.5; font-size: 14px; }
     .result-item:last-child { border-bottom: none; }
     .highlight-box { background: #0f172a; padding: 10px 12px; border-radius: 8px; border-left: 4px solid #f59e0b; margin-top: 6px; font-size: 13px; line-height: 1.6; }
-    .ai-box { background: linear-gradient(145deg, #172554, #1e1b4b); padding: 14px; border-radius: 10px; border: 1px solid #6366f1; margin-top: 8px; font-size: 14px; line-height: 1.65; color: #e0e7ff; }
+    
+    /* 5大運勢グリッドデザイン */
+    .luck-box { background: #0f172a; padding: 12px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #6366f1; }
+    .luck-box.total { border-left-color: #f59e0b; background: linear-gradient(145deg, #172554, #1e1b4b); }
+    .luck-box.love { border-left-color: #ec4899; }
+    .luck-box.work { border-left-color: #3b82f6; }
+    .luck-box.money { border-left-color: #eab308; }
+    .luck-box.health { border-left-color: #10b981; }
+    .luck-title { font-weight: bold; font-size: 14px; margin-bottom: 4px; color: #fff; }
+    .luck-text { font-size: 13px; line-height: 1.6; color: #e2e8f0; }
+
     .tarot-card-box { background: #0f172a; border: 1px solid #4c1d95; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
     .tarot-pos { font-size: 12px; color: #a78bfa; font-weight: bold; }
     .tarot-name { font-size: 16px; color: #fbbf24; font-weight: bold; margin: 4px 0; }
@@ -35,10 +45,11 @@
   <h2>🔮 総合運命鑑定＆78枚タロットAI</h2>
 
   <div class="tabs">
-    <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">🌌 全占術＆未来予測</button>
+    <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">🌌 全占術＆期間別占い</button>
     <button class="tab-btn" id="tabTarot" onclick="switchTab('tarot')">🃏 タロット個別占い</button>
   </div>
 
+  <!-- タブ1：全占術統合 -->
   <div id="viewAll">
     <div class="card">
       <div class="section-title">1. 基本プロフィール（姓と名はスペース区切り）</div>
@@ -61,31 +72,39 @@
         </div>
       </div>
 
-      <div class="section-title" style="margin-top:6px;">2. 鑑定日時・未来予測カレンダー</div>
+      <div class="section-title" style="margin-top:6px;">2. 鑑定期間・未来予測カレンダー</div>
+      <label>占う期間（スパン）を選択</label>
+      <select id="allPeriod">
+        <option value="指定日（今日）の運勢">📅 指定日（今日・1日ピンポイント）の運勢</option>
+        <option value="週間占い（今後7日間）">🗓️ 週間占い（基準日から1週間）</option>
+        <option value="1か月占い（今後30日間）">🌙 1か月占い（今月・今後1か月間）</option>
+        <option value="年間占い（今後1年間）">🎍 年間占い（今年・今後1年間）</option>
+      </select>
+
       <div class="row">
         <div>
-          <label>占いたい日付（未来も可）</label>
+          <label>基準となる日付（未来も可）</label>
           <input type="date" id="targetDate">
         </div>
         <div>
-          <label>占いたい時間</label>
+          <label>基準時間</label>
           <input type="time" id="targetTime">
         </div>
       </div>
       <button type="button" class="btn-sub" onclick="setNowDateTime()">🕒 現在日時にリセット</button>
-      <button class="btn-main" onclick="executeAllFortune()">全占術×AI統合鑑定を実行</button>
+      <button class="btn-main" onclick="executeAllFortune()">5大運勢×全占術でAI統合鑑定</button>
     </div>
 
     <div id="allResultArea" style="display:none;">
       <div class="card">
-        <div class="section-title">🤖 Gemini AI 総合統合リーディング</div>
-        <div class="ai-box" id="resAiSummary">AIが全占術を統合分析中...</div>
+        <div class="section-title">✨ AI総合鑑定（<span id="dispDateTime"></span>）</div>
+        <div id="allLuckContainer">AIが全占術を統合分析中...</div>
       </div>
 
       <div class="card">
-        <div class="section-title">🃏 タロット × ☯️ 易（<span id="dispDateTime"></span>）</div>
+        <div class="section-title">🃏 タロット × ☯️ 易の啓示</div>
         <div class="result-item">
-          <strong>🃏 今日の1枚（78枚フルデッキ）：</strong><span id="resTarotName" style="color:#fbbf24; font-weight:bold;"></span>
+          <strong>🃏 キーカード（78枚フルデッキ）：</strong><span id="resTarotName" style="color:#fbbf24; font-weight:bold;"></span>
           <div class="highlight-box" id="resTarotMeaning"></div>
         </div>
         <div class="result-item">
@@ -95,7 +114,7 @@
       </div>
 
       <div class="card">
-        <div class="section-title">📈 運気バイオリズム（鑑定日前後7日間）</div>
+        <div class="section-title">📈 運気バイオリズム（基準日前後7日間）</div>
         <canvas id="bioCanvas" width="520" height="210"></canvas>
         <div class="legend">
           <span style="color:#ef4444;">● 身体(P)</span>
@@ -112,12 +131,21 @@
     </div>
   </div>
 
+  <!-- タブ2：タロット個別占い -->
   <div id="viewTarot" style="display:none;">
     <div class="card">
-      <div class="section-title">🃏 フルデッキ78枚・スプレッド選択占い</div>
+      <div class="section-title">🃏 フルデッキ78枚・期間＆スプレッド選択占い</div>
+      <label>占う期間を選択</label>
+      <select id="tarotPeriod">
+        <option value="今日（指定日）の運勢">📅 今日（指定日）の運勢</option>
+        <option value="週間占い（今後7日間）">🗓️ 週間占い（今後1週間）</option>
+        <option value="1か月占い（今後30日間）">🌙 1か月占い（今後1か月間）</option>
+        <option value="年間占い（今後1年間）">🎍 年間占い（今後1年間）</option>
+      </select>
+
       <label>占い方法（スプレッド）を選択</label>
       <select id="spreadType">
-        <option value="one">ワンオラクル（1枚引き・即断/今日の指針）</option>
+        <option value="one">ワンオラクル（1枚引き・即断/核心メッセージ）</option>
         <option value="three_time">スリーカード（過去・現在・未来）</option>
         <option value="three_advice">スリーカード（現状・課題・対策）</option>
         <option value="choice">二者択一（5枚引き・AとBどちらを選ぶべきか）</option>
@@ -125,21 +153,21 @@
       </select>
 
       <label>占いたいテーマ・質問（任意）</label>
-      <textarea id="tarotQuestion" rows="2" placeholder="例：新しい案件を受けるべきか？／今月の仕事の進め方など"></textarea>
+      <textarea id="tarotQuestion" rows="2" placeholder="例：今月の仕事の進め方／新しい案件を受けるべきか？"></textarea>
 
-      <button class="btn-tarot" onclick="executeTarotOnly()">カードをシャッフルしてAI鑑定する</button>
+      <button class="btn-tarot" onclick="executeTarotOnly()">カードをシャッフルして5大運勢を鑑定</button>
     </div>
 
     <div id="tarotSpreadResult" class="card" style="display:none;">
       <div class="section-title" id="spreadResultTitle"></div>
       <div style="font-size:12px; color:#94a3b8; margin-bottom:10px;" id="spreadResultQuestion"></div>
-      <div class="ai-box" id="aiTarotSummary" style="margin-bottom:14px;">AIが展開カードを統合リーディング中...</div>
+      <div id="tarotLuckContainer" style="margin-bottom:14px;">AIが展開カードを統合リーディング中...</div>
+      <div class="section-title">🎴 展開されたカード一覧</div>
       <div id="spreadCardsContainer"></div>
     </div>
   </div>
 
   <script>
-    // 組み込み済みGASウェブアプリURL
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbynhr-mYks0F5HlGPN54KdH-fVSmW6VW1Y-RddjWou7uWlDbOsP9b1BDTm-rU6uKc-3/exec";
 
     function setNowDateTime() {
@@ -154,6 +182,17 @@
       document.getElementById('viewTarot').style.display = mode === 'tarot' ? 'block' : 'none';
       document.getElementById('tabAll').classList.toggle('active', mode === 'all');
       document.getElementById('tabTarot').classList.toggle('active', mode === 'tarot');
+    }
+
+    function renderLuckCards(cat) {
+      if (!cat) return '<div class="luck-box">鑑定データの取得に失敗しました。</div>';
+      return `
+        <div class="luck-box total"><div class="luck-title">🌟 総合運</div><div class="luck-text">${cat.total}</div></div>
+        <div class="luck-box love"><div class="luck-title">💖 恋愛運・対人運</div><div class="luck-text">${cat.love}</div></div>
+        <div class="luck-box work"><div class="luck-title">💼 仕事運</div><div class="luck-text">${cat.work}</div></div>
+        <div class="luck-box money"><div class="luck-title">💰 金運</div><div class="luck-text">${cat.money}</div></div>
+        <div class="luck-box health"><div class="luck-title">🍀 健康運</div><div class="luck-text">${cat.health}</div></div>
+      `;
     }
 
     function callBackend(action, payloadObj, onSuccess) {
@@ -176,17 +215,18 @@
         name: document.getElementById('name').value,
         birthday: document.getElementById('birthday').value,
         blood: document.getElementById('blood').value,
+        periodLabel: document.getElementById('allPeriod').value,
         targetDate: document.getElementById('targetDate').value,
         targetTime: document.getElementById('targetTime').value
       };
-      if (!data.name || !data.birthday || !data.targetDate) return alert('お名前・生年月日・鑑定日を入力してください');
+      if (!data.name || !data.birthday || !data.targetDate) return alert('お名前・生年月日・基準日を入力してください');
 
       document.getElementById('allResultArea').style.display = 'block';
-      document.getElementById('resAiSummary').innerText = '全占術の演算とGemini AIによる統合鑑定を実行中...';
+      document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">AIが全占術を統合し、総合運・恋愛運・仕事運・金運・健康運を鑑定中...</div>';
 
       callBackend('all', data, res => {
-        document.getElementById('resAiSummary').innerText = res.aiSummary;
         document.getElementById('dispDateTime').innerText = res.targetDateStr;
+        document.getElementById('allLuckContainer').innerHTML = renderLuckCards(res.aiCategories);
         document.getElementById('resTarotName').innerText = `${res.tarot.name} [${res.tarot.arcana}]`;
         document.getElementById('resTarotMeaning').innerText = res.tarot.meaning;
         document.getElementById('resIChingName').innerText = res.iching.name;
@@ -194,7 +234,7 @@
 
         document.getElementById('staticResults').innerHTML = `
           <div class="result-item"><strong>🐉 四柱推命（日柱）：</strong>${res.shichu.nikkan}（${res.shichu.kubo}）<br>
-            <span style="font-size:12px; color:#fbbf24;">鑑定日の干支：${res.shichu.targetKanshi} ／ ${res.shichu.alert}</span>
+            <span style="font-size:12px; color:#fbbf24;">基準日の干支：${res.shichu.targetKanshi} ／ ${res.shichu.alert}</span>
           </div>
           <div class="result-item"><strong>🧭 九星気学（本命星）：</strong>${res.honmei}</div>
           <div class="result-item"><strong>♈ 西洋占星術：</strong>${res.zodiac}</div>
@@ -208,17 +248,18 @@
 
     function executeTarotOnly() {
       const params = {
+        periodLabel: document.getElementById('tarotPeriod').value,
         spread: document.getElementById('spreadType').value,
         question: document.getElementById('tarotQuestion').value
       };
       document.getElementById('tarotSpreadResult').style.display = 'block';
-      document.getElementById('aiTarotSummary').innerText = '78枚のカードをシャッフルし、AIが総合リーディング中...';
+      document.getElementById('tarotLuckContainer').innerHTML = '<div class="luck-box total">78枚のカードをシャッフルし、5大運勢をリーディング中...</div>';
       document.getElementById('spreadCardsContainer').innerHTML = '';
 
       callBackend('tarot', params, res => {
         document.getElementById('spreadResultTitle').innerText = `🃏 ${res.spreadTitle}`;
         document.getElementById('spreadResultQuestion').innerText = `テーマ：${res.question}`;
-        document.getElementById('aiTarotSummary').innerText = res.aiTarotSummary;
+        document.getElementById('tarotLuckContainer').innerHTML = renderLuckCards(res.aiCategories);
         document.getElementById('spreadCardsContainer').innerHTML = res.cards.map(c => `
           <div class="tarot-card-box">
             <div class="tarot-pos">${c.position}</div>
