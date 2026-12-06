@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Police-Intel & Gemini Sonar v2.3</title>
+  <title>AI GPS-Police & Gemini Sonar v2.4</title>
   <style>
     :root {
       --bg: #060b10;
@@ -33,7 +33,6 @@
       padding: 10px;
       position: relative;
     }
-    /* 初回端末ロック画面オーバーレイ */
     #authOverlay {
       position: fixed;
       inset: 0;
@@ -91,7 +90,6 @@
       text-align: center;
       min-height: 1.1em;
     }
-    /* 画面全体フラッシュ警報オーバーレイ */
     #flashOverlay {
       position: fixed;
       inset: 0;
@@ -124,7 +122,7 @@
       gap: 8px;
     }
     h1 {
-      font-size: 0.92rem;
+      font-size: 0.90rem;
       letter-spacing: 0.03em;
       color: var(--accent);
       white-space: nowrap;
@@ -190,7 +188,7 @@
       color: var(--approach);
       flex-shrink: 0;
     }
-    /* 警察署防犯情報バナー */
+    /* 警察署防犯情報＆GPS距離連動バナー */
     .police-banner {
       width: 100%;
       background: #081018;
@@ -200,22 +198,39 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      transition: all 0.2s ease;
     }
     .police-banner.warn-level-2 {
       border-color: var(--recede);
       background: rgba(255, 184, 0, 0.14);
     }
-    .police-banner.warn-level-3 {
+    .police-banner.warn-level-3,
+    .police-banner.geofence-alert {
       border-color: var(--warn);
-      background: rgba(255, 59, 92, 0.20);
+      background: rgba(255, 59, 92, 0.24);
+      box-shadow: 0 0 12px rgba(255, 59, 92, 0.32);
     }
     .police-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       font-weight: 700;
       gap: 6px;
+    }
+    .gps-dist-badge {
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      white-space: nowrap;
+    }
+    .police-banner.geofence-alert .gps-dist-badge {
+      background: var(--warn);
+      color: #fff;
+      border-color: var(--warn);
     }
     .police-main {
       font-size: 0.78rem;
@@ -224,7 +239,7 @@
       line-height: 1.35;
     }
     .police-sub {
-      font-size: 0.67rem;
+      font-size: 0.66rem;
       color: var(--muted);
       line-height: 1.35;
     }
@@ -269,7 +284,7 @@
       color: var(--muted);
       line-height: 1.35;
     }
-    /* 方位インジケーター（前・後ろ・右・左） */
+    /* 方位インジケーター */
     .direction-bar {
       width: 100%;
       display: grid;
@@ -368,7 +383,6 @@
       color: var(--muted);
       display: block;
     }
-    /* 対象識別（人・動物・車）＆壁エコーパネル */
     .entity-echo-grid {
       width: 100%;
       min-width: 0;
@@ -441,7 +455,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    /* レーダーエリア */
     .radar-wrap {
       width: 100%;
       min-width: 0;
@@ -477,7 +490,6 @@
       font-size: 0.75rem;
       gap: 6px;
     }
-    /* 残り稼働可能時間ハイライトバナー */
     .runtime-banner {
       width: 100%;
       min-width: 0;
@@ -527,7 +539,6 @@
       font-size: 0.7rem;
       flex-shrink: 0;
     }
-    /* ステータスグリッド */
     .telemetry-grid {
       width: 100%;
       min-width: 0;
@@ -568,7 +579,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    /* AI音源判定表示エリア */
     .ai-result-list {
       width: 100%;
       min-width: 0;
@@ -764,7 +774,6 @@
   </style>
 </head>
 <body>
-  <!-- 初回端末パスワードロック画面 -->
   <div id="authOverlay">
     <div class="auth-card">
       <div class="auth-title">🔒 TERMINAL ACCESS LOCK</div>
@@ -782,25 +791,28 @@
 
   <div class="container">
     <header>
-      <h1>AI POLICE-INTEL SONAR v2.3</h1>
+      <h1>AI GPS-POLICE SONAR v2.4</h1>
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
-    <!-- ① 最上段：警察署防犯情報連動＆方位特定ソナー -->
+    <!-- ① 最上段：GPS×警察署防犯情報＆方位特定ソナー -->
     <div class="card">
       <div class="section-title">
-        <span>🧭 接近方位（前後左右）＆地域防犯連動ソナー</span>
+        <span>🧭 接近方位（前後左右）＆GPS防犯連動ソナー</span>
         <span id="micChannelBadge" style="color: var(--muted); font-weight: normal; flex-shrink: 0;">CH: 待機中</span>
       </div>
 
-      <!-- 最寄り警察署（安心ゆいメール等）の最新防犯情報バナー -->
+      <!-- 最寄り警察署（安心ゆいメール等）＋GPS距離連動バナー -->
       <div class="police-banner" id="policeBanner">
         <div class="police-top">
-          <span style="color: var(--accent);">🚓 最寄り警察署 防犯情報（Gmail連動）</span>
-          <button type="button" id="refreshCrimeBtn" class="sub-btn" style="padding:2px 7px; font-size:0.65rem;">最新取得</button>
+          <span style="color: var(--accent);">🚓 最寄り警察署 防犯情報（GPS連動）</span>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <span class="gps-dist-badge" id="gpsDistBadge">📍 GPS待機中</span>
+            <button type="button" id="refreshCrimeBtn" class="sub-btn" style="padding:2px 7px; font-size:0.65rem;">最新取得</button>
+          </div>
         </div>
-        <div class="police-main" id="policeMainText">GAS接続後に最新の防犯・不審者情報を自動読み込みします</div>
-        <div class="police-sub" id="policeSubText">警戒情報がある場合は音声案内と感度自動強化が作動します</div>
+        <div class="police-main" id="policeMainText">GAS接続後に現在地周辺の防犯・不審者情報を自動照会します</div>
+        <div class="police-sub" id="policeSubText">半径15km以内の事案を優先表示し、500m以内接近で警戒アラートが作動します</div>
       </div>
 
       <!-- 4方位インジケーター（前・後ろ・右・左） -->
@@ -873,10 +885,10 @@
       </div>
     </div>
 
-    <!-- ② GAS ＋ Gemini クラウド精密判定・防犯メール連動設定パネル -->
+    <!-- ② GAS ＋ Gemini クラウド精密判定・GPS防犯連動設定パネル -->
     <div class="card">
       <div class="section-title">
-        <span>☁️ GAS ＋ Gemini 防犯メール＆精密判定設定</span>
+        <span>☁️ GAS ＋ Gemini GPS防犯＆精密判定設定</span>
         <span class="lock-pill" id="gasConnPill">未接続</span>
       </div>
 
@@ -886,7 +898,7 @@
       </div>
 
       <label class="toggle-row highlight">
-        <span>🚓 起動時に警察防犯メールを音声案内＆警戒感度を自動強化</span>
+        <span>📍 GPS連動：周辺15km以内の防犯情報を絞り込み＆500m接近警報</span>
         <input type="checkbox" id="policeSyncCheck" checked />
       </label>
 
@@ -896,7 +908,7 @@
       </label>
 
       <label class="toggle-row">
-        <span>📍 緊急通報メールにGPS現在地（GoogleマップURL）を添付</span>
+        <span>🗺️ 緊急通報メールにGPS現在地（GoogleマップURL）を添付</span>
         <input type="checkbox" id="gpsAttachCheck" checked />
       </label>
 
@@ -1123,8 +1135,9 @@
     const stopAlarmBtn = document.getElementById('stopAlarmBtn');
     const flashOverlay = document.getElementById('flashOverlay');
 
-    // 警察防犯情報バナーDOM
+    // 警察防犯情報＆GPSバナーDOM
     const policeBanner = document.getElementById('policeBanner');
+    const gpsDistBadge = document.getElementById('gpsDistBadge');
     const refreshCrimeBtn = document.getElementById('refreshCrimeBtn');
     const policeMainText = document.getElementById('policeMainText');
     const policeSubText = document.getElementById('policeSubText');
@@ -1217,9 +1230,14 @@
     let isEarphoneConnected = false;
     let isPortraitHold = true;
 
-    // 警察防犯情報保持用
-    let activeCrimeAlerts = [];
+    // 警察防犯情報＆GPSリアルタイム追跡用
+    let allCrimeAlerts = [];
+    let nearbyCrimeAlerts = [];
     let highestCrimeLevel = 0;
+    let isInGeofenceDanger = false;
+    let currentUserCoords = null;
+    let gpsWatchId = null;
+    const notifiedGeofenceIds = new Set();
 
     // 警報制御用
     let isAlarmPlaying = false;
@@ -1259,8 +1277,152 @@
     let lastHumanCollisionWarnTime = 0;
 
     // =========================
-    // 警察防犯情報の取得＆ソナー連動処理
+    // GPS距離計算（ハバーサイン公式）＆リアルタイム監視
     // =========================
+    function calcDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function formatDistanceText(km) {
+      if (km < 1.0) return `${Math.round(km * 1000)}m`;
+      return `${km.toFixed(1)}km`;
+    }
+
+    function startGpsTracking() {
+      if (!('geolocation' in navigator)) {
+        gpsDistBadge.textContent = '📍 GPS非対応';
+        return;
+      }
+      if (gpsWatchId !== null) return;
+
+      gpsWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          currentUserCoords = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude
+          };
+          evaluateNearbyCrimeAlerts(false);
+        },
+        () => {
+          gpsDistBadge.textContent = '📍 GPS未許可';
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 8000 }
+      );
+    }
+
+    function stopGpsTracking() {
+      if (gpsWatchId !== null && 'geolocation' in navigator) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+    }
+
+    /**
+     * 現在地GPSと防犯情報の距離を照合し、15km圏内絞り込み＆500m圏内接近アラートを実行
+     */
+    function evaluateNearbyCrimeAlerts(speakBriefing = false) {
+      policeBanner.className = 'police-banner';
+      isInGeofenceDanger = false;
+
+      if (!allCrimeAlerts || allCrimeAlerts.length === 0) {
+        nearbyCrimeAlerts = [];
+        highestCrimeLevel = 0;
+        gpsDistBadge.textContent = currentUserCoords ? '📍 GPS測位中' : '📍 GPS待機中';
+        policeMainText.textContent = '直近5日以内の緊急防犯メールはありません（通常警戒）';
+        policeSubText.textContent = '安心ゆいメール等の新着があると現在地周辺を自動警戒します';
+        return;
+      }
+
+      // GPS座標がある場合は距離を計算してソート
+      const enriched = allCrimeAlerts.map(a => {
+        let distKm = null;
+        if (currentUserCoords && a.lat !== null && a.lng !== null && !isNaN(a.lat) && !isNaN(a.lng)) {
+          distKm = calcDistanceKm(currentUserCoords.lat, currentUserCoords.lng, a.lat, a.lng);
+        }
+        return { ...a, distKm };
+      });
+
+      enriched.sort((a, b) => {
+        if (a.distKm !== null && b.distKm !== null) return a.distKm - b.distKm;
+        if (a.distKm !== null) return -1;
+        if (b.distKm !== null) return 1;
+        return 0;
+      });
+
+      // 現在地から15km以内、または座標不明の県内広域事案を絞り込み
+      const filtered = enriched.filter(a => a.distKm === null || a.distKm <= 15.0);
+      nearbyCrimeAlerts = filtered;
+
+      if (filtered.length === 0) {
+        const closest = enriched[0];
+        highestCrimeLevel = 0;
+        gpsDistBadge.textContent = `📍 最寄り ${formatDistanceText(closest.distKm)}`;
+        policeMainText.textContent = `現在地周辺（15km以内）に防犯事案はありません`;
+        policeSubText.textContent = `参考（遠方）: ${closest.location}（約${formatDistanceText(closest.distKm)}先）で${closest.incidentType}`;
+        return;
+      }
+
+      const topAlert = filtered[0];
+      highestCrimeLevel = Math.max(...filtered.map(a => Number(a.alertLevel) || 1));
+
+      if (topAlert.distKm !== null) {
+        gpsDistBadge.textContent = `📍 距離 ${formatDistanceText(topAlert.distKm)}`;
+      } else {
+        gpsDistBadge.textContent = currentUserCoords ? '📍 県内広域情報' : '📍 GPS測位待ち';
+      }
+
+      // 機能②：半径500m（0.5km）以内の危険地点接近アラート（ジオフェンス）
+      if (topAlert.distKm !== null && topAlert.distKm <= 0.5) {
+        isInGeofenceDanger = true;
+        policeBanner.classList.add('geofence-alert');
+        gpsDistBadge.textContent = `🚨 接近中 ${Math.round(topAlert.distKm * 1000)}m`;
+        policeMainText.textContent = `🚨 警戒エリア内（約${Math.round(topAlert.distKm * 1000)}m）：${topAlert.summary}`;
+        policeSubText.textContent = `${topAlert.location}（${topAlert.incidentType}）｜ソナー接近感度を最大強化中`;
+
+        const boostedSens = Math.max(10, Number(sensSlider.value) - 8);
+        sensSlider.value = String(boostedSens);
+        sensVal.textContent = `${boostedSens} (危険エリア強化)`;
+
+        if (!notifiedGeofenceIds.has(topAlert.id)) {
+          notifiedGeofenceIds.add(topAlert.id);
+          if ('vibrate' in navigator) navigator.vibrate([300, 150, 300]);
+          speakDirectMessage(`警戒エリア接近。現在地から${Math.round(topAlert.distKm * 1000)}メートル付近で、${topAlert.incidentType}の情報があります。周囲に注意してください。`, true);
+          addLog(`🚨 GPS警戒エリア接近: ${topAlert.location} (${Math.round(topAlert.distKm * 1000)}m)`);
+        }
+        return;
+      }
+
+      // 通常近隣警戒（500m超〜15km以内）
+      if (highestCrimeLevel >= 3) {
+        policeBanner.classList.add('warn-level-3');
+      } else if (highestCrimeLevel >= 2) {
+        policeBanner.classList.add('warn-level-2');
+      }
+
+      const distPrefix = topAlert.distKm !== null ? `（約${formatDistanceText(topAlert.distKm)}先）` : '';
+      policeMainText.textContent = `【${topAlert.location}】${topAlert.summary}${distPrefix}`;
+      policeSubText.textContent = `受信: ${topAlert.receivedAt} / 種別: ${topAlert.incidentType}（近隣警戒Lv.${highestCrimeLevel}）`;
+
+      if (highestCrimeLevel >= 2) {
+        const currentSens = Number(sensSlider.value);
+        const boostedSens = Math.max(12, currentSens - (highestCrimeLevel * 3));
+        sensSlider.value = String(boostedSens);
+        sensVal.textContent = `${boostedSens} (防犯強化)`;
+      }
+
+      if (speakBriefing && topAlert.voiceText) {
+        const distanceIntro = topAlert.distKm !== null ? `現在地から約${formatDistanceText(topAlert.distKm)}先、` : '';
+        speakDirectMessage(`地域の防犯情報です。${distanceIntro}${topAlert.voiceText}`, highestCrimeLevel >= 3);
+      }
+    }
+
     async function fetchPoliceCrimeAlerts(speakBriefing = false) {
       const gasUrl = getSavedGasUrl();
       if (!gasUrl || !policeSyncCheck.checked) return;
@@ -1274,41 +1436,9 @@
           throw new Error(data.message || '防犯情報の取得に失敗しました');
         }
 
-        activeCrimeAlerts = data.alerts || [];
-        policeBanner.className = 'police-banner';
-
-        if (activeCrimeAlerts.length === 0) {
-          highestCrimeLevel = 0;
-          policeMainText.textContent = '直近3日以内の緊急防犯メールはありません（通常警戒）';
-          policeSubText.textContent = '安心ゆいメール等の新着があると自動で警戒レベルを引き上げます';
-          addLog('🚓 警察防犯情報: 新着の危険情報なし');
-          return;
-        }
-
-        const latest = activeCrimeAlerts[0];
-        highestCrimeLevel = Math.max(...activeCrimeAlerts.map(a => Number(a.alertLevel) || 1));
-
-        if (highestCrimeLevel >= 3) {
-          policeBanner.classList.add('warn-level-3');
-        } else if (highestCrimeLevel >= 2) {
-          policeBanner.classList.add('warn-level-2');
-        }
-
-        policeMainText.textContent = `【${latest.location}】${latest.summary}`;
-        policeSubText.textContent = `受信: ${latest.receivedAt} / 種別: ${latest.incidentType}（警戒Lv.${highestCrimeLevel}・感度自動強化中）`;
-        addLog(`🚓 防犯情報連動: 【${latest.location}】${latest.summary} (Lv.${highestCrimeLevel})`);
-
-        // 警戒レベルに応じて接近検知感度を自動で高感度化（数値を下げる）
-        if (highestCrimeLevel >= 2) {
-          const currentSens = Number(sensSlider.value);
-          const boostedSens = Math.max(10, currentSens - (highestCrimeLevel * 3));
-          sensSlider.value = String(boostedSens);
-          sensVal.textContent = `${boostedSens} (防犯強化)`;
-        }
-
-        if (speakBriefing && latest.voiceText) {
-          speakDirectMessage(`地域の防犯情報です。${latest.voiceText}`, highestCrimeLevel >= 3);
-        }
+        allCrimeAlerts = data.alerts || [];
+        addLog(`🚓 警察防犯情報取得: ${allCrimeAlerts.length}件`);
+        evaluateNearbyCrimeAlerts(speakBriefing);
       } catch (err) {
         policeMainText.textContent = '防犯情報の取得をスキップしました';
         policeSubText.textContent = err.message;
@@ -1316,6 +1446,7 @@
     }
 
     refreshCrimeBtn.addEventListener('click', () => {
+      startGpsTracking();
       fetchPoliceCrimeAlerts(true);
     });
 
@@ -1415,6 +1546,7 @@
         gasConnPill.style.color = 'var(--approach)';
         geminiBadge.textContent = '待機中';
         geminiBadge.style.color = 'var(--accent)';
+        startGpsTracking();
         fetchPoliceCrimeAlerts(false);
       } else {
         gasConnPill.textContent = '未設定';
@@ -1437,8 +1569,15 @@
           resolve({ lat: null, lng: null });
           return;
         }
+        if (currentUserCoords) {
+          resolve(currentUserCoords);
+          return;
+        }
         navigator.geolocation.getCurrentPosition(
-          (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          (pos) => {
+            currentUserCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            resolve(currentUserCoords);
+          },
           () => resolve({ lat: null, lng: null }),
           { enableHighAccuracy: true, timeout: 3000, maximumAge: 15000 }
         );
@@ -1468,6 +1607,13 @@
         const audioBase64 = exportRecentAudioAsWavBase64(3.5);
         const coords = await getCurrentCoords();
 
+        const nearbyCrimeSummary = nearbyCrimeAlerts.length > 0
+          ? nearbyCrimeAlerts.slice(0, 2).map(a => {
+              const d = a.distKm !== null ? `(現在地から${formatDistanceText(a.distKm)})` : '';
+              return `${a.location}${d}: ${a.summary}`;
+            }).join(' / ')
+          : '現在地周辺に特記事項なし';
+
         geminiBadge.textContent = '🧠 Gemini分析中...';
 
         const payload = {
@@ -1480,6 +1626,7 @@
           mode: pocketModeCheck.checked ? '屋外・歩行モード' : '屋内定点監視モード',
           lat: coords.lat,
           lng: coords.lng,
+          nearbyCrimeSummary: nearbyCrimeSummary,
           isTest: isTest
         };
 
@@ -1770,14 +1917,13 @@
     }
 
     function classifyEntityCategory(categories) {
-      // 警察防犯情報の警戒レベルが高い場合は判定しきい値を下げて敏感に反応させる
-      const levelBonus = highestCrimeLevel >= 2 ? 0.05 : 0;
-      const minConf = Math.max(0.18, (pocketModeCheck.checked ? 0.34 : 0.24) - levelBonus);
+      const levelBonus = isInGeofenceDanger ? 0.08 : (highestCrimeLevel >= 2 ? 0.05 : 0);
+      const minConf = Math.max(0.16, (pocketModeCheck.checked ? 0.34 : 0.24) - levelBonus);
 
       for (const cat of categories) {
         const lower = cat.categoryName.toLowerCase();
-        // 警察から不審者情報（Lv.2以上）が出ている場合は足音も監視対象に含める
-        const allowFootsteps = highestCrimeLevel >= 2 && (lower.includes('footsteps') || lower.includes('walk') || lower.includes('run'));
+        const allowFootsteps = (isInGeofenceDanger || highestCrimeLevel >= 2) &&
+          (lower.includes('footsteps') || lower.includes('walk') || lower.includes('run'));
         if (!allowFootsteps && pocketModeCheck.checked && OUTDOOR_IGNORE_NOISE.some(s => lower.includes(s.toLowerCase()))) {
           continue;
         }
@@ -1919,19 +2065,18 @@
       } else {
         estimatedVehicleTtc = null;
 
-        // 警察から防犯情報が出ている場合は人接近のしきい値を厳格化
-        const crimeOffset = highestCrimeLevel >= 2 ? 5 : 0;
+        const crimeOffset = isInGeofenceDanger ? 8 : (highestCrimeLevel >= 2 ? 5 : 0);
         const humanDbLimit = (pocketModeCheck.checked ? -12 : -20) - crimeOffset;
-        if (res.type === 'human' && (currentRmsDb > humanDbLimit && res.score >= 0.48)) {
+        if (res.type === 'human' && (currentRmsDb > humanDbLimit && res.score >= 0.45)) {
           updateDirectionChips(detectedDirection, true);
           updateCollisionStatusUI({
             level: 'danger',
             label: `⚠️ 【${dirText}】人との接触注意（至近距離）`,
-            message: `${dirText}のすぐ近くに人がいます${highestCrimeLevel >= 2 ? '（防犯警戒中）' : ''}`,
+            message: `${dirText}のすぐ近くに人がいます${isInGeofenceDanger ? '（警戒エリア内）' : ''}`,
             ttcSeconds: null
           });
           if (now - lastHumanCollisionWarnTime > 6000) {
-            speakDirectMessage(`注意。${dirText}のすぐ近くに人がいます。気をつけてください。`, highestCrimeLevel >= 2);
+            speakDirectMessage(`注意。${dirText}のすぐ近くに人がいます。気をつけてください。`, isInGeofenceDanger || highestCrimeLevel >= 2);
             if ('vibrate' in navigator) navigator.vibrate([250, 120, 250]);
             lastHumanCollisionWarnTime = now;
           }
@@ -2535,7 +2680,7 @@
         stateBadge.className = 'badge active';
         updatePowerTelemetry();
 
-        // 起動時に警察防犯情報を確認して音声ブリーフィング
+        startGpsTracking();
         fetchPoliceCrimeAlerts(true);
 
         loop();
@@ -2548,6 +2693,7 @@
     async function stopSystem(keepUi = false) {
       isRunning = false;
       stopDangerAlarm();
+      stopGpsTracking();
       if (animId) cancelAnimationFrame(animId);
       if (oscillator) { try { oscillator.stop(); } catch (e) {} oscillator.disconnect(); oscillator = null; }
       if (gainNode) { gainNode.disconnect(); gainNode = null; }
@@ -2710,13 +2856,19 @@
           );
         } else {
           if (pocketModeCheck.checked) {
-            motionStatus.textContent = highestCrimeLevel >= 2 ? '屋外モード(防犯警戒強化中)' : '屋外モード(AI監視中)';
+            if (isInGeofenceDanger) {
+              motionStatus.textContent = '🚨 GPS警戒エリア内(最大警戒)';
+            } else if (highestCrimeLevel >= 2) {
+              motionStatus.textContent = '屋外モード(近隣防犯強化中)';
+            } else {
+              motionStatus.textContent = '屋外モード(AI監視中)';
+            }
           } else if (isEarphoneConnected) {
             motionStatus.textContent = 'イヤホン音楽同時モード';
           } else {
             motionStatus.textContent = Number(volSlider.value) === 0 ? '超音波OFF' : '異常なし';
           }
-          motionStatus.style.color = 'var(--accent)';
+          motionStatus.style.color = isInGeofenceDanger ? 'var(--warn)' : 'var(--accent)';
         }
       }
 
@@ -2782,7 +2934,9 @@
       rCtx.fillStyle = 'rgba(4, 12, 16, 0.22)';
       rCtx.fillRect(0, 0, w, h);
 
-      rCtx.strokeStyle = highestCrimeLevel >= 2 ? 'rgba(255, 184, 0, 0.45)' : 'rgba(0, 255, 157, 0.35)';
+      rCtx.strokeStyle = isInGeofenceDanger
+        ? 'rgba(255, 59, 92, 0.65)'
+        : (highestCrimeLevel >= 2 ? 'rgba(255, 184, 0, 0.45)' : 'rgba(0, 255, 157, 0.35)');
       rCtx.lineWidth = 2;
       rCtx.beginPath();
       rCtx.arc(cx, cy, radius, 0, Math.PI * 2);
