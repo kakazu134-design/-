@@ -25,6 +25,19 @@
     .result-item:last-child { border-bottom: none; }
     .highlight-box { background: #0f172a; padding: 10px 12px; border-radius: 8px; border-left: 4px solid #f59e0b; margin-top: 6px; font-size: 13px; line-height: 1.6; }
     
+    /* 総合スコア＆GOサイン（アクション指標）ボックス */
+    .rank-banner { background: linear-gradient(135deg, #1e1b4b, #312e81); border: 2px solid #f59e0b; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 12px; }
+    .rank-score { font-size: 30px; font-weight: bold; color: #fbbf24; }
+    .rank-label { font-size: 15px; font-weight: bold; color: #fff; margin-top: 2px; }
+    
+    .go-sign-box { background: #0c192e; border: 1px solid #0284c7; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .gamble-header { display: flex; justify-content: space-between; align-items: center; background: #172554; padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #eab308; }
+    .gamble-pct { font-size: 20px; font-weight: bold; color: #fde047; }
+    .gamble-badge { background: #eab308; color: #0f172a; font-weight: bold; padding: 3px 8px; border-radius: 6px; font-size: 12px; }
+    .action-row { padding: 8px 10px; border-radius: 8px; margin-top: 8px; font-size: 13px; line-height: 1.55; }
+    .action-best { background: #064e3b; border-left: 4px solid #10b981; color: #ecfdf5; }
+    .action-ng { background: #4c0519; border-left: 4px solid #f43f5e; color: #ffe4e6; }
+
     .luck-box { background: #0f172a; padding: 12px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #6366f1; }
     .luck-box.total { border-left-color: #f59e0b; background: linear-gradient(145deg, #172554, #1e1b4b); }
     .luck-box.env { border-left-color: #38bdf8; background: #0c192e; }
@@ -39,7 +52,8 @@
     .luck-box.cover-box { border-left-color: #22c55e; background: #0f241e; }
     .luck-box.name-detail { border-left-color: #c084fc; background: #1b142e; }
     .luck-box.dir-detail { border-left-color: #34d399; background: #0d2224; }
-    .luck-title { font-weight: bold; font-size: 14px; margin-bottom: 4px; color: #fff; }
+    .luck-title { font-weight: bold; font-size: 14px; margin-bottom: 4px; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+    .star-badge { font-size: 12px; color: #fbbf24; background: #1e293b; padding: 2px 8px; border-radius: 6px; border: 1px solid #334155; }
     .luck-text { font-size: 13px; line-height: 1.65; color: #e2e8f0; }
 
     .gokaku-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; font-size: 12px; }
@@ -150,8 +164,8 @@
       </div>
 
       <div class="card">
-        <div class="section-title">✨ AI総合＆期間別リーディング（<span id="dispDateTime"></span>）</div>
-        <div id="allLuckContainer">AIが全占術・天気・ニュースを統合分析中...</div>
+        <div class="section-title">✨ AI総合スコア＆GOサイン・5大運勢（<span id="dispDateTime"></span>）</div>
+        <div id="allLuckContainer">AIがスコア・勝負運・5大運勢を算出中...</div>
       </div>
 
       <div class="card">
@@ -166,7 +180,6 @@
         </div>
       </div>
 
-      <!-- 拡充された命術基本データ（詳細姓名判断・弱点カバー・吉凶方位・性格・強み・適職・得意科目） -->
       <div class="card">
         <div class="section-title">🧬 命術基本データ ＆ 詳細姓名判断・方位・弱点カバー全書</div>
         <div id="coreProfileContainer" style="margin-bottom:12px;"></div>
@@ -237,7 +250,7 @@
       </select>
       <label>占いたいテーマ・質問（任意）</label>
       <textarea id="tarotQuestion" rows="2" placeholder="例：今月の仕事の進め方／新しい案件を受けるべきか？"></textarea>
-      <button class="btn-tarot" onclick="executeTarotOnly()">カードをシャッフルして5大運勢を鑑定</button>
+      <button class="btn-tarot" onclick="executeTarotOnly()">カードをシャッフルしてスコア＆5大運勢を鑑定</button>
     </div>
 
     <div id="tarotSpreadResult" class="card" style="display:none;">
@@ -448,17 +461,81 @@
       });
     }
 
-    function renderAllLuckCards(cat) {
-      if (!cat) return '<div class="luck-box">鑑定データの取得に失敗しました。</div>';
+    // 点数から星ゲージ（★★★★★ 92点）を生成するヘルパー
+    function formatStarGauge(score) {
+      const s = Number(score) || 75;
+      const starCount = s >= 90 ? 5 : s >= 80 ? 4 : s >= 65 ? 3 : s >= 50 ? 2 : 1;
+      const stars = '★'.repeat(starCount) + '☆'.repeat(5 - starCount);
+      return `${stars} (${s}点)`;
+    }
+
+    // 総合スコアバナー＆GOサイン（勝負指数・ベストアクション・NGアクション）生成
+    function renderScoreAndGoSignHtml(cat, luckyDirStr) {
+      const sc = cat.scores || { total: 80, love: 75, work: 80, money: 80, health: 80 };
+      const overallScore = cat.overallScore || sc.total || 80;
+      const overallRank = cat.overallRank || "Aランク：順調前進";
+      const dirText = luckyDirStr ? ` ／ 吉方位：${luckyDirStr}` : "";
+
       return `
-        <div class="luck-box total"><div class="luck-title">🌟 総合運</div><div class="luck-text">${cat.total}</div></div>
+        <div class="rank-banner">
+          <div style="font-size:11px; color:#cbd5e1;">総合運命スコア</div>
+          <div class="rank-score">${overallScore}点 <span style="font-size:15px; color:#94a3b8;">/ 100点</span></div>
+          <div class="rank-label">${overallRank}</div>
+        </div>
+
+        <div class="go-sign-box">
+          <div class="gamble-header">
+            <div>
+              <div style="font-size:12px; color:#cbd5e1;">🎰 今日の勝負運・宝くじ指数</div>
+              <div class="gamble-pct">${cat.gambleIndex || 75}%</div>
+            </div>
+            <span class="gamble-badge">${cat.gambleVerdict || '好機あり'}</span>
+          </div>
+          <div style="font-size:13px; color:#e2e8f0; line-height:1.55; margin-bottom:8px;">
+            <strong>💡 根拠：</strong>${cat.gambleReason || '-'}
+          </div>
+          <div style="font-size:13px; color:#fde047; font-weight:bold; margin-bottom:6px;">
+            🔢 ラッキーナンバー：${cat.luckyNumbers || '-'}${dirText}
+          </div>
+          <div class="action-row action-best">
+            <strong>✅ 今日のベストアクション（やるべきこと）：</strong><br>${cat.bestAction || '-'}
+          </div>
+          <div class="action-row action-ng">
+            <strong>⚠️ 今日のNGアクション（避けるべきこと）：</strong><br>${cat.ngAction || '-'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAllLuckCards(cat, luckyDirStr) {
+      if (!cat) return '<div class="luck-box">鑑定データの取得に失敗しました。</div>';
+      const sc = cat.scores || { total: 80, love: 75, work: 80, money: 80, health: 80 };
+
+      return `
+        ${renderScoreAndGoSignHtml(cat, luckyDirStr)}
+        <div class="luck-box total">
+          <div class="luck-title"><span>🌟 総合運</span><span class="star-badge">${formatStarGauge(sc.total)}</span></div>
+          <div class="luck-text">${cat.total}</div>
+        </div>
+        <div class="luck-box love">
+          <div class="luck-title"><span>💖 恋愛運・対人運</span><span class="star-badge">${formatStarGauge(sc.love)}</span></div>
+          <div class="luck-text">${cat.love}</div>
+        </div>
+        <div class="luck-box work">
+          <div class="luck-title"><span>💼 仕事運</span><span class="star-badge">${formatStarGauge(sc.work)}</span></div>
+          <div class="luck-text">${cat.work}</div>
+        </div>
+        <div class="luck-box money">
+          <div class="luck-title"><span>💰 金運・勝負運</span><span class="star-badge">${formatStarGauge(sc.money)}</span></div>
+          <div class="luck-text">${cat.money}</div>
+        </div>
+        <div class="luck-box health">
+          <div class="luck-title"><span>🍀 健康運</span><span class="star-badge">${formatStarGauge(sc.health)}</span></div>
+          <div class="luck-text">${cat.health}</div>
+        </div>
         <div class="luck-box env"><div class="luck-title">🌤️ 現在地の天気×最新ニュースのシンクロ啓示</div><div class="luck-text">${cat.weatherNewsSynchro || '-'}</div></div>
         <div class="luck-box namep"><div class="luck-title">✍️ 姓名判断で見る期間運</div><div class="luck-text">${cat.namePeriod || '-'}</div></div>
         <div class="luck-box birthp"><div class="luck-title">🎂 生年月日（四柱・九星・数秘・星座）で見る期間運</div><div class="luck-text">${cat.birthPeriod || '-'}</div></div>
-        <div class="luck-box love"><div class="luck-title">💖 恋愛運・対人運</div><div class="luck-text">${cat.love}</div></div>
-        <div class="luck-box work"><div class="luck-title">💼 仕事運</div><div class="luck-text">${cat.work}</div></div>
-        <div class="luck-box money"><div class="luck-title">💰 金運</div><div class="luck-text">${cat.money}</div></div>
-        <div class="luck-box health"><div class="luck-title">🍀 健康運</div><div class="luck-text">${cat.health}</div></div>
         <div class="luck-box fengshui"><div class="luck-title">🐉 風水・開運アクション</div><div class="luck-text">${cat.fengshuiAdvice || '-'}</div></div>
       `;
     }
@@ -476,6 +553,7 @@
         
         <div class="luck-box name-detail">
           <div class="luck-title">✍️ 姓名判断・五格詳細鑑定（三才配置：${nd.sansai || '-'}）</div>
+          <div style="font-size:11px; color:#d8b4fe; margin-bottom:6px;">画数内訳：${nd.charBreakdown || '-'}</div>
           <div class="gokaku-grid">
             <div class="gokaku-cell"><strong>天格（家系・晩年）：</strong>${nd.ten || '-'}</div>
             <div class="gokaku-cell"><strong>人格（主運・才能）：</strong>${nd.jin || '-'}</div>
@@ -504,12 +582,30 @@
 
     function renderTarotLuckCards(cat) {
       if (!cat) return '<div class="luck-box">鑑定データの取得に失敗しました。</div>';
+      const sc = cat.scores || { total: 80, love: 75, work: 80, money: 80, health: 80 };
+
       return `
-        <div class="luck-box total"><div class="luck-title">🌟 総合運</div><div class="luck-text">${cat.total}</div></div>
-        <div class="luck-box love"><div class="luck-title">💖 恋愛運・対人運</div><div class="luck-text">${cat.love}</div></div>
-        <div class="luck-box work"><div class="luck-title">💼 仕事運</div><div class="luck-text">${cat.work}</div></div>
-        <div class="luck-box money"><div class="luck-title">💰 金運</div><div class="luck-text">${cat.money}</div></div>
-        <div class="luck-box health"><div class="luck-title">🍀 健康運</div><div class="luck-text">${cat.health}</div></div>
+        ${renderScoreAndGoSignHtml(cat, null)}
+        <div class="luck-box total">
+          <div class="luck-title"><span>🌟 総合運</span><span class="star-badge">${formatStarGauge(sc.total)}</span></div>
+          <div class="luck-text">${cat.total}</div>
+        </div>
+        <div class="luck-box love">
+          <div class="luck-title"><span>💖 恋愛運・対人運</span><span class="star-badge">${formatStarGauge(sc.love)}</span></div>
+          <div class="luck-text">${cat.love}</div>
+        </div>
+        <div class="luck-box work">
+          <div class="luck-title"><span>💼 仕事運</span><span class="star-badge">${formatStarGauge(sc.work)}</span></div>
+          <div class="luck-text">${cat.work}</div>
+        </div>
+        <div class="luck-box money">
+          <div class="luck-title"><span>💰 金運・勝負運</span><span class="star-badge">${formatStarGauge(sc.money)}</span></div>
+          <div class="luck-text">${cat.money}</div>
+        </div>
+        <div class="luck-box health">
+          <div class="luck-title"><span>🍀 健康運</span><span class="star-badge">${formatStarGauge(sc.health)}</span></div>
+          <div class="luck-text">${cat.health}</div>
+        </div>
       `;
     }
 
@@ -545,7 +641,7 @@
 
       document.getElementById('allResultArea').style.display = 'block';
       document.getElementById('envDataContainer').innerHTML = '現在地の天気と地域ニュースを取得中...';
-      document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">AIが現在地の天気・最新ニュース・全占術・詳細姓名判断・弱点対策を統合分析中...</div>';
+      document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">AIがスコア・勝負運指数・GOサイン・全占術を統合分析中...</div>';
 
       callBackend('all', data, res => {
         document.getElementById('dispDateTime').innerText = res.targetDateStr;
@@ -557,7 +653,8 @@
           <div class="result-item"><strong>📰 現在地の最新ニュース（気の流れ）：</strong><ul style="margin:6px 0 0 18px; padding:0; font-size:12px; color:#cbd5e1;">${newsHtml}</ul></div>
         `;
 
-        document.getElementById('allLuckContainer').innerHTML = renderAllLuckCards(res.aiCategories);
+        const luckyDirs = res.directionAndFengShui ? res.directionAndFengShui.luckyDirs : '';
+        document.getElementById('allLuckContainer').innerHTML = renderAllLuckCards(res.aiCategories, luckyDirs);
         document.getElementById('coreProfileContainer').innerHTML = renderCoreProfileCards(res);
 
         document.getElementById('resTarotName').innerText = `${res.tarot.name} [${res.tarot.arcana}]`;
@@ -614,7 +711,7 @@
         question: document.getElementById('tarotQuestion').value
       };
       document.getElementById('tarotSpreadResult').style.display = 'block';
-      document.getElementById('tarotLuckContainer').innerHTML = '<div class="luck-box total">78枚のカードをシャッフルし、5大運勢をリーディング中...</div>';
+      document.getElementById('tarotLuckContainer').innerHTML = '<div class="luck-box total">78枚のカードをシャッフルし、スコア・勝負指数・5大運勢をリーディング中...</div>';
       document.getElementById('spreadCardsContainer').innerHTML = '';
 
       callBackend('tarot', params, res => {
