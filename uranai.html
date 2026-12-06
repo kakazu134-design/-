@@ -36,8 +36,14 @@
     .luck-box.birthp { border-left-color: #06b6d4; }
     .luck-box.fengshui { border-left-color: #14b8a6; }
     .luck-box.profile-core { border-left-color: #f43f5e; background: #141a2e; }
+    .luck-box.cover-box { border-left-color: #22c55e; background: #0f241e; }
+    .luck-box.name-detail { border-left-color: #c084fc; background: #1b142e; }
+    .luck-box.dir-detail { border-left-color: #34d399; background: #0d2224; }
     .luck-title { font-weight: bold; font-size: 14px; margin-bottom: 4px; color: #fff; }
-    .luck-text { font-size: 13px; line-height: 1.6; color: #e2e8f0; }
+    .luck-text { font-size: 13px; line-height: 1.65; color: #e2e8f0; }
+
+    .gokaku-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; font-size: 12px; }
+    .gokaku-cell { background: #0b1120; padding: 6px 8px; border-radius: 6px; border: 1px solid #334155; }
 
     .bio-controls { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
     .bio-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
@@ -149,11 +155,6 @@
       </div>
 
       <div class="card">
-        <div class="section-title">🧭 吉方位・凶方位 ＆ 🐉 風水開運データ</div>
-        <div id="dirFengShuiContainer"></div>
-      </div>
-
-      <div class="card">
         <div class="section-title">🃏 タロット × ☯️ 易の啓示</div>
         <div class="result-item">
           <strong>🃏 キーカード（78枚フルデッキ）：</strong><span id="resTarotName" style="color:#fbbf24; font-weight:bold;"></span>
@@ -165,9 +166,9 @@
         </div>
       </div>
 
-      <!-- 拡充された基本データ＆本質プロファイル -->
+      <!-- 拡充された命術基本データ（詳細姓名判断・弱点カバー・吉凶方位・性格・強み・適職・得意科目） -->
       <div class="card">
-        <div class="section-title">🧬 命術基本データ ＆ 生まれ持った本質・適職プロファイル</div>
+        <div class="section-title">🧬 命術基本データ ＆ 詳細姓名判断・方位・弱点カバー全書</div>
         <div id="coreProfileContainer" style="margin-bottom:12px;"></div>
         <div id="staticResults"></div>
       </div>
@@ -462,13 +463,40 @@
       `;
     }
 
-    function renderCoreProfileCards(cat) {
-      if (!cat) return '';
+    function renderCoreProfileCards(res) {
+      const cat = res.aiCategories || {};
+      const nd = res.nameDetails || {};
+      const df = res.directionAndFengShui || {};
+
       return `
         <div class="luck-box profile-core"><div class="luck-title">🧠 生まれ持った基本性格・本質</div><div class="luck-text">${cat.basePersonality || '-'}</div></div>
         <div class="luck-box profile-core"><div class="luck-title">⚔️ 最大の強み・武器</div><div class="luck-text">${cat.baseStrength || '-'}</div></div>
-        <div class="luck-box profile-core"><div class="luck-title">🛡️ 弱み・陥りやすい注意点と対策</div><div class="luck-text">${cat.baseWeakness || '-'}</div></div>
-        <div class="luck-box profile-core"><div class="luck-title">🎨 基本のラッキーカラー＆開運アイテム</div><div class="luck-text">${cat.baseLuckyColor || '-'}</div></div>
+        <div class="luck-box profile-core"><div class="luck-title">⚠️ 弱み・陥りやすい注意点</div><div class="luck-text">${cat.baseWeakness || '-'}</div></div>
+        <div class="luck-box cover-box"><div class="luck-title">🛡️ 弱点をカバーする具体的対策＆リカバリー習慣</div><div class="luck-text">${cat.baseWeaknessCover || '-'}</div></div>
+        
+        <div class="luck-box name-detail">
+          <div class="luck-title">✍️ 姓名判断・五格詳細鑑定（三才配置：${nd.sansai || '-'}）</div>
+          <div class="gokaku-grid">
+            <div class="gokaku-cell"><strong>天格（家系・晩年）：</strong>${nd.ten || '-'}</div>
+            <div class="gokaku-cell"><strong>人格（主運・才能）：</strong>${nd.jin || '-'}</div>
+            <div class="gokaku-cell"><strong>地格（初年・基礎）：</strong>${nd.chi || '-'}</div>
+            <div class="gokaku-cell"><strong>外格（対人・環境）：</strong>${nd.gai || '-'}</div>
+            <div class="gokaku-cell" style="grid-column: span 2;"><strong>総格（一生の総合運命）：</strong>${nd.sou || '-'}</div>
+          </div>
+          <div class="luck-text" style="margin-top:6px;">${cat.nameDetailAnalysis || '-'}</div>
+        </div>
+
+        <div class="luck-box dir-detail">
+          <div class="luck-title">🧭 吉方位・凶方位 ＆ 開運アクション</div>
+          <div class="luck-text">
+            <strong>✅ 吉方位（開運の方角）：</strong><span style="color:#34d399; font-weight:bold;">${df.luckyDirs || '-'}</span><br>
+            <strong>🚫 凶方位（注意すべき方角）：</strong><span style="color:#f87171; font-weight:bold;">${df.unluckyDirs || '-'}</span><br>
+            <strong>🐉 本命卦（風水属性）：</strong>${df.honmeike || '-'} ／ <strong>🪴 開運アイテム：</strong>${df.luckyItem || '-'}<br>
+            <div style="margin-top:6px; border-top:1px solid #1e3a3a; padding-top:6px;">${cat.directionDetailAdvice || '-'}</div>
+          </div>
+        </div>
+
+        <div class="luck-box profile-core"><div class="luck-title">🎨 基本のラッキーカラー＆ラッキーアイテム</div><div class="luck-text">${cat.baseLuckyColor || '-'}</div></div>
         <div class="luck-box profile-core"><div class="luck-title">🏢 向いている仕事・適職（天職）</div><div class="luck-text">${cat.baseSuitableJobs || '-'}</div></div>
         <div class="luck-box profile-core"><div class="luck-title">📚 得意科目・伸ばすべき専門分野</div><div class="luck-text">${cat.baseGoodSubjects || '-'}</div></div>
       `;
@@ -517,7 +545,7 @@
 
       document.getElementById('allResultArea').style.display = 'block';
       document.getElementById('envDataContainer').innerHTML = '現在地の天気と地域ニュースを取得中...';
-      document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">AIが現在地の天気・最新ニュース・全占術・適職プロファイルを統合分析中...</div>';
+      document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">AIが現在地の天気・最新ニュース・全占術・詳細姓名判断・弱点対策を統合分析中...</div>';
 
       callBackend('all', data, res => {
         document.getElementById('dispDateTime').innerText = res.targetDateStr;
@@ -530,15 +558,7 @@
         `;
 
         document.getElementById('allLuckContainer').innerHTML = renderAllLuckCards(res.aiCategories);
-        document.getElementById('coreProfileContainer').innerHTML = renderCoreProfileCards(res.aiCategories);
-
-        const df = res.directionAndFengShui;
-        document.getElementById('dirFengShuiContainer').innerHTML = `
-          <div class="result-item"><strong>🧭 吉方位（開運の方角）：</strong><span style="color:#34d399; font-weight:bold;">${df.luckyDirs}</span></div>
-          <div class="result-item"><strong>⚠️ 凶方位（注意すべき方角）：</strong><span style="color:#f87171;">${df.unluckyDirs}</span></div>
-          <div class="result-item"><strong>🐉 本命卦（風水属性）：</strong>${df.honmeike}</div>
-          <div class="result-item"><strong>🎨 ラッキーカラー：</strong>${df.luckyColor} ／ <strong>🪴 開運アイテム：</strong>${df.luckyItem}</div>
-        `;
+        document.getElementById('coreProfileContainer').innerHTML = renderCoreProfileCards(res);
 
         document.getElementById('resTarotName').innerText = `${res.tarot.name} [${res.tarot.arcana}]`;
         document.getElementById('resTarotMeaning').innerText = res.tarot.meaning;
@@ -552,7 +572,6 @@
           <div class="result-item"><strong>🧭 九星気学（本命星）：</strong>${res.honmei}</div>
           <div class="result-item"><strong>♈ 西洋占星術：</strong>${res.zodiac}</div>
           <div class="result-item"><strong>🔢 数秘術：</strong>ライフパス ${res.lifePath}</div>
-          <div class="result-item"><strong>✍️ 姓名判断（五格）：</strong><br>${res.nameFortune}</div>
           <div class="result-item"><strong>🩸 血液型気質：</strong>${res.bloodMsg}</div>
         `;
       });
