@@ -35,6 +35,7 @@
     .luck-box.namep { border-left-color: #a855f7; }
     .luck-box.birthp { border-left-color: #06b6d4; }
     .luck-box.fengshui { border-left-color: #14b8a6; }
+    .luck-box.profile-core { border-left-color: #f43f5e; background: #141a2e; }
     .luck-title { font-weight: bold; font-size: 14px; margin-bottom: 4px; color: #fff; }
     .luck-text { font-size: 13px; line-height: 1.6; color: #e2e8f0; }
 
@@ -63,7 +64,7 @@
     <button class="tab-btn" id="tabTarot" onclick="switchTab('tarot')">🃏 タロット個別</button>
   </div>
 
-  <!-- タブ1：全占術統合・天気・ニュース・バイオリズム・方位風水 -->
+  <!-- タブ1：全占術統合・天気・ニュース・バイオリズム・方位風水・基本資質 -->
   <div id="viewAll">
     <div class="card">
       <div class="section-title">1. 基本プロフィール <span class="saved-badge" id="saveStatus">💾 自動記憶ON</span></div>
@@ -111,7 +112,7 @@
       <button class="btn-main" onclick="executeAllFortune()">天気×ニュース×全占術でAI統合鑑定</button>
     </div>
 
-    <!-- インタラクティブ・バイオリズム（いつでも操作可能） -->
+    <!-- インタラクティブ・バイオリズム -->
     <div class="card">
       <div class="section-title">📈 運気バイオリズム（日毎・月間・年間＆左右スライド）</div>
       <div class="bio-controls">
@@ -164,8 +165,10 @@
         </div>
       </div>
 
+      <!-- 拡充された基本データ＆本質プロファイル -->
       <div class="card">
-        <div class="section-title">🧬 命術基本データ（四柱推命・九星・星座・数秘・姓名・血液型）</div>
+        <div class="section-title">🧬 命術基本データ ＆ 生まれ持った本質・適職プロファイル</div>
+        <div id="coreProfileContainer" style="margin-bottom:12px;"></div>
         <div id="staticResults"></div>
       </div>
     </div>
@@ -250,10 +253,9 @@
 
     let userLat = null;
     let userLon = null;
-    let bioMode = 'day'; // 'day' | 'month' | 'year'
-    let bioShift = 0;    // 左右スライドのオフセット量
+    let bioMode = 'day';
+    let bioShift = 0;
 
-    // 現在地GPS取得
     function initGeolocation() {
       if ("geolocation" in navigator) {
         navigator.geolocation.getCurrentPosition(
@@ -321,9 +323,6 @@
       document.getElementById('tabTarot').classList.toggle('active', mode === 'tarot');
     }
 
-    // ==========================================
-    // バイオリズム（日毎・月間・年間＆左右スライド描画）
-    // ==========================================
     function setBioMode(mode) {
       bioMode = mode;
       bioShift = 0;
@@ -349,7 +348,7 @@
       canvas.addEventListener('touchend', e => {
         const diff = e.changedTouches[0].clientX - startX;
         if (Math.abs(diff) > 30) {
-          shiftBio(diff < 0 ? 1 : -1); // 左スワイプで未来へ、右スワイプで過去へ
+          shiftBio(diff < 0 ? 1 : -1);
         }
       });
     }
@@ -365,7 +364,6 @@
       let rangeTitle = "";
 
       if (bioMode === 'day') {
-        // 日毎（基準日＋bioShift日を中心に前後3日＝計7日）
         const centerDate = new Date(baseDate);
         centerDate.setDate(centerDate.getDate() + (bioShift * 3));
         rangeTitle = `${centerDate.getFullYear()}/${centerDate.getMonth()+1}/${centerDate.getDate()} 周辺（日毎）`;
@@ -382,7 +380,6 @@
           totalLuck.push(Math.round((p + e + i) / 3));
         }
       } else if (bioMode === 'month') {
-        // 月間（30日間スパン：bioShiftヶ月ずらし）
         const startMonthDate = new Date(baseDate.getFullYear(), baseDate.getMonth() + bioShift, 1);
         const daysInMonth = new Date(startMonthDate.getFullYear(), startMonthDate.getMonth() + 1, 0).getDate();
         rangeTitle = `${startMonthDate.getFullYear()}年${startMonthDate.getMonth()+1}月（月間波動）`;
@@ -398,7 +395,6 @@
           totalLuck.push(Math.round((p + e + i) / 3));
         }
       } else if (bioMode === 'year') {
-        // 年間（12か月スパン：各月15日の運気波動、bioShift年ずらし）
         const targetYear = baseDate.getFullYear() + bioShift;
         rangeTitle = `${targetYear}年（年間12か月バイオリズム）`;
 
@@ -425,7 +421,6 @@
       ctx.clearRect(0, 0, w, h);
       const padX = 28, padY = 24, graphW = w - padX * 2, graphH = h - padY * 2, midY = padY + graphH / 2;
 
-      // 0ライン
       ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(padX, midY); ctx.lineTo(w - padX, midY); ctx.stroke();
 
@@ -452,9 +447,6 @@
       });
     }
 
-    // ==========================================
-    // バックエンド通信・結果表示
-    // ==========================================
     function renderAllLuckCards(cat) {
       if (!cat) return '<div class="luck-box">鑑定データの取得に失敗しました。</div>';
       return `
@@ -467,6 +459,18 @@
         <div class="luck-box money"><div class="luck-title">💰 金運</div><div class="luck-text">${cat.money}</div></div>
         <div class="luck-box health"><div class="luck-title">🍀 健康運</div><div class="luck-text">${cat.health}</div></div>
         <div class="luck-box fengshui"><div class="luck-title">🐉 風水・開運アクション</div><div class="luck-text">${cat.fengshuiAdvice || '-'}</div></div>
+      `;
+    }
+
+    function renderCoreProfileCards(cat) {
+      if (!cat) return '';
+      return `
+        <div class="luck-box profile-core"><div class="luck-title">🧠 生まれ持った基本性格・本質</div><div class="luck-text">${cat.basePersonality || '-'}</div></div>
+        <div class="luck-box profile-core"><div class="luck-title">⚔️ 最大の強み・武器</div><div class="luck-text">${cat.baseStrength || '-'}</div></div>
+        <div class="luck-box profile-core"><div class="luck-title">🛡️ 弱み・陥りやすい注意点と対策</div><div class="luck-text">${cat.baseWeakness || '-'}</div></div>
+        <div class="luck-box profile-core"><div class="luck-title">🎨 基本のラッキーカラー＆開運アイテム</div><div class="luck-text">${cat.baseLuckyColor || '-'}</div></div>
+        <div class="luck-box profile-core"><div class="luck-title">🏢 向いている仕事・適職（天職）</div><div class="luck-text">${cat.baseSuitableJobs || '-'}</div></div>
+        <div class="luck-box profile-core"><div class="luck-title">📚 得意科目・伸ばすべき専門分野</div><div class="luck-text">${cat.baseGoodSubjects || '-'}</div></div>
       `;
     }
 
@@ -513,12 +517,11 @@
 
       document.getElementById('allResultArea').style.display = 'block';
       document.getElementById('envDataContainer').innerHTML = '現在地の天気と地域ニュースを取得中...';
-      document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">AIが現在地の天気・最新ニュース・全占術を統合分析中...</div>';
+      document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">AIが現在地の天気・最新ニュース・全占術・適職プロファイルを統合分析中...</div>';
 
       callBackend('all', data, res => {
         document.getElementById('dispDateTime').innerText = res.targetDateStr;
         
-        // 天気・ニュース表示
         const env = res.envInfo;
         const newsHtml = env.newsList.map(n => `<li>${n}</li>`).join('');
         document.getElementById('envDataContainer').innerHTML = `
@@ -527,6 +530,7 @@
         `;
 
         document.getElementById('allLuckContainer').innerHTML = renderAllLuckCards(res.aiCategories);
+        document.getElementById('coreProfileContainer').innerHTML = renderCoreProfileCards(res.aiCategories);
 
         const df = res.directionAndFengShui;
         document.getElementById('dirFengShuiContainer').innerHTML = `
