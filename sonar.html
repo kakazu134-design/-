@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Acoustic & Gemini Sonar v2.2</title>
+  <title>AI Police-Intel & Gemini Sonar v2.3</title>
   <style>
     :root {
       --bg: #060b10;
@@ -124,8 +124,8 @@
       gap: 8px;
     }
     h1 {
-      font-size: 0.94rem;
-      letter-spacing: 0.04em;
+      font-size: 0.92rem;
+      letter-spacing: 0.03em;
       color: var(--accent);
       white-space: nowrap;
     }
@@ -189,6 +189,44 @@
       border: 1px solid rgba(0, 255, 157, 0.35);
       color: var(--approach);
       flex-shrink: 0;
+    }
+    /* 警察署防犯情報バナー */
+    .police-banner {
+      width: 100%;
+      background: #081018;
+      border: 1px solid #1b3146;
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .police-banner.warn-level-2 {
+      border-color: var(--recede);
+      background: rgba(255, 184, 0, 0.14);
+    }
+    .police-banner.warn-level-3 {
+      border-color: var(--warn);
+      background: rgba(255, 59, 92, 0.20);
+    }
+    .police-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      gap: 6px;
+    }
+    .police-main {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.35;
+    }
+    .police-sub {
+      font-size: 0.67rem;
+      color: var(--muted);
+      line-height: 1.35;
     }
     /* Gemini二次判定カード */
     .gemini-box {
@@ -744,15 +782,25 @@
 
   <div class="container">
     <header>
-      <h1>AI GEMINI SONAR v2.2</h1>
+      <h1>AI POLICE-INTEL SONAR v2.3</h1>
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
-    <!-- ① 最上段：方位特定（前・後ろ・右・左）＆衝突予測ソナー -->
+    <!-- ① 最上段：警察署防犯情報連動＆方位特定ソナー -->
     <div class="card">
       <div class="section-title">
-        <span>🧭 接近方位（前後左右）＆衝突予測ソナー</span>
+        <span>🧭 接近方位（前後左右）＆地域防犯連動ソナー</span>
         <span id="micChannelBadge" style="color: var(--muted); font-weight: normal; flex-shrink: 0;">CH: 待機中</span>
+      </div>
+
+      <!-- 最寄り警察署（安心ゆいメール等）の最新防犯情報バナー -->
+      <div class="police-banner" id="policeBanner">
+        <div class="police-top">
+          <span style="color: var(--accent);">🚓 最寄り警察署 防犯情報（Gmail連動）</span>
+          <button type="button" id="refreshCrimeBtn" class="sub-btn" style="padding:2px 7px; font-size:0.65rem;">最新取得</button>
+        </div>
+        <div class="police-main" id="policeMainText">GAS接続後に最新の防犯・不審者情報を自動読み込みします</div>
+        <div class="police-sub" id="policeSubText">警戒情報がある場合は音声案内と感度自動強化が作動します</div>
       </div>
 
       <!-- 4方位インジケーター（前・後ろ・右・左） -->
@@ -825,10 +873,10 @@
       </div>
     </div>
 
-    <!-- ② GAS ＋ Gemini クラウド精密判定設定パネル -->
+    <!-- ② GAS ＋ Gemini クラウド精密判定・防犯メール連動設定パネル -->
     <div class="card">
       <div class="section-title">
-        <span>☁️ GAS ＋ Gemini 二次精密判定・緊急通知設定</span>
+        <span>☁️ GAS ＋ Gemini 防犯メール＆精密判定設定</span>
         <span class="lock-pill" id="gasConnPill">未接続</span>
       </div>
 
@@ -838,6 +886,11 @@
       </div>
 
       <label class="toggle-row highlight">
+        <span>🚓 起動時に警察防犯メールを音声案内＆警戒感度を自動強化</span>
+        <input type="checkbox" id="policeSyncCheck" checked />
+      </label>
+
+      <label class="toggle-row">
         <span>🧠 異常検知時に音声をGAS経由でGeminiへ送り精密判定＆通知</span>
         <input type="checkbox" id="geminiVerifyCheck" checked />
       </label>
@@ -1070,6 +1123,13 @@
     const stopAlarmBtn = document.getElementById('stopAlarmBtn');
     const flashOverlay = document.getElementById('flashOverlay');
 
+    // 警察防犯情報バナーDOM
+    const policeBanner = document.getElementById('policeBanner');
+    const refreshCrimeBtn = document.getElementById('refreshCrimeBtn');
+    const policeMainText = document.getElementById('policeMainText');
+    const policeSubText = document.getElementById('policeSubText');
+    const policeSyncCheck = document.getElementById('policeSyncCheck');
+
     // GAS & Gemini 関連DOM
     const gasUrlInput = document.getElementById('gasUrlInput');
     const saveGasUrlBtn = document.getElementById('saveGasUrlBtn');
@@ -1157,6 +1217,10 @@
     let isEarphoneConnected = false;
     let isPortraitHold = true;
 
+    // 警察防犯情報保持用
+    let activeCrimeAlerts = [];
+    let highestCrimeLevel = 0;
+
     // 警報制御用
     let isAlarmPlaying = false;
     let alarmOsc = null;
@@ -1195,9 +1259,70 @@
     let lastHumanCollisionWarnTime = 0;
 
     // =========================
+    // 警察防犯情報の取得＆ソナー連動処理
+    // =========================
+    async function fetchPoliceCrimeAlerts(speakBriefing = false) {
+      const gasUrl = getSavedGasUrl();
+      if (!gasUrl || !policeSyncCheck.checked) return;
+
+      try {
+        policeMainText.textContent = '警察署の防犯メール（Gmail）を照会中...';
+        const res = await fetch(gasUrl, { method: 'GET' });
+        const data = await res.json();
+
+        if (data.status !== 'ok') {
+          throw new Error(data.message || '防犯情報の取得に失敗しました');
+        }
+
+        activeCrimeAlerts = data.alerts || [];
+        policeBanner.className = 'police-banner';
+
+        if (activeCrimeAlerts.length === 0) {
+          highestCrimeLevel = 0;
+          policeMainText.textContent = '直近3日以内の緊急防犯メールはありません（通常警戒）';
+          policeSubText.textContent = '安心ゆいメール等の新着があると自動で警戒レベルを引き上げます';
+          addLog('🚓 警察防犯情報: 新着の危険情報なし');
+          return;
+        }
+
+        const latest = activeCrimeAlerts[0];
+        highestCrimeLevel = Math.max(...activeCrimeAlerts.map(a => Number(a.alertLevel) || 1));
+
+        if (highestCrimeLevel >= 3) {
+          policeBanner.classList.add('warn-level-3');
+        } else if (highestCrimeLevel >= 2) {
+          policeBanner.classList.add('warn-level-2');
+        }
+
+        policeMainText.textContent = `【${latest.location}】${latest.summary}`;
+        policeSubText.textContent = `受信: ${latest.receivedAt} / 種別: ${latest.incidentType}（警戒Lv.${highestCrimeLevel}・感度自動強化中）`;
+        addLog(`🚓 防犯情報連動: 【${latest.location}】${latest.summary} (Lv.${highestCrimeLevel})`);
+
+        // 警戒レベルに応じて接近検知感度を自動で高感度化（数値を下げる）
+        if (highestCrimeLevel >= 2) {
+          const currentSens = Number(sensSlider.value);
+          const boostedSens = Math.max(10, currentSens - (highestCrimeLevel * 3));
+          sensSlider.value = String(boostedSens);
+          sensVal.textContent = `${boostedSens} (防犯強化)`;
+        }
+
+        if (speakBriefing && latest.voiceText) {
+          speakDirectMessage(`地域の防犯情報です。${latest.voiceText}`, highestCrimeLevel >= 3);
+        }
+      } catch (err) {
+        policeMainText.textContent = '防犯情報の取得をスキップしました';
+        policeSubText.textContent = err.message;
+      }
+    }
+
+    refreshCrimeBtn.addEventListener('click', () => {
+      fetchPoliceCrimeAlerts(true);
+    });
+
+    // =========================
     // リングバッファ録音＆GAS/Gemini送信制御
     // =========================
-    const RING_BUFFER_SECONDS = 4; // 最大4秒分のPCMを常時リング保持
+    const RING_BUFFER_SECONDS = 4;
     let ringBuffer = null;
     let ringWritePos = 0;
     let ringSampleRate = 48000;
@@ -1219,7 +1344,6 @@
       }
     }
 
-    // リングバッファから直近N秒を切り出し、16kHz モノラル WAV (Base64) に変換
     function exportRecentAudioAsWavBase64(seconds = 3.5) {
       if (!ringBuffer) return null;
       const totalAvailable = ringBuffer.length;
@@ -1232,7 +1356,6 @@
         readPos = (readPos + 1) % totalAvailable;
       }
 
-      // 通信量削減のため 16000Hz にダウンサンプリング（約112KBに圧縮）
       const targetRate = 16000;
       const ratio = ringSampleRate / targetRate;
       const newLength = Math.floor(samplesToExtract / ratio);
@@ -1244,7 +1367,6 @@
         resampled[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
       }
 
-      // 標準WAVヘッダ生成 (44 bytes)
       const dataBytes = resampled.length * 2;
       const buffer = new ArrayBuffer(44 + dataBytes);
       const view = new DataView(buffer);
@@ -1258,8 +1380,8 @@
       writeStr(8, 'WAVE');
       writeStr(12, 'fmt ');
       view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true); // PCM
-      view.setUint16(22, 1, true); // Mono
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
       view.setUint32(24, targetRate, true);
       view.setUint32(28, targetRate * 2, true);
       view.setUint16(32, 2, true);
@@ -1272,7 +1394,6 @@
         view.setInt16(offset, resampled[i], true);
       }
 
-      // ArrayBuffer -> Base64
       const bytes = new Uint8Array(buffer);
       let binary = '';
       const chunkSize = 0x8000;
@@ -1294,6 +1415,7 @@
         gasConnPill.style.color = 'var(--approach)';
         geminiBadge.textContent = '待機中';
         geminiBadge.style.color = 'var(--accent)';
+        fetchPoliceCrimeAlerts(false);
       } else {
         gasConnPill.textContent = '未設定';
         gasConnPill.style.color = 'var(--muted)';
@@ -1323,14 +1445,13 @@
       });
     }
 
-    // 異常検知から1.8秒待って「発生直前1.7秒＋発生後1.8秒＝計3.5秒」の音声をGAS経由でGeminiへ送信
     async function captureAndVerifyWithGemini({ firstAiLabel, firstAiScore, direction, ttcSeconds, isTest = false }) {
       const gasUrl = getSavedGasUrl();
       if (!gasUrl || (!geminiVerifyCheck.checked && !isTest)) return;
       if (isSendingToGas) return;
 
       const now = Date.now();
-      if (!isTest && now - lastGasSendTime < 12000) return; // 連続送信防止（12秒クールダウン）
+      if (!isTest && now - lastGasSendTime < 12000) return;
       lastGasSendTime = now;
       isSendingToGas = true;
 
@@ -1341,7 +1462,6 @@
       geminiReasonText.textContent = 'Gemini APIへ送信して精密判定を行います';
       addLog(`☁️ GAS経由でGemini精密判定を開始 (${firstAiLabel})`);
 
-      // 発生後の余韻・変化も含めるため1.8秒待機してからリングバッファを切り出す
       await new Promise(r => setTimeout(r, 1800));
 
       try {
@@ -1363,7 +1483,6 @@
           isTest: isTest
         };
 
-        // GASへのPOSTはプリフライト回避のため text/plain で送信
         const response = await fetch(gasUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1651,10 +1770,15 @@
     }
 
     function classifyEntityCategory(categories) {
-      const minConf = pocketModeCheck.checked ? 0.34 : 0.24;
+      // 警察防犯情報の警戒レベルが高い場合は判定しきい値を下げて敏感に反応させる
+      const levelBonus = highestCrimeLevel >= 2 ? 0.05 : 0;
+      const minConf = Math.max(0.18, (pocketModeCheck.checked ? 0.34 : 0.24) - levelBonus);
+
       for (const cat of categories) {
         const lower = cat.categoryName.toLowerCase();
-        if (pocketModeCheck.checked && OUTDOOR_IGNORE_NOISE.some(s => lower.includes(s.toLowerCase()))) {
+        // 警察から不審者情報（Lv.2以上）が出ている場合は足音も監視対象に含める
+        const allowFootsteps = highestCrimeLevel >= 2 && (lower.includes('footsteps') || lower.includes('walk') || lower.includes('run'));
+        if (!allowFootsteps && pocketModeCheck.checked && OUTDOOR_IGNORE_NOISE.some(s => lower.includes(s.toLowerCase()))) {
           continue;
         }
         if (cat.score < minConf) continue;
@@ -1795,17 +1919,19 @@
       } else {
         estimatedVehicleTtc = null;
 
-        const humanDbLimit = pocketModeCheck.checked ? -12 : -20;
-        if (res.type === 'human' && (currentRmsDb > humanDbLimit && res.score >= 0.55)) {
+        // 警察から防犯情報が出ている場合は人接近のしきい値を厳格化
+        const crimeOffset = highestCrimeLevel >= 2 ? 5 : 0;
+        const humanDbLimit = (pocketModeCheck.checked ? -12 : -20) - crimeOffset;
+        if (res.type === 'human' && (currentRmsDb > humanDbLimit && res.score >= 0.48)) {
           updateDirectionChips(detectedDirection, true);
           updateCollisionStatusUI({
             level: 'danger',
             label: `⚠️ 【${dirText}】人との接触注意（至近距離）`,
-            message: `${dirText}のすぐ近くに人がいます`,
+            message: `${dirText}のすぐ近くに人がいます${highestCrimeLevel >= 2 ? '（防犯警戒中）' : ''}`,
             ttcSeconds: null
           });
           if (now - lastHumanCollisionWarnTime > 6000) {
-            speakDirectMessage(`注意。${dirText}のすぐ近くに人がいます。`, false);
+            speakDirectMessage(`注意。${dirText}のすぐ近くに人がいます。気をつけてください。`, highestCrimeLevel >= 2);
             if ('vibrate' in navigator) navigator.vibrate([250, 120, 250]);
             lastHumanCollisionWarnTime = now;
           }
@@ -2299,7 +2425,6 @@
 
         triggerDangerAlarm(`【${dirText}】${formatLabel(detectedDanger.categoryName)} [${scorePct}%]`, jpLabel);
 
-        // GAS経由でGemini APIに音声を送り精密二次判定＆緊急通知
         captureAndVerifyWithGemini({
           firstAiLabel: jpLabel,
           firstAiScore: scorePct,
@@ -2329,7 +2454,6 @@
           await audioCtx.resume();
         }
 
-        // 直前4秒分の音声リングバッファ初期化
         initRingBuffer(audioCtx.sampleRate);
 
         masterCompressor = audioCtx.createDynamicsCompressor();
@@ -2375,7 +2499,6 @@
             bufferCopy[i] = (v0 + v1) * 0.5;
           }
 
-          // 警報が鳴っていない間はリングバッファへ常時音声を蓄積（Gemini送信時に直前音を含めるため）
           if (!isAlarmPlaying) {
             pushToRingBuffer(bufferCopy);
           }
@@ -2411,6 +2534,9 @@
         stateBadge.textContent = 'ACTIVE';
         stateBadge.className = 'badge active';
         updatePowerTelemetry();
+
+        // 起動時に警察防犯情報を確認して音声ブリーフィング
+        fetchPoliceCrimeAlerts(true);
 
         loop();
       } catch (err) {
@@ -2584,7 +2710,7 @@
           );
         } else {
           if (pocketModeCheck.checked) {
-            motionStatus.textContent = '屋外モード(AI監視中)';
+            motionStatus.textContent = highestCrimeLevel >= 2 ? '屋外モード(防犯警戒強化中)' : '屋外モード(AI監視中)';
           } else if (isEarphoneConnected) {
             motionStatus.textContent = 'イヤホン音楽同時モード';
           } else {
@@ -2656,7 +2782,7 @@
       rCtx.fillStyle = 'rgba(4, 12, 16, 0.22)';
       rCtx.fillRect(0, 0, w, h);
 
-      rCtx.strokeStyle = 'rgba(0, 255, 157, 0.35)';
+      rCtx.strokeStyle = highestCrimeLevel >= 2 ? 'rgba(255, 184, 0, 0.45)' : 'rgba(0, 255, 157, 0.35)';
       rCtx.lineWidth = 2;
       rCtx.beginPath();
       rCtx.arc(cx, cy, radius, 0, Math.PI * 2);
