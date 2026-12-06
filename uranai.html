@@ -25,6 +25,136 @@
     .result-item:last-child { border-bottom: none; }
     .highlight-box { background: #0f172a; padding: 10px 12px; border-radius: 8px; border-left: 4px solid #f59e0b; margin-top: 6px; font-size: 13px; line-height: 1.6; }
 
+    /* ▼▼ 個人カルテモジュール用スタイル ▼▼ */
+    .karte-container {
+      background: linear-gradient(145deg, #161e31, #1e293b);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+    .karte-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .karte-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 200px;
+    }
+    .karte-select-wrap label {
+      font-weight: bold;
+      color: #fbbf24;
+      white-space: nowrap;
+      margin-bottom: 0;
+      font-size: 13px;
+    }
+    .karte-select {
+      flex: 1;
+      padding: 8px 10px;
+      margin-bottom: 0;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+    }
+    .karte-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .karte-panel {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #475569;
+    }
+    .karte-panel.is-collapsed {
+      display: none;
+    }
+    .karte-guide {
+      font-size: 12px;
+      color: #94a3b8;
+      margin: 0 0 12px 0;
+      line-height: 1.5;
+    }
+    .karte-checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .karte-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: #e2e8f0;
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 0;
+    }
+    .karte-chip input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+    }
+    .karte-chip:has(input:checked) {
+      background: rgba(251, 191, 36, 0.18);
+      border-color: #fbbf24;
+      color: #fde047;
+      font-weight: bold;
+    }
+    .karte-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .karte-status {
+      font-size: 12px;
+      color: #34d399;
+      font-weight: bold;
+    }
+    .karte-footer-btns {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+    .karte-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .karte-btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+    }
+    .karte-btn-sub {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+    }
+    .karte-btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    /* ▲▲ 個人カルテモジュール用スタイル ▲▲ */
+
     /* 最強開運日ベスト3パネル */
     .best-days-box { background: #0f172a; border: 1px solid #f59e0b; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
     .best-days-title { font-size: 12px; font-weight: bold; color: #fbbf24; margin-bottom: 6px; }
@@ -38,7 +168,6 @@
     .rank-banner { background: linear-gradient(135deg, #1e1b4b, #312e81); border: 2px solid #f59e0b; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 12px; }
     .rank-score { font-size: 30px; font-weight: bold; color: #fbbf24; }
     .rank-label { font-size: 15px; font-weight: bold; color: #fff; margin-top: 2px; }
-    
     .go-sign-box { background: #0c192e; border: 1px solid #0284c7; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
     .gamble-header { display: flex; justify-content: space-between; align-items: center; background: #172554; padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #eab308; }
     .gamble-pct { font-size: 20px; font-weight: bold; color: #fde047; }
@@ -64,16 +193,13 @@
     .luck-title { font-weight: bold; font-size: 14px; margin-bottom: 4px; color: #fff; display: flex; justify-content: space-between; align-items: center; }
     .star-badge { font-size: 12px; color: #fbbf24; background: #1e293b; padding: 2px 8px; border-radius: 6px; border: 1px solid #334155; }
     .luck-text { font-size: 13px; line-height: 1.65; color: #e2e8f0; }
-
     .gokaku-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; font-size: 12px; }
     .gokaku-cell { background: #0b1120; padding: 6px 8px; border-radius: 6px; border: 1px solid #334155; }
-
     .bio-controls { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
     .bio-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
     .bio-nav button { flex: 1; padding: 8px; background: #334155; color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     canvas { width: 100%; height: 220px; background: #0f172a; border-radius: 8px; touch-action: pan-y; }
     .legend { display: flex; justify-content: space-around; font-size: 11px; margin-top: 6px; font-weight: bold; }
-
     .score-banner { text-align: center; background: linear-gradient(135deg, #831843, #4c1d95); padding: 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #f472b6; }
     .score-num { font-size: 36px; font-weight: bold; color: #fbcfe8; }
     .tarot-card-box { background: #0f172a; border: 1px solid #4c1d95; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
@@ -85,6 +211,7 @@
   </style>
 </head>
 <body>
+
   <h2>🔮 総合運命＆天気・ニュース・バイオリズムAI</h2>
 
   <div class="tabs">
@@ -95,13 +222,114 @@
 
   <!-- タブ1：全占術統合・天気・ニュース・バイオリズム・方位風水・基本資質 -->
   <div id="viewAll">
+
+    <!-- ▼▼ 個人カルテ管理＆詳細入力モジュール（IndexedDB大容量保存） ▼▼ -->
+    <section id="karte-section" class="karte-container">
+      <div class="karte-toolbar">
+        <div class="karte-select-wrap">
+          <label for="karte-selector">📋 個人カルテ：</label>
+          <select id="karte-selector" class="karte-select">
+            <option value="">-- 新規 / 未選択 --</option>
+          </select>
+        </div>
+        <div class="karte-actions">
+          <button type="button" id="btn-karte-new" class="karte-btn karte-btn-sub">＋ 新規</button>
+          <button type="button" id="btn-karte-toggle" class="karte-btn karte-btn-sub">詳細を閉じる ▲</button>
+        </div>
+      </div>
+
+      <div id="karte-detail-panel" class="karte-panel">
+        <p class="karte-guide">複数人分の「現状・仕事・願望・悩み」をブラウザ内の大容量DBに保存し、ワンタップで切り替えられます。</p>
+
+        <div class="row">
+          <div>
+            <label for="karte-name">お名前（漢字・スペース区切り）</label>
+            <input type="text" id="karte-name" placeholder="例：嘉数 久史">
+          </div>
+          <div>
+            <label for="karte-birth">生年月日</label>
+            <input type="date" id="karte-birth" value="1981-03-21">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="karte-blood">血液型</label>
+            <select id="karte-blood">
+              <option value="A">A型</option>
+              <option value="B">B型</option>
+              <option value="O">O型</option>
+              <option value="AB">AB型</option>
+            </select>
+          </div>
+          <div>
+            <label for="karte-gender">性別</label>
+            <select id="karte-gender">
+              <option value="male">男性</option>
+              <option value="female">女性</option>
+              <option value="other">その他</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="karte-love-status">現在の恋愛・パートナー状況</label>
+            <select id="karte-love-status">
+              <option value="single_seeking">独身（出会い・良縁募集中）</option>
+              <option value="single_free">独身（今は仕事・趣味優先）</option>
+              <option value="crush">片思い中・気になる人がいる</option>
+              <option value="dating">交際中</option>
+              <option value="married">既婚</option>
+              <option value="complicated">複雑な恋愛・復縁希望</option>
+            </select>
+          </div>
+          <div>
+            <label for="karte-job-type">現在の仕事・働き方</label>
+            <select id="karte-job-type">
+              <option value="employee">会社員・公務員</option>
+              <option value="freelance">自営業・フリーランス・業務委託</option>
+              <option value="sidejob">本業＋副業・複業</option>
+              <option value="jobhunting">転職活動中・求職中</option>
+              <option value="student_other">学生・主婦(夫)・その他</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="karte-job-detail">現在の仕事内容・業務状況</label>
+        <input type="text" id="karte-job-detail" placeholder="例：11月から新しい平日業務を開始、土日祝は在宅案件を受注中 など">
+
+        <label>今もっとも叶えたい願望・テーマ（複数選択可）</label>
+        <div class="karte-checkbox-group" id="karte-wishes">
+          <label class="karte-chip"><input type="checkbox" value="lottery"> 💰 宝くじ当選・臨時収入</label>
+          <label class="karte-chip"><input type="checkbox" value="career"> 💼 仕事成功・業務安定</label>
+          <label class="karte-chip"><input type="checkbox" value="love"> 💕 恋愛成就・素敵な出会い</label>
+          <label class="karte-chip"><input type="checkbox" value="health"> 🌿 健康運・メンタル安定</label>
+          <label class="karte-chip"><input type="checkbox" value="trouble"> 🛡️ 悩み解決・厄除け</label>
+          <label class="karte-chip"><input type="checkbox" value="direction"> 🧭 吉方位・移動</label>
+        </div>
+
+        <label for="karte-free-memo">フリー相談スペース（現在の悩み・具体的な目標・占ってほしい背景など）</label>
+        <textarea id="karte-free-memo" rows="3" placeholder="例：新しい業務の習得をスムーズに進めたい。宝くじや勝負運のチャンス日も知りたい。"></textarea>
+
+        <div class="karte-footer">
+          <span id="karte-status-msg" class="karte-status"></span>
+          <div class="karte-footer-btns">
+            <button type="button" id="btn-karte-delete" class="karte-btn karte-btn-danger">削除</button>
+            <button type="button" id="btn-karte-save" class="karte-btn karte-btn-primary">💾 カルテをDB保存</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ▲▲ 個人カルテ管理＆詳細入力モジュール ▲▲ -->
+
     <div class="card">
-      <div class="section-title">1. 基本プロフィール <span class="saved-badge" id="saveStatus">💾 自動記憶ON</span></div>
+      <div class="section-title">1. 基本プロフィール <span class="saved-badge" id="saveStatus">💾 カルテ連動ON</span></div>
       <span class="gps-badge" id="gpsStatus">📍 現在地の天気・地域ニュース連携：位置情報取得中...</span>
-      
+
       <label>お名前（漢字・スペース区切り）</label>
       <input type="text" id="name" placeholder="例：嘉数 久史" oninput="saveProfile(); updateBioChart();">
-      
+
       <div class="row">
         <div>
           <label>生年月日</label>
@@ -138,6 +366,7 @@
         </div>
       </div>
       <button type="button" class="btn-sub" style="margin-bottom:12px;" onclick="setNowDateTime()">🕒 現在日時にリセット</button>
+
       <button class="btn-main" onclick="executeAllFortune()">天気×ニュース×全占術でAI統合鑑定</button>
     </div>
 
@@ -279,11 +508,219 @@
 
   <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbynhr-mYks0F5HlGPN54KdH-fVSmW6VW1Y-RddjWou7uWlDbOsP9b1BDTm-rU6uKc-3/exec";
-
     let userLat = null;
     let userLon = null;
     let bioMode = 'day';
     let bioShift = 0;
+
+    // ▼▼ IndexedDB 個人カルテ管理システム ▼▼
+    const KARTE_DB_NAME = "UranaiKarteDB";
+    const KARTE_DB_VERSION = 1;
+    const KARTE_STORE_NAME = "kartes";
+    const ACTIVE_KARTE_KEY = "uranai_active_karte_id";
+
+    let karteDbInstance = null;
+    let currentKarteId = null;
+
+    function openKarteDB() {
+      return new Promise((resolve, reject) => {
+        if (karteDbInstance) return resolve(karteDbInstance);
+        const request = indexedDB.open(KARTE_DB_NAME, KARTE_DB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(KARTE_STORE_NAME)) {
+            const store = db.createObjectStore(KARTE_STORE_NAME, { keyPath: "id" });
+            store.createIndex("updatedAt", "updatedAt", { unique: false });
+          }
+        };
+        request.onsuccess = (e) => {
+          karteDbInstance = e.target.result;
+          resolve(karteDbInstance);
+        };
+        request.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function getAllKartes() {
+      const db = await openKarteDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(KARTE_STORE_NAME, "readonly");
+        const store = tx.objectStore(KARTE_STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const list = req.result || [];
+          list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          resolve(list);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveKarteRecord(record) {
+      const db = await openKarteDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(KARTE_STORE_NAME, "readwrite");
+        const store = tx.objectStore(KARTE_STORE_NAME);
+        const req = store.put(record);
+        req.onsuccess = () => resolve(record);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteKarteRecord(id) {
+      const db = await openKarteDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(KARTE_STORE_NAME, "readwrite");
+        const store = tx.objectStore(KARTE_STORE_NAME);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function collectKarteFormData() {
+      const wishes = Array.from(document.querySelectorAll('#karte-wishes input[type="checkbox"]:checked'))
+        .map(cb => cb.value);
+
+      return {
+        id: currentKarteId || "karte_" + Date.now(),
+        name: document.getElementById("karte-name").value.trim(),
+        birth: document.getElementById("karte-birth").value,
+        blood: document.getElementById("karte-blood").value,
+        gender: document.getElementById("karte-gender").value,
+        loveStatus: document.getElementById("karte-love-status").value,
+        jobType: document.getElementById("karte-job-type").value,
+        jobDetail: document.getElementById("karte-job-detail").value.trim(),
+        wishes: wishes,
+        freeMemo: document.getElementById("karte-free-memo").value.trim(),
+        updatedAt: Date.now()
+      };
+    }
+
+    function applyKarteToForm(karte) {
+      currentKarteId = karte ? karte.id : null;
+      document.getElementById("karte-name").value = karte?.name || "";
+      document.getElementById("karte-birth").value = karte?.birth || "1981-03-21";
+      document.getElementById("karte-blood").value = karte?.blood || "A";
+      document.getElementById("karte-gender").value = karte?.gender || "male";
+      document.getElementById("karte-love-status").value = karte?.loveStatus || "single_seeking";
+      document.getElementById("karte-job-type").value = karte?.jobType || "employee";
+      document.getElementById("karte-job-detail").value = karte?.jobDetail || "";
+      document.getElementById("karte-free-memo").value = karte?.freeMemo || "";
+
+      const wishSet = new Set(karte?.wishes || []);
+      document.querySelectorAll('#karte-wishes input[type="checkbox"]').forEach(cb => {
+        cb.checked = wishSet.has(cb.value);
+      });
+
+      if (currentKarteId) {
+        localStorage.setItem(ACTIVE_KARTE_KEY, currentKarteId);
+      }
+
+      // 既存の「1. 基本プロフィール」欄とバイオリズムへ自動同期
+      if (karte) {
+        if (karte.name) document.getElementById("name").value = karte.name;
+        if (karte.birth) document.getElementById("birthday").value = karte.birth;
+        if (karte.blood) document.getElementById("blood").value = karte.blood;
+        saveProfile();
+        updateBioChart();
+      }
+
+      window.dispatchEvent(new CustomEvent("karteChanged", { detail: karte }));
+    }
+
+    async function refreshKarteSelector(selectIdAfter = null) {
+      const list = await getAllKartes();
+      const selector = document.getElementById("karte-selector");
+      selector.innerHTML = '<option value="">-- 新規 / 未選択 --</option>';
+
+      list.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        const labelName = item.name || "名称未設定";
+        const labelBirth = item.birth ? ` (${item.birth})` : "";
+        opt.textContent = `👤 ${labelName}${labelBirth}`;
+        selector.appendChild(opt);
+      });
+
+      const targetId = selectIdAfter || localStorage.getItem(ACTIVE_KARTE_KEY);
+      const found = list.find(k => k.id === targetId) || list[0];
+
+      if (found) {
+        selector.value = found.id;
+        applyKarteToForm(found);
+      } else {
+        selector.value = "";
+        // 初回未登録時は既存の入力欄の値をカルテ欄に引き継ぐ
+        document.getElementById("karte-name").value = document.getElementById("name").value || "";
+        document.getElementById("karte-birth").value = document.getElementById("birthday").value || "1981-03-21";
+        document.getElementById("karte-blood").value = document.getElementById("blood").value || "A";
+      }
+    }
+
+    window.getActiveKarte = function () {
+      return collectKarteFormData();
+    };
+    window.getAllSavedKartes = getAllKartes;
+
+    function showKarteStatus(msg) {
+      const el = document.getElementById("karte-status-msg");
+      el.textContent = msg;
+      setTimeout(() => {
+        if (el.textContent === msg) el.textContent = "";
+      }, 4000);
+    }
+
+    function initKarteEvents() {
+      document.getElementById("karte-selector").addEventListener("change", async (e) => {
+        const id = e.target.value;
+        if (!id) {
+          applyKarteToForm(null);
+          return;
+        }
+        const list = await getAllKartes();
+        const target = list.find(k => k.id === id);
+        if (target) {
+          applyKarteToForm(target);
+          showKarteStatus(`「${target.name || "名称未設定"}」を読み込みました`);
+        }
+      });
+
+      document.getElementById("btn-karte-new").addEventListener("click", () => {
+        document.getElementById("karte-selector").value = "";
+        applyKarteToForm(null);
+        document.getElementById("karte-detail-panel").classList.remove("is-collapsed");
+        document.getElementById("btn-karte-toggle").textContent = "詳細を閉じる ▲";
+        showKarteStatus("新規カルテを入力して「💾 カルテをDB保存」を押してください");
+      });
+
+      document.getElementById("btn-karte-toggle").addEventListener("click", (e) => {
+        const panel = document.getElementById("karte-detail-panel");
+        const isCollapsed = panel.classList.toggle("is-collapsed");
+        e.target.textContent = isCollapsed ? "詳細を開く ▼" : "詳細を閉じる ▲";
+      });
+
+      document.getElementById("btn-karte-save").addEventListener("click", async () => {
+        const data = collectKarteFormData();
+        if (!data.name) {
+          alert("カルテを識別するため、お名前を入力してください。");
+          return;
+        }
+        await saveKarteRecord(data);
+        await refreshKarteSelector(data.id);
+        showKarteStatus(`✅ 「${data.name}」のカルテをDB保存しました！`);
+      });
+
+      document.getElementById("btn-karte-delete").addEventListener("click", async () => {
+        if (!currentKarteId) return;
+        if (!confirm("現在選択中のカルテをデータベースから削除しますか？")) return;
+        await deleteKarteRecord(currentKarteId);
+        localStorage.removeItem(ACTIVE_KARTE_KEY);
+        await refreshKarteSelector();
+        showKarteStatus("🗑️ カルテを削除しました");
+      });
+    }
+    // ▲▲ IndexedDB 個人カルテ管理システム ▲▲
 
     function initGeolocation() {
       if ("geolocation" in navigator) {
@@ -335,12 +772,15 @@
       updateBioChart();
     }
 
-    window.onload = function() {
+    window.onload = async function() {
       setNowDateTime();
       loadProfile();
       initGeolocation();
       updateBioChart();
       setupCanvasSwipe();
+      initKarteEvents();
+      await openKarteDB();
+      await refreshKarteSelector();
     };
 
     function switchTab(mode) {
@@ -360,15 +800,8 @@
       document.getElementById('bioModeYear').classList.toggle('active-mode', mode === 'year');
       updateBioChart();
     }
-
-    function shiftBio(delta) {
-      bioShift += delta;
-      updateBioChart();
-    }
-
-    function resetBioOffset() {
-      bioShift = 0;
-    }
+    function shiftBio(delta) { bioShift += delta; updateBioChart(); }
+    function resetBioOffset() { bioShift = 0; }
 
     function setupCanvasSwipe() {
       const canvas = document.getElementById('bioCanvas');
@@ -376,23 +809,19 @@
       canvas.addEventListener('touchstart', e => { startX = e.touches[0].clientX; });
       canvas.addEventListener('touchend', e => {
         const diff = e.changedTouches[0].clientX - startX;
-        if (Math.abs(diff) > 30) {
-          shiftBio(diff < 0 ? 1 : -1);
-        }
+        if (Math.abs(diff) > 30) { shiftBio(diff < 0 ? 1 : -1); }
       });
     }
 
-    // 生年月日から特定日の「恋愛運・仕事運・金運・総合波動」を算出する共通関数
     function calcDailyLuckWaves(birthDate, targetDate) {
       const diffDays = Math.floor((targetDate - birthDate) / (1000 * 60 * 60 * 24));
-      const love = Math.round(Math.sin((2 * Math.PI * diffDays) / 28) * 100);   // 28日周期：恋愛・対人波動
-      const work = Math.round(Math.sin((2 * Math.PI * diffDays) / 33) * 100);   // 33日周期：仕事・知性波動
-      const money = Math.round(Math.sin((2 * Math.PI * diffDays) / 23) * 100);  // 23日周期：金運・行動勝負波動
+      const love = Math.round(Math.sin((2 * Math.PI * diffDays) / 28) * 100);
+      const work = Math.round(Math.sin((2 * Math.PI * diffDays) / 33) * 100);
+      const money = Math.round(Math.sin((2 * Math.PI * diffDays) / 23) * 100);
       const total = Math.round((love + work + money) / 3);
       return { love, work, money, total };
     }
 
-    // 今月の最強開運日ベスト3を自動算出して表示
     function updateMonthlyBestDays(birthDate, baseDate) {
       const year = baseDate.getFullYear();
       const month = baseDate.getMonth();
@@ -402,7 +831,6 @@
       for (let day = 1; day <= daysInMonth; day++) {
         const d = new Date(year, month, day);
         const w = calcDailyLuckWaves(birthDate, d);
-        // -100〜+100を 0〜100点スケールに換算
         const score100 = Math.round((w.total + 100) / 2);
         let peakType = "総合バランス◎";
         if (w.money >= w.work && w.money >= w.love) peakType = "💰金運・勝負運MAX";
@@ -430,13 +858,11 @@
       const bStr = document.getElementById('birthday').value || '1981-03-21';
       const tStr = document.getElementById('targetDate').value;
       if (!tStr) return;
-
       const birthDate = new Date(bStr);
       const baseDate = new Date(tStr);
       const labels = [], loveArr = [], workArr = [], moneyArr = [], totalLuck = [];
       let rangeTitle = "";
 
-      // 最強開運日ベスト3を更新（月間モードでずらしている場合はその月を対象にする）
       const bestTargetMonthDate = bioMode === 'month'
         ? new Date(baseDate.getFullYear(), baseDate.getMonth() + bioShift, 1)
         : baseDate;
@@ -446,37 +872,42 @@
         const centerDate = new Date(baseDate);
         centerDate.setDate(centerDate.getDate() + (bioShift * 3));
         rangeTitle = `${centerDate.getFullYear()}/${centerDate.getMonth()+1}/${centerDate.getDate()} 周辺（日毎）`;
-
         for (let offset = -3; offset <= 3; offset++) {
           const d = new Date(centerDate);
           d.setDate(d.getDate() + offset);
           const w = calcDailyLuckWaves(birthDate, d);
           labels.push(`${d.getMonth()+1}/${d.getDate()}`);
-          loveArr.push(w.love); workArr.push(w.work); moneyArr.push(w.money); totalLuck.push(w.total);
+          loveArr.push(w.love);
+          workArr.push(w.work);
+          moneyArr.push(w.money);
+          totalLuck.push(w.total);
         }
       } else if (bioMode === 'month') {
         const startMonthDate = new Date(baseDate.getFullYear(), baseDate.getMonth() + bioShift, 1);
         const daysInMonth = new Date(startMonthDate.getFullYear(), startMonthDate.getMonth() + 1, 0).getDate();
         rangeTitle = `${startMonthDate.getFullYear()}年${startMonthDate.getMonth()+1}月（月間波動）`;
-
         for (let day = 1; day <= daysInMonth; day++) {
           const d = new Date(startMonthDate.getFullYear(), startMonthDate.getMonth(), day);
           const w = calcDailyLuckWaves(birthDate, d);
           labels.push(day === 1 || day % 5 === 0 ? `${day}日` : '');
-          loveArr.push(w.love); workArr.push(w.work); moneyArr.push(w.money); totalLuck.push(w.total);
+          loveArr.push(w.love);
+          workArr.push(w.work);
+          moneyArr.push(w.money);
+          totalLuck.push(w.total);
         }
       } else if (bioMode === 'year') {
         const targetYear = baseDate.getFullYear() + bioShift;
         rangeTitle = `${targetYear}年（年間12か月バイオリズム）`;
-
         for (let m = 0; m < 12; m++) {
           const d = new Date(targetYear, m, 15);
           const w = calcDailyLuckWaves(birthDate, d);
           labels.push(`${m+1}月`);
-          loveArr.push(w.love); workArr.push(w.work); moneyArr.push(w.money); totalLuck.push(w.total);
+          loveArr.push(w.love);
+          workArr.push(w.work);
+          moneyArr.push(w.money);
+          totalLuck.push(w.total);
         }
       }
-
       document.getElementById('bioRangeLabel').innerText = rangeTitle;
       drawBiorhythmCanvas({ labels, loveArr, workArr, moneyArr, totalLuck });
     }
@@ -487,7 +918,6 @@
       const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
       const padX = 28, padY = 24, graphW = w - padX * 2, graphH = h - padY * 2, midY = padY + graphH / 2;
-
       ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(padX, midY); ctx.lineTo(w - padX, midY); ctx.stroke();
 
@@ -500,17 +930,16 @@
         });
         ctx.stroke();
       }
-      drawLine(bio.loveArr, '#ec4899', 1.8);   // 恋愛運：ピンク
-      drawLine(bio.workArr, '#3b82f6', 1.8);   // 仕事運：ブルー
-      drawLine(bio.moneyArr, '#eab308', 1.8);  // 金運：ゴールド
-      drawLine(bio.totalLuck, '#f97316', 3);   // 総合波動：オレンジ太線
+      drawLine(bio.loveArr, '#ec4899', 1.8);
+      drawLine(bio.workArr, '#3b82f6', 1.8);
+      drawLine(bio.moneyArr, '#eab308', 1.8);
+      drawLine(bio.totalLuck, '#f97316', 3);
 
       ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
       bio.labels.forEach((lbl, idx) => {
         if (!lbl) return;
         const x = padX + (graphW / (bio.labels.length - 1)) * idx;
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillText(lbl, x, h - 6);
+        ctx.fillStyle = '#cbd5e1'; ctx.fillText(lbl, x, h - 6);
       });
     }
 
@@ -533,7 +962,6 @@
           <div class="rank-score">${overallScore}点 <span style="font-size:15px; color:#94a3b8;">/ 100点</span></div>
           <div class="rank-label">${overallRank}</div>
         </div>
-
         <div class="go-sign-box">
           <div class="gamble-header">
             <div>
@@ -561,7 +989,6 @@
     function renderAllLuckCards(cat, luckyDirStr) {
       if (!cat) return '<div class="luck-box">鑑定データの取得に失敗しました。</div>';
       const sc = cat.scores || { total: 80, love: 75, work: 80, money: 80, health: 80 };
-
       return `
         ${renderScoreAndGoSignHtml(cat, luckyDirStr)}
         <div class="luck-box total">
@@ -595,13 +1022,12 @@
       const cat = res.aiCategories || {};
       const nd = res.nameDetails || {};
       const df = res.directionAndFengShui || {};
-
       return `
         <div class="luck-box profile-core"><div class="luck-title">🧠 生まれ持った基本性格・本質</div><div class="luck-text">${cat.basePersonality || '-'}</div></div>
         <div class="luck-box profile-core"><div class="luck-title">⚔️ 最大の強み・武器</div><div class="luck-text">${cat.baseStrength || '-'}</div></div>
         <div class="luck-box profile-core"><div class="luck-title">⚠️ 弱み・陥りやすい注意点</div><div class="luck-text">${cat.baseWeakness || '-'}</div></div>
         <div class="luck-box cover-box"><div class="luck-title">🛡️ 弱点をカバーする具体的対策＆リカバリー習慣</div><div class="luck-text">${cat.baseWeaknessCover || '-'}</div></div>
-        
+
         <div class="luck-box name-detail">
           <div class="luck-title">✍️ 姓名判断・五格詳細鑑定（三才配置：${nd.sansai || '-'}）</div>
           <div style="font-size:11px; color:#d8b4fe; margin-bottom:6px;">画数内訳：${nd.charBreakdown || '-'}</div>
@@ -634,7 +1060,6 @@
     function renderTarotLuckCards(cat) {
       if (!cat) return '<div class="luck-box">鑑定データの取得に失敗しました。</div>';
       const sc = cat.scores || { total: 80, love: 75, work: 80, money: 80, health: 80 };
-
       return `
         ${renderScoreAndGoSignHtml(cat, null)}
         <div class="luck-box total">
@@ -678,6 +1103,7 @@
 
     function executeAllFortune() {
       saveProfile();
+      const activeKarte = window.getActiveKarte ? window.getActiveKarte() : {};
       const data = {
         name: document.getElementById('name').value,
         birthday: document.getElementById('birthday').value,
@@ -686,7 +1112,8 @@
         targetDate: document.getElementById('targetDate').value,
         targetTime: document.getElementById('targetTime').value,
         lat: userLat,
-        lon: userLon
+        lon: userLon,
+        karte: activeKarte
       };
       if (!data.name || !data.birthday || !data.targetDate) return alert('お名前・生年月日・基準日を入力してください');
 
@@ -696,23 +1123,19 @@
 
       callBackend('all', data, res => {
         document.getElementById('dispDateTime').innerText = res.targetDateStr;
-        
         const env = res.envInfo;
         const newsHtml = env.newsList.map(n => `<li>${n}</li>`).join('');
         document.getElementById('envDataContainer').innerHTML = `
           <div class="result-item"><strong>📍 地域限定エリア：</strong>${env.locationName} ／ <strong>天気：</strong>${env.weatherText}</div>
           <div class="result-item"><strong>📰 この地域の最新ニュース（気の流れ）：</strong><ul style="margin:6px 0 0 18px; padding:0; font-size:12px; color:#cbd5e1;">${newsHtml}</ul></div>
         `;
-
         const luckyDirs = res.directionAndFengShui ? res.directionAndFengShui.luckyDirs : '';
         document.getElementById('allLuckContainer').innerHTML = renderAllLuckCards(res.aiCategories, luckyDirs);
         document.getElementById('coreProfileContainer').innerHTML = renderCoreProfileCards(res);
-
         document.getElementById('resTarotName').innerText = `${res.tarot.name} [${res.tarot.arcana}]`;
         document.getElementById('resTarotMeaning').innerText = res.tarot.meaning;
         document.getElementById('resIChingName').innerText = res.iching.name;
         document.getElementById('resIChingMeaning').innerText = res.iching.meaning;
-
         document.getElementById('staticResults').innerHTML = `
           <div class="result-item"><strong>🐉 四柱推命（日柱）：</strong>${res.shichu.nikkan}（${res.shichu.kubo}）<br>
             <span style="font-size:12px; color:#fbbf24;">基準日の干支：${res.shichu.targetKanshi} ／ ${res.shichu.alert}</span>
@@ -756,10 +1179,12 @@
     }
 
     function executeTarotOnly() {
+      const activeKarte = window.getActiveKarte ? window.getActiveKarte() : {};
       const params = {
         periodLabel: document.getElementById('tarotPeriod').value,
         spread: document.getElementById('spreadType').value,
-        question: document.getElementById('tarotQuestion').value
+        question: document.getElementById('tarotQuestion').value,
+        karte: activeKarte
       };
       document.getElementById('tarotSpreadResult').style.display = 'block';
       document.getElementById('tarotLuckContainer').innerHTML = '<div class="luck-box total">78枚のカードをシャッフルし、スコア・勝負指数・5大運勢をリーディング中...</div>';
