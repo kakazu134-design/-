@@ -77,6 +77,51 @@
     .action-best { background: #064e3b; border-left: 4px solid #10b981; color: #ecfdf5; }
     .action-ng { background: #4c0519; border-left: 4px solid #f43f5e; color: #ffe4e6; }
 
+    /* ▼▼ 最適タイムスケジュール＆トリセツ用スタイル ▼▼ */
+    .schedule-list { display: flex; flex-direction: column; gap: 8px; }
+    .schedule-item {
+      background: #0f172a;
+      border-left: 4px solid #38bdf8;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .schedule-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 4px; }
+    .schedule-time { font-size: 12px; font-weight: bold; color: #fbbf24; }
+    .schedule-title { font-size: 13px; font-weight: bold; color: #38bdf8; }
+    .schedule-detail { font-size: 13px; color: #e2e8f0; line-height: 1.55; }
+
+    .torisetsu-card {
+      background: linear-gradient(145deg, #172033, #1e1b4b);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .torisetsu-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .torisetsu-pill {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .day-mode-banner {
+      background: #0f172a;
+      border: 1px solid #10b981;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    /* ▲▲ 最適タイムスケジュール＆トリセツ用スタイル ▲▲ */
+
     .luck-box { background: #0f172a; padding: 12px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #6366f1; }
     .luck-box.total { border-left-color: #f59e0b; background: linear-gradient(145deg, #172554, #1e1b4b); }
     .luck-box.env { border-left-color: #38bdf8; background: #0c192e; }
@@ -314,6 +359,12 @@
         <div id="allLuckContainer">AIがスコア・勝負運・5大運勢を算出中...</div>
       </div>
 
+      <!-- ★新設：今日の最適タイムスケジュールカード -->
+      <div class="card">
+        <div class="section-title">📅 基準日の最適タイムスケジュール（吉方位×干支×カルテ連動）</div>
+        <div id="timeScheduleContainer">最適スケジュールを構築中...</div>
+      </div>
+
       <div class="card">
         <div class="section-title">🃏 タロット × ☯️ 易の啓示</div>
         <div class="result-item">
@@ -326,8 +377,10 @@
         </div>
       </div>
 
+      <!-- ★強化：5大占術クロス掛け合わせトリセツ ＆ 現状ギャップ診断・方位・弱点カバー全書 -->
       <div class="card">
-        <div class="section-title">🧬 命術基本データ ＆ 現状ギャップ診断・方位・弱点カバー全書</div>
+        <div class="section-title">📖 あなたの取扱説明書（5大占術クロス掛け合わせ）＆ ギャップ診断全書</div>
+        <div id="torisetsuContainer" style="margin-bottom:12px;"></div>
         <div id="coreProfileContainer" style="margin-bottom:12px;"></div>
         <div id="staticResults"></div>
       </div>
@@ -428,7 +481,6 @@
   </div>
 
   <script>
-    // ★最新デプロイURL組み込み済み
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxomGWbmbWLXcPBz_WlqlLAg-zb5zbaxYhaDURf_emy-PJefMXchGOHIh0-PO-9fxRE8A/exec";
 
     let userLat = null;
@@ -514,7 +566,6 @@
       });
     }
 
-    // スプレッドシート（クラウド）から最新カルテ一覧を取得し、端末DBともマージ同期
     async function syncKartesWithCloud(selectIdAfter = null) {
       showKarteStatus("☁️ スプレッドシートと同期中...");
       let list = await getLocalKartes();
@@ -1020,6 +1071,66 @@
       `;
     }
 
+    function renderTimeSchedule(cat) {
+      const list = Array.isArray(cat.timeSchedule) ? cat.timeSchedule : [];
+      if (list.length === 0) {
+        return '<div class="luck-box">タイムスケジュールデータがありません。</div>';
+      }
+      return `
+        <div class="schedule-list">
+          ${list.map(item => `
+            <div class="schedule-item">
+              <div class="schedule-header">
+                <span class="schedule-time">${item.time || ''}</span>
+                <span class="schedule-title">${item.title || ''}</span>
+              </div>
+              <div class="schedule-detail">${item.detail || ''}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderTorisetsuCard(res) {
+      const cat = res.aiCategories || {};
+      const bloodType = document.getElementById('blood').value || 'A';
+      const dayModeTitle = res.shichu?.dayModeTitle || '基準日エネルギー判定中';
+      const dayModeDesc = res.shichu?.dayModeDesc || '';
+
+      return `
+        <div class="torisetsu-card">
+          <div class="luck-title" style="color:#38bdf8; margin-bottom:8px;">
+            <span>📖 ${res.shichu?.nikkan ? 'あなたの5大占術クロス取扱説明書' : 'あなたの取扱説明書'}</span>
+          </div>
+
+          <div class="torisetsu-badge-row">
+            <span class="torisetsu-pill">🐉 ${res.shichu?.nikkan || '-'}</span>
+            <span class="torisetsu-pill">🧭 ${res.honmei || '-'}</span>
+            <span class="torisetsu-pill">♈ ${res.zodiac || '-'}</span>
+            <span class="torisetsu-pill">🔢 数秘${res.lifePath || '-'}</span>
+            <span class="torisetsu-pill">🩸 ${bloodType}型</span>
+          </div>
+
+          <div class="day-mode-banner">
+            <div style="font-weight:bold; color:#34d399; margin-bottom:2px;">
+              ⚡ 基準日の干支行動モード（${res.shichu?.targetKanshi || '-'}）：${dayModeTitle}
+            </div>
+            <div style="color:#cbd5e1;">${dayModeDesc}</div>
+          </div>
+
+          <div class="luck-box" style="margin-bottom:8px; border-left-color:#38bdf8;">
+            <div class="luck-title" style="font-size:13px;">⚙️ 攻めと守りのスイッチ切替法（直感 × 分析の黄金手順）</div>
+            <div class="luck-text">${cat.torisetsuSwitch || '-'}</div>
+          </div>
+
+          <div class="luck-box" style="margin-bottom:0; border-left-color:#10b981;">
+            <div class="luck-title" style="font-size:13px;">🔋 停滞・孤独感・悪い流れの強制リセット法</div>
+            <div class="luck-text">${cat.torisetsuReset || '-'}</div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderAllLuckCards(cat, luckyDirStr) {
       if (!cat) return '<div class="luck-box">鑑定データの取得に失敗しました。</div>';
       const sc = cat.scores || { total: 80, love: 75, work: 80, money: 80, health: 80 };
@@ -1159,6 +1270,7 @@
       document.getElementById('allResultArea').style.display = 'block';
       document.getElementById('envDataContainer').innerHTML = '環境・地域限定ニュースデータを確認中...';
       document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">AIがスコア・勝負運指数・GOサイン・全占術を統合分析中...</div>';
+      document.getElementById('timeScheduleContainer').innerHTML = '<div class="luck-box">吉方位と干支から今日の最適タイムスケジュールを構築中...</div>';
 
       callBackend('all', data, res => {
         document.getElementById('dispDateTime').innerText = res.targetDateStr;
@@ -1170,6 +1282,8 @@
         `;
         const luckyDirs = res.directionAndFengShui ? res.directionAndFengShui.luckyDirs : '';
         document.getElementById('allLuckContainer').innerHTML = renderAllLuckCards(res.aiCategories, luckyDirs);
+        document.getElementById('timeScheduleContainer').innerHTML = renderTimeSchedule(res.aiCategories);
+        document.getElementById('torisetsuContainer').innerHTML = renderTorisetsuCard(res);
         document.getElementById('coreProfileContainer').innerHTML = renderCoreProfileCards(res);
         document.getElementById('resTarotName').innerText = `${res.tarot.name} [${res.tarot.arcana}]`;
         document.getElementById('resTarotMeaning').innerText = res.tarot.meaning;
