@@ -428,8 +428,8 @@
   </div>
 
   <script>
-    // ★ここにGASの「新しいデプロイ」で発行されたウェブアプリのURLを貼り付けてください
-    const GAS_WEB_APP_URL = "ここに新しいウェブアプリのURLを貼り付け";
+    // ★最新デプロイURL組み込み済み
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxomGWbmbWLXcPBz_WlqlLAg-zb5zbaxYhaDURf_emy-PJefMXchGOHIh0-PO-9fxRE8A/exec";
 
     let userLat = null;
     let userLon = null;
@@ -540,7 +540,7 @@
           showKarteStatus(`✅ クラウド同期完了（${list.length}件）`);
         }
       } catch (e) {
-        showKarteStatus("⚠️ オフラインまたはURL未設定のため端末DBから読み込みました");
+        showKarteStatus("⚠️ オフラインのため端末DBから読み込みました");
       }
 
       cachedKarteList = list;
