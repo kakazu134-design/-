@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI GPS-Police & Gemini Sonar v2.4</title>
+  <title>AI Rear-Guard & Gemini Sonar v2.5</title>
   <style>
     :root {
       --bg: #060b10;
@@ -284,11 +284,11 @@
       color: var(--muted);
       line-height: 1.35;
     }
-    /* 方位インジケーター */
+    /* 方位インジケーター（後方強調レイアウト） */
     .direction-bar {
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: 1fr 1.35fr 1fr 1fr;
       gap: 5px;
     }
     .dir-chip {
@@ -297,10 +297,14 @@
       border-radius: 8px;
       padding: 6px 4px;
       text-align: center;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       color: var(--muted);
       transition: all 0.18s ease;
+    }
+    .dir-chip.rear-priority {
+      border-color: rgba(255, 59, 92, 0.45);
+      color: #ff9eb0;
     }
     .dir-chip.active-dir {
       color: #fff;
@@ -311,8 +315,8 @@
     .dir-chip.danger-dir {
       color: #fff;
       border-color: var(--warn);
-      background: rgba(255, 59, 92, 0.28);
-      box-shadow: 0 0 12px rgba(255, 59, 92, 0.35);
+      background: rgba(255, 59, 92, 0.34);
+      box-shadow: 0 0 14px rgba(255, 59, 92, 0.45);
     }
     /* 衝突警告＆乗り物接近カウントダウンバナー */
     .collision-banner {
@@ -366,7 +370,7 @@
       padding: 5px 8px;
       text-align: center;
       flex-shrink: 0;
-      min-width: 82px;
+      min-width: 84px;
     }
     .ttc-num {
       font-size: 1.02rem;
@@ -702,6 +706,10 @@
       border-color: rgba(0, 240, 255, 0.35);
       background: rgba(0, 240, 255, 0.06);
     }
+    .toggle-row.rear-highlight {
+      border-color: rgba(255, 59, 92, 0.45);
+      background: rgba(255, 59, 92, 0.08);
+    }
     .toggle-row input[type="checkbox"] {
       width: 18px;
       height: 18px;
@@ -791,14 +799,14 @@
 
   <div class="container">
     <header>
-      <h1>AI GPS-POLICE SONAR v2.4</h1>
+      <h1>AI REAR-GUARD SONAR v2.5</h1>
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
-    <!-- ① 最上段：GPS×警察署防犯情報＆方位特定ソナー -->
+    <!-- ① 最上段：後方死角特化＆GPS防犯連動ソナー -->
     <div class="card">
       <div class="section-title">
-        <span>🧭 接近方位（前後左右）＆GPS防犯連動ソナー</span>
+        <span>🛡️ 後方死角特化＆GPS防犯連動ソナー</span>
         <span id="micChannelBadge" style="color: var(--muted); font-weight: normal; flex-shrink: 0;">CH: 待機中</span>
       </div>
 
@@ -815,10 +823,10 @@
         <div class="police-sub" id="policeSubText">半径15km以内の事案を優先表示し、500m以内接近で警戒アラートが作動します</div>
       </div>
 
-      <!-- 4方位インジケーター（前・後ろ・右・左） -->
+      <!-- 4方位インジケーター（後方を最優先ハイライト） -->
       <div class="direction-bar">
         <div class="dir-chip" id="dirFront">⬆️ 前方</div>
-        <div class="dir-chip" id="dirBack">⬇️ 後方</div>
+        <div class="dir-chip rear-priority" id="dirBack">⬇️ 後方(死角)</div>
         <div class="dir-chip" id="dirLeft">⬅️ 左側</div>
         <div class="dir-chip" id="dirRight">➡️ 右側</div>
       </div>
@@ -826,8 +834,8 @@
       <!-- 衝突警告 ＆ 乗り物接近まであと何秒カウントダウンバナー -->
       <div class="collision-banner" id="collisionBanner">
         <div class="collision-left">
-          <span class="collision-label" id="collisionLabel">🛡️ 衝突・接触警戒ステータス</span>
-          <span class="collision-msg" id="collisionMsg">衝突リスクなし（クリア）</span>
+          <span class="collision-label" id="collisionLabel">🛡️ 後方・周囲 衝突警戒ステータス</span>
+          <span class="collision-msg" id="collisionMsg">背後・周囲クリア（監視中）</span>
         </div>
         <div class="ttc-pill">
           <span class="ttc-num" id="ttcNum">--</span>
@@ -850,7 +858,7 @@
         <div class="entity-box" id="entityCard">
           <div class="entity-icon" id="entityIcon">📡</div>
           <div class="entity-info">
-            <span class="entity-tag">接近対象＆方向</span>
+            <span class="entity-tag">接近対象＆方位ロック</span>
             <span class="entity-name" id="entityTitle">スキャン待機中</span>
             <span class="entity-sub" id="entityDetail">人 / 動物 / 車を判別</span>
           </div>
@@ -987,10 +995,10 @@
       </div>
     </div>
 
-    <!-- ⑤ コントロール・イヤホン通知・警報設定 -->
+    <!-- ⑤ コントロール・後方強化・警報設定 -->
     <div class="card">
       <div class="section-title">
-        <span>屋外誤反応防止・音楽同時再生・警報設定</span>
+        <span>後方死角強化・屋外モード・警報設定</span>
       </div>
 
       <div class="mic-info-bar">
@@ -1001,8 +1009,13 @@
         </div>
       </div>
 
+      <label class="toggle-row rear-highlight">
+        <span>🛡️ 後方（死角）優先警戒ブースト（背後の接近感度UP＋専用警告）</span>
+        <input type="checkbox" id="rearFocusCheck" checked />
+      </label>
+
       <label class="toggle-row highlight">
-        <span>🌳 屋外・歩行モード（風切り音・衣擦れ・過剰反応を抑制）</span>
+        <span>🌳 屋外・歩行モード（風切り音抑制・車両10秒前回避警報）</span>
         <input type="checkbox" id="pocketModeCheck" checked />
       </label>
 
@@ -1012,7 +1025,7 @@
       </label>
 
       <label class="toggle-row">
-        <span>🚗 乗り物接近カウントダウン音声（方位＋あと何秒を通知）</span>
+        <span>🚗 乗り物接近カウントダウン音声（10秒前から連続通知）</span>
         <input type="checkbox" id="ttcVoiceCheck" checked />
       </label>
 
@@ -1125,6 +1138,7 @@
     const activeMicLabel = document.getElementById('activeMicLabel');
     const outputRouteLabel = document.getElementById('outputRouteLabel');
     const toggleOutputModeBtn = document.getElementById('toggleOutputModeBtn');
+    const rearFocusCheck = document.getElementById('rearFocusCheck');
     const pocketModeCheck = document.getElementById('pocketModeCheck');
     const loudVoiceCheck = document.getElementById('loudVoiceCheck');
     const ttcVoiceCheck = document.getElementById('ttcVoiceCheck');
@@ -1252,7 +1266,7 @@
     let cumulativeMah = 0;
     let telemetryTimer = null;
 
-    // ソナー・方位・壁エコー・TTC演算用
+    // ソナー・方位スムージング・壁エコー・TTC演算用
     let sweepAngle = 0;
     let baselineLeft = 0;
     let baselineRight = 0;
@@ -1264,7 +1278,12 @@
     let currentEntityType = 'none';
     let lastAiBlipTime = 0;
 
-    let detectedDirection = 'unknown';
+    // 方位ブレ防止用（時間平均＋ロック）
+    let detectedDirection = 'back';
+    let lockedDirection = 'back';
+    let directionLockUntil = 0;
+    const dirScores = { front: 0, back: 0, left: 0, right: 0 };
+
     let ch0Rms = 0;
     let ch1Rms = 0;
     let isStereoInput = false;
@@ -1324,9 +1343,6 @@
       }
     }
 
-    /**
-     * 現在地GPSと防犯情報の距離を照合し、15km圏内絞り込み＆500m圏内接近アラートを実行
-     */
     function evaluateNearbyCrimeAlerts(speakBriefing = false) {
       policeBanner.className = 'police-banner';
       isInGeofenceDanger = false;
@@ -1340,7 +1356,6 @@
         return;
       }
 
-      // GPS座標がある場合は距離を計算してソート
       const enriched = allCrimeAlerts.map(a => {
         let distKm = null;
         if (currentUserCoords && a.lat !== null && a.lng !== null && !isNaN(a.lat) && !isNaN(a.lng)) {
@@ -1356,7 +1371,6 @@
         return 0;
       });
 
-      // 現在地から15km以内、または座標不明の県内広域事案を絞り込み
       const filtered = enriched.filter(a => a.distKm === null || a.distKm <= 15.0);
       nearbyCrimeAlerts = filtered;
 
@@ -1378,13 +1392,12 @@
         gpsDistBadge.textContent = currentUserCoords ? '📍 県内広域情報' : '📍 GPS測位待ち';
       }
 
-      // 機能②：半径500m（0.5km）以内の危険地点接近アラート（ジオフェンス）
       if (topAlert.distKm !== null && topAlert.distKm <= 0.5) {
         isInGeofenceDanger = true;
         policeBanner.classList.add('geofence-alert');
         gpsDistBadge.textContent = `🚨 接近中 ${Math.round(topAlert.distKm * 1000)}m`;
         policeMainText.textContent = `🚨 警戒エリア内（約${Math.round(topAlert.distKm * 1000)}m）：${topAlert.summary}`;
-        policeSubText.textContent = `${topAlert.location}（${topAlert.incidentType}）｜ソナー接近感度を最大強化中`;
+        policeSubText.textContent = `${topAlert.location}（${topAlert.incidentType}）｜後方警戒感度を最大強化中`;
 
         const boostedSens = Math.max(10, Number(sensSlider.value) - 8);
         sensSlider.value = String(boostedSens);
@@ -1393,13 +1406,12 @@
         if (!notifiedGeofenceIds.has(topAlert.id)) {
           notifiedGeofenceIds.add(topAlert.id);
           if ('vibrate' in navigator) navigator.vibrate([300, 150, 300]);
-          speakDirectMessage(`警戒エリア接近。現在地から${Math.round(topAlert.distKm * 1000)}メートル付近で、${topAlert.incidentType}の情報があります。周囲に注意してください。`, true);
+          speakDirectMessage(`警戒エリア接近。現在地から${Math.round(topAlert.distKm * 1000)}メートル付近で、${topAlert.incidentType}の情報があります。特に後ろに注意してください。`, true);
           addLog(`🚨 GPS警戒エリア接近: ${topAlert.location} (${Math.round(topAlert.distKm * 1000)}m)`);
         }
         return;
       }
 
-      // 通常近隣警戒（500m超〜15km以内）
       if (highestCrimeLevel >= 3) {
         policeBanner.classList.add('warn-level-3');
       } else if (highestCrimeLevel >= 2) {
@@ -1623,7 +1635,7 @@
           firstAiScore: firstAiScore,
           direction: direction,
           ttcSeconds: ttcSeconds,
-          mode: pocketModeCheck.checked ? '屋外・歩行モード' : '屋内定点監視モード',
+          mode: pocketModeCheck.checked ? '屋外・歩行モード（後方警戒強化）' : '屋内定点監視モード',
           lat: coords.lat,
           lng: coords.lng,
           nearbyCrimeSummary: nearbyCrimeSummary,
@@ -1679,16 +1691,16 @@
         return;
       }
       captureAndVerifyWithGemini({
-        firstAiLabel: 'テスト送信（手動確認）',
+        firstAiLabel: 'テスト送信（後方監視確認）',
         firstAiScore: 99,
-        direction: getDirectionJpText(detectedDirection),
+        direction: getDirectionJpText(lockedDirection),
         ttcSeconds: null,
         isTest: true
       });
     });
 
     // =========================
-    // 音声辞書・方位・AI分類ロジック
+    // 音声辞書・後方特化方位スムージング・AI分類ロジック
     // =========================
     const JP_LABELS = {
       'Speech': '話し声・会話',
@@ -1773,7 +1785,7 @@
     ];
 
     const OUTDOOR_IGNORE_NOISE = [
-      'Footsteps', 'Walk', 'Run', 'Breathing', 'Pant', 'Gasp', 'Snort',
+      'Breathing', 'Pant', 'Gasp', 'Snort',
       'Rustle', 'Scratch', 'Wind', 'White noise', 'Silence', 'Music'
     ];
 
@@ -1790,22 +1802,24 @@
       if (dir === 'back') return '後方';
       if (dir === 'left') return '左側';
       if (dir === 'right') return '右側';
-      return '周囲';
+      return '後方';
     }
 
+    // ランダムブレを廃止し、確定した方位の中心角度にピタッと描画する
     function getRadarAngleForDirection(dir) {
-      const jitter = (Math.random() - 0.5) * 0.25;
-      if (dir === 'front') return -Math.PI / 2 + jitter;
-      if (dir === 'back') return Math.PI / 2 + jitter;
-      if (dir === 'right') return 0 + jitter;
-      if (dir === 'left') return Math.PI + jitter;
-      return sweepAngle;
+      if (dir === 'front') return -Math.PI / 2;
+      if (dir === 'back') return Math.PI / 2;
+      if (dir === 'right') return 0;
+      if (dir === 'left') return Math.PI;
+      return Math.PI / 2;
     }
 
     function updateDirectionChips(activeDir, isDanger = false) {
-      [dirFront, dirBack, dirLeft, dirRight].forEach(el => {
-        el.className = 'dir-chip';
-      });
+      dirFront.className = 'dir-chip';
+      dirBack.className = 'dir-chip rear-priority';
+      dirLeft.className = 'dir-chip';
+      dirRight.className = 'dir-chip';
+
       const map = { front: dirFront, back: dirBack, left: dirLeft, right: dirRight };
       if (map[activeDir]) {
         map[activeDir].classList.add(isDanger ? 'danger-dir' : 'active-dir');
@@ -1885,19 +1899,27 @@
       addLog(`出力モードを手動切替しました: ${isEarphoneConnected ? '🎧 イヤホン' : '🔊 本体スピーカー'}`);
     });
 
-    function estimateSoundDirection(dataArray, sampleRate) {
+    /**
+     * 後方特化・方位スムージング＆2.5秒ロック推定
+     * ステレオ上下マイク差 ＋ 頭部遮蔽（高周波減衰）の時間平均で位置ブレを防止
+     */
+    function updateSmoothedSoundDirection(dataArray, sampleRate) {
+      let instantDir = rearFocusCheck.checked ? 'back' : 'front';
+      let weight = 0.25;
+
+      // 1. ステレオ2chマイクのレベル差（縦持ち時は上下＝前後）
       if (isStereoInput && (ch0Rms > 0.003 || ch1Rms > 0.003)) {
         const diffRatio = (ch1Rms - ch0Rms) / (ch0Rms + ch1Rms + 1e-6);
-        if (Math.abs(diffRatio) > 0.16) {
+        if (Math.abs(diffRatio) > 0.14) {
           if (isPortraitHold) {
-            return diffRatio < 0 ? 'front' : 'back';
+            instantDir = diffRatio < 0 ? 'front' : 'back';
           } else {
-            return diffRatio > 0 ? 'right' : 'left';
+            instantDir = diffRatio > 0 ? 'right' : 'left';
           }
+          weight = Math.min(1.5, Math.abs(diffRatio) * 3.0);
         }
-      }
-
-      if (dataArray && sampleRate) {
+      } else if (dataArray && sampleRate) {
+        // 2. 1chマイク時：後ろからの音は頭や体に遮られて高音（3kHz以上）が減衰する特性を利用
         const binW = sampleRate / (dataArray.length * 2);
         let lowSum = 0, lowCnt = 0;
         let highSum = 0, highCnt = 0;
@@ -1908,23 +1930,65 @@
         }
         const lowAvg = lowCnt ? lowSum / lowCnt : 0;
         const highAvg = highCnt ? highSum / highCnt : 0;
-        if (lowAvg > 18) {
+        if (lowAvg > 16) {
           const ratio = highAvg / (lowAvg + 1);
-          return ratio >= 0.45 ? 'front' : 'back';
+          instantDir = ratio < 0.48 ? 'back' : 'front';
+          weight = 0.7;
         }
       }
-      return 'front';
+
+      // 後方優先ブーストON時は後方のスコアに重み付け
+      if (rearFocusCheck.checked && instantDir === 'back') {
+        weight *= 1.35;
+      }
+
+      // 過去フレームの蓄積スコアを減衰させつつ加算（約1.5秒間のスムージング）
+      dirScores.front *= 0.90;
+      dirScores.back *= 0.90;
+      dirScores.left *= 0.90;
+      dirScores.right *= 0.90;
+      dirScores[instantDir] += weight;
+
+      // 最もスコアが高い方位を算出
+      let bestDir = 'back';
+      let bestVal = -1;
+      for (const k of ['front', 'back', 'left', 'right']) {
+        if (dirScores[k] > bestVal) {
+          bestVal = dirScores[k];
+          bestDir = k;
+        }
+      }
+
+      const now = Date.now();
+      if (now >= directionLockUntil) {
+        lockedDirection = bestDir;
+        directionLockUntil = now + 2200; // 2.2秒間方位をロックしてブレを止める
+      } else if (bestDir === 'back' && lockedDirection !== 'back' && dirScores.back > dirScores[lockedDirection] * 1.35) {
+        // 後方からの急激な接近が検出された場合はロックを即座に解除して「後方」へ切り替え
+        lockedDirection = 'back';
+        directionLockUntil = now + 2500;
+      }
+
+      detectedDirection = lockedDirection;
+      return lockedDirection;
     }
 
     function classifyEntityCategory(categories) {
-      const levelBonus = isInGeofenceDanger ? 0.08 : (highestCrimeLevel >= 2 ? 0.05 : 0);
-      const minConf = Math.max(0.16, (pocketModeCheck.checked ? 0.34 : 0.24) - levelBonus);
+      const isRear = detectedDirection === 'back' && rearFocusCheck.checked;
+      const rearBonus = isRear ? 0.06 : 0;
+      const geoBonus = isInGeofenceDanger ? 0.07 : (highestCrimeLevel >= 2 ? 0.04 : 0);
+      const minConf = Math.max(0.16, (pocketModeCheck.checked ? 0.34 : 0.24) - rearBonus - geoBonus);
 
       for (const cat of categories) {
         const lower = cat.categoryName.toLowerCase();
-        const allowFootsteps = (isInGeofenceDanger || highestCrimeLevel >= 2) &&
-          (lower.includes('footsteps') || lower.includes('walk') || lower.includes('run'));
-        if (!allowFootsteps && pocketModeCheck.checked && OUTDOOR_IGNORE_NOISE.some(s => lower.includes(s.toLowerCase()))) {
+        // 後方警戒ブーストON時、または防犯エリア接近時は「走る音・足音（Run/Footsteps）」も監視対象にする
+        const isFootstepSound = lower.includes('footsteps') || lower.includes('walk') || lower.includes('run');
+        const allowFootsteps = (isRear && lower.includes('run')) || isInGeofenceDanger || highestCrimeLevel >= 2;
+
+        if (isFootstepSound && !allowFootsteps && pocketModeCheck.checked) {
+          continue;
+        }
+        if (pocketModeCheck.checked && OUTDOOR_IGNORE_NOISE.some(s => lower.includes(s.toLowerCase()))) {
           continue;
         }
         if (cat.score < minConf) continue;
@@ -1939,13 +2003,17 @@
           return { type: 'human', icon: '🚶', title: '人の気配・声', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)`, score: cat.score, raw: cat.categoryName };
         }
       }
-      return { type: 'none', icon: '📡', title: '特定対象なし', detail: '周囲クリア', score: 0, raw: '' };
+      return { type: 'none', icon: '📡', title: '特定対象なし', detail: '背後・周囲クリア', score: 0, raw: '' };
     }
 
+    /**
+     * 車両接近予測（TTC）の算出：
+     * 10秒前から回避行動がとれるよう、立ち上がり検知感度（slope > 1.3）を最適化
+     */
     function estimateVehicleArrivalSeconds(vehicleScore) {
       const now = Date.now();
       ambientRmsHistory.push({ t: now, db: currentRmsDb });
-      while (ambientRmsHistory.length > 0 && now - ambientRmsHistory[0].t > 2000) {
+      while (ambientRmsHistory.length > 0 && now - ambientRmsHistory[0].t > 2200) {
         ambientRmsHistory.shift();
       }
       if (ambientRmsHistory.length < 4) return null;
@@ -1957,10 +2025,14 @@
       const dDb = currentRmsDb - oldest.db;
       const slope = dDb / dt;
 
-      if (slope > 2.2 && vehicleScore >= 0.38) {
-        const remainingDb = Math.max(2, -8 - currentRmsDb);
-        let ttc = (remainingDb / slope) * (1.1 - vehicleScore * 0.3);
-        ttc = Math.max(2, Math.min(25, Math.round(ttc)));
+      const isRear = detectedDirection === 'back' && rearFocusCheck.checked;
+      const slopeThreshold = isRear ? 1.2 : 1.5;
+      const scoreThreshold = isRear ? 0.30 : 0.35;
+
+      if (slope > slopeThreshold && vehicleScore >= scoreThreshold) {
+        const remainingDb = Math.max(2, -6 - currentRmsDb);
+        let ttc = (remainingDb / slope) * (1.15 - vehicleScore * 0.25);
+        ttc = Math.max(2, Math.min(28, Math.round(ttc)));
         return ttc;
       }
       return null;
@@ -1976,18 +2048,28 @@
 
       if (ttcSeconds !== null && ttcSeconds !== undefined) {
         ttcNum.textContent = `あと${ttcSeconds}秒`;
-        ttcUnit.textContent = ttcSeconds <= 5 ? '衝突注意！' : '接近まで';
+        ttcUnit.textContent = ttcSeconds <= 10 ? '回避行動！' : '接近まで';
       } else if (level === 'danger') {
-        ttcNum.textContent = '直前！';
-        ttcUnit.textContent = '回避行動';
+        ttcNum.textContent = '警戒！';
+        ttcUnit.textContent = '至近距離';
       } else {
         ttcNum.textContent = '--';
         ttcUnit.textContent = '接近予測';
       }
     }
 
-    function spawnSubmarineBlip(distRatio, color, entityType, ttcSec = null, dir = 'unknown') {
-      const targetAngle = dir !== 'unknown' ? getRadarAngleForDirection(dir) : sweepAngle;
+    function spawnSubmarineBlip(distRatio, color, entityType, ttcSec = null, dir = 'back') {
+      const targetAngle = getRadarAngleForDirection(dir);
+      // 同じ方位・同じ対象の古いブリップを更新して位置が滑らかに近づくようにする
+      const existing = blips.find(b => b.entity === entityType && Math.abs(b.angle - targetAngle) < 0.1);
+      if (existing) {
+        existing.dist = existing.dist * 0.65 + Math.max(0.18, Math.min(0.86, distRatio)) * 0.35;
+        existing.alpha = 1.0;
+        existing.color = color;
+        existing.ttc = ttcSec;
+        return;
+      }
+
       blips.push({
         angle: targetAngle,
         dist: Math.max(0.18, Math.min(0.86, distRatio)),
@@ -1997,13 +2079,14 @@
         entity: entityType,
         ttc: ttcSec
       });
-      if (blips.length > 20) blips.shift();
+      if (blips.length > 16) blips.shift();
     }
 
     function updateEntityCard(categories) {
       const res = classifyEntityCategory(categories);
       currentEntityType = res.type;
       const dirText = getDirectionJpText(detectedDirection);
+      const isRear = detectedDirection === 'back';
 
       entityIcon.textContent = res.icon;
       entityTitle.textContent = res.type !== 'none' ? `【${dirText}】${res.title}` : res.title;
@@ -2019,38 +2102,44 @@
       if (res.type === 'vehicle') {
         const ttc = estimateVehicleArrivalSeconds(res.score);
         estimatedVehicleTtc = ttc;
-        updateDirectionChips(detectedDirection, ttc !== null && ttc <= 5);
+        // 10秒前から赤警報（回避猶予の確保）
+        const dangerLimitSec = isRear && rearFocusCheck.checked ? 11 : 10;
+        updateDirectionChips(detectedDirection, ttc !== null && ttc <= dangerLimitSec);
 
         if (ttc !== null) {
-          if (ttc <= 5) {
+          if (ttc <= dangerLimitSec) {
+            const prefix = isRear ? '🚨 【背後注意！】' : `🚨 【${dirText}】`;
             updateCollisionStatusUI({
               level: 'danger',
-              label: `🚨 【${dirText}】車両衝突危険！（至近距離接近）`,
-              message: `${dirText}から車が急接近！あと約${ttc}秒`,
+              label: `${prefix}車両接近・回避警報（10秒前通知）`,
+              message: `${dirText}から車が接近！あと約${ttc}秒（端へ退避）`,
               ttcSeconds: ttc
             });
-            if (ttcVoiceCheck.checked && now - lastTtcVoiceTime > 4500) {
-              speakDirectMessage(`危険！${dirText}から車が近づいています。あと約${ttc}秒。`, true);
+            if (ttcVoiceCheck.checked && now - lastTtcVoiceTime > 2600) {
+              const voiceMsg = isRear
+                ? `背後注意！後ろから車が近づいています。あと約${ttc}秒。`
+                : `危険！${dirText}から車が近づいています。あと約${ttc}秒。`;
+              speakDirectMessage(voiceMsg, true);
               lastTtcVoiceTime = now;
             }
             if (!isAlarmPlaying) {
-              triggerDangerAlarm(`${dirText}から車両急接近（あと約${ttc}秒）`, `${dirText}から接近まであと${ttc}秒の車`);
+              triggerDangerAlarm(`${dirText}から車両接近（あと約${ttc}秒）`, `${dirText}から接近まであと${ttc}秒の車`);
               captureAndVerifyWithGemini({
-                firstAiLabel: `車両急接近 (${getShortJpLabel(res.raw)})`,
+                firstAiLabel: `車両接近 (${getShortJpLabel(res.raw)})`,
                 firstAiScore: Math.round(res.score * 100),
                 direction: dirText,
                 ttcSeconds: ttc
               });
             }
-          } else if (ttc <= 18) {
+          } else if (ttc <= 22) {
             updateCollisionStatusUI({
               level: 'caution',
               label: `⚠️ 【${dirText}】乗り物接近中`,
               message: `${dirText}から${getShortJpLabel(res.raw)}が接近中（あと約${ttc}秒）`,
               ttcSeconds: ttc
             });
-            if (ttcVoiceCheck.checked && now - lastTtcVoiceTime > 6000) {
-              speakDirectMessage(`${dirText}から車両接近。あと約${ttc}秒。`, false);
+            if (ttcVoiceCheck.checked && now - lastTtcVoiceTime > 4500) {
+              speakDirectMessage(`${isRear ? '後ろ' : dirText}から車両接近。あと約${ttc}秒。`, false);
               lastTtcVoiceTime = now;
             }
           }
@@ -2065,19 +2154,28 @@
       } else {
         estimatedVehicleTtc = null;
 
-        const crimeOffset = isInGeofenceDanger ? 8 : (highestCrimeLevel >= 2 ? 5 : 0);
-        const humanDbLimit = (pocketModeCheck.checked ? -12 : -20) - crimeOffset;
-        if (res.type === 'human' && (currentRmsDb > humanDbLimit && res.score >= 0.45)) {
+        // 後方優先ブーストON時は背後からの人の気配をより早い段階（dBが低めでも）で警告する
+        const rearDbOffset = isRear && rearFocusCheck.checked ? 6 : 0;
+        const crimeOffset = isInGeofenceDanger ? 7 : (highestCrimeLevel >= 2 ? 4 : 0);
+        const humanDbLimit = (pocketModeCheck.checked ? -14 : -22) - rearDbOffset - crimeOffset;
+        const humanScoreLimit = isRear && rearFocusCheck.checked ? 0.36 : 0.45;
+
+        if (res.type === 'human' && (currentRmsDb > humanDbLimit && res.score >= humanScoreLimit)) {
           updateDirectionChips(detectedDirection, true);
           updateCollisionStatusUI({
             level: 'danger',
-            label: `⚠️ 【${dirText}】人との接触注意（至近距離）`,
-            message: `${dirText}のすぐ近くに人がいます${isInGeofenceDanger ? '（警戒エリア内）' : ''}`,
+            label: isRear ? '🚨 【背後死角】後ろから人が接近！' : `⚠️ 【${dirText}】人との接触注意`,
+            message: isRear
+              ? `後ろに人が近づいています（${getShortJpLabel(res.raw)}）`
+              : `${dirText}のすぐ近くに人がいます`,
             ttcSeconds: null
           });
-          if (now - lastHumanCollisionWarnTime > 6000) {
-            speakDirectMessage(`注意。${dirText}のすぐ近くに人がいます。気をつけてください。`, isInGeofenceDanger || highestCrimeLevel >= 2);
-            if ('vibrate' in navigator) navigator.vibrate([250, 120, 250]);
+          if (now - lastHumanCollisionWarnTime > 4500) {
+            const humanVoice = isRear
+              ? '背後注意。後ろに人が近づいています。振り返って確認してください。'
+              : `注意。${dirText}のすぐ近くに人がいます。`;
+            speakDirectMessage(humanVoice, isRear || isInGeofenceDanger);
+            if ('vibrate' in navigator) navigator.vibrate([300, 120, 300]);
             lastHumanCollisionWarnTime = now;
           }
         } else if (res.type === 'animal') {
@@ -2086,17 +2184,19 @@
           updateDirectionChips('none', false);
           updateCollisionStatusUI({
             level: 'safe',
-            label: '🛡️ 衝突・接触警戒ステータス',
-            message: '衝突リスクなし（クリア）',
+            label: '🛡️ 後方・周囲 衝突警戒ステータス',
+            message: '背後・周囲クリア（監視中）',
             ttcSeconds: null
           });
         }
       }
 
       if (res.type !== 'none') {
-        if (now - lastAiBlipTime > 650) {
+        if (now - lastAiBlipTime > 450) {
           const colorMap = { human: '#ff3b5c', animal: '#ffb800', vehicle: '#00f0ff' };
-          let distRatio = Math.max(0.28, Math.min(0.85, 1.0 - res.score * 0.65));
+          // 距離はAI確率ではなく、実測音量（dB: -45dB=遠方0.85 〜 -8dB=至近0.20）で滑らかに算出
+          const dbNorm = Math.max(0.20, Math.min(0.85, (-currentRmsDb - 8) / 38));
+          let distRatio = dbNorm;
           if (res.type === 'vehicle' && estimatedVehicleTtc !== null) {
             distRatio = Math.max(0.18, Math.min(0.86, estimatedVehicleTtc / 25));
           }
@@ -2137,7 +2237,7 @@
         sensSlider.value = '28';
         sensVal.textContent = '28';
         if (micBoostGain && audioCtx) micBoostGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
-        addLog('🌳 屋外・歩行モードON（風切り音・過剰反応を抑制・超音波OFF）');
+        addLog('🌳 屋外・歩行モードON（車両10秒前警報・風切り音抑制）');
       } else {
         boostSlider.value = '2.5';
         boostVal.textContent = '2.5倍';
@@ -2371,7 +2471,7 @@
         const finalMessage = (loudVoiceCheck.checked && isUrgent) ? `${text} ${text}` : text;
         const utter = new SpeechSynthesisUtterance(finalMessage);
         utter.lang = 'ja-JP';
-        utter.rate = 1.05;
+        utter.rate = 1.08;
         utter.pitch = 1.12;
         utter.volume = 1.0;
         window.speechSynthesis.speak(utter);
@@ -2380,13 +2480,14 @@
 
     function speakEarphoneAlert(shortSoundName) {
       const dirText = getDirectionJpText(detectedDirection);
-      speakDirectMessage(`警告。${dirText}で${shortSoundName}を検知しました。`, true);
+      const prefix = detectedDirection === 'back' ? '背後注意。' : '警告。';
+      speakDirectMessage(`${prefix}${dirText}で${shortSoundName}を検知しました。`, true);
     }
 
     function triggerDangerAlarm(reasonText, shortSoundName = '異常音') {
       if (isAlarmPlaying) return;
       const now = Date.now();
-      if (now - lastAlarmTriggerTime < 7500) return;
+      if (now - lastAlarmTriggerTime < 6500) return;
       lastAlarmTriggerTime = now;
 
       isAlarmPlaying = true;
@@ -2418,7 +2519,7 @@
           const maxGain = isEarphoneConnected ? 0.85 : 1.0;
           if (softStartCheck.checked) {
             alarmGain.gain.setValueAtTime(0.08, currentTime);
-            alarmGain.gain.linearRampToValueAtTime(maxGain, currentTime + 2.2);
+            alarmGain.gain.linearRampToValueAtTime(maxGain, currentTime + 2.0);
           } else {
             alarmGain.gain.setValueAtTime(maxGain, currentTime);
           }
@@ -2439,7 +2540,7 @@
         } catch (e) {}
       }
 
-      alarmTimeout = setTimeout(() => stopDangerAlarm(), 5000);
+      alarmTimeout = setTimeout(() => stopDangerAlarm(), 4500);
     }
 
     function stopDangerAlarm() {
@@ -2517,6 +2618,10 @@
       calibrationFrames = 0;
       ambientRmsHistory = [];
       estimatedVehicleTtc = null;
+      dirScores.front = 0;
+      dirScores.back = 0;
+      dirScores.left = 0;
+      dirScores.right = 0;
     }
 
     async function initAudioClassifier() {
@@ -2590,7 +2695,7 @@
         const activeTrack = micStream.getAudioTracks()[0];
         if (activeTrack) {
           activeMicLabel.textContent = activeTrack.label || '内蔵マイク';
-          addLog(`集音開始: ${activeTrack.label || '内蔵マイク'}`);
+          addLog(`集音開始: ${activeTrack.label || '内蔵マイク'}（後方死角優先モード）`);
         }
 
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -2653,7 +2758,7 @@
           ch0Rms = Math.sqrt(sumSq0 / c0.length);
           ch1Rms = Math.sqrt(sumSq1 / c1.length);
           isStereoInput = numCh >= 2 && (diffSum / c0.length) > 1e-5;
-          micChannelBadge.textContent = isStereoInput ? 'CH: 2chステレオ方位' : 'CH: 1ch音響方位';
+          micChannelBadge.textContent = isStereoInput ? 'CH: 2chステレオ後方監視' : 'CH: 1ch音響後方監視';
 
           const rms = (ch0Rms + ch1Rms) * 0.5;
           currentRmsDb = 20 * Math.log10(Math.max(rms, 1e-6));
@@ -2733,7 +2838,7 @@
       const dataArray = new Uint8Array(bufferLength);
       analyser.getByteFrequencyData(dataArray);
 
-      detectedDirection = estimateSoundDirection(dataArray, audioCtx.sampleRate);
+      updateSmoothedSoundDirection(dataArray, audioCtx.sampleRate);
 
       let sum = 0;
       for (let i = 0; i < bufferLength; i++) sum += dataArray[i];
@@ -2858,8 +2963,8 @@
           if (pocketModeCheck.checked) {
             if (isInGeofenceDanger) {
               motionStatus.textContent = '🚨 GPS警戒エリア内(最大警戒)';
-            } else if (highestCrimeLevel >= 2) {
-              motionStatus.textContent = '屋外モード(近隣防犯強化中)';
+            } else if (rearFocusCheck.checked) {
+              motionStatus.textContent = '🛡️ 後方死角優先監視中';
             } else {
               motionStatus.textContent = '屋外モード(AI監視中)';
             }
@@ -2934,6 +3039,23 @@
       rCtx.fillStyle = 'rgba(4, 12, 16, 0.22)';
       rCtx.fillRect(0, 0, w, h);
 
+      // 後方（死角）120度警戒扇形ゾーンの常時表示
+      if (rearFocusCheck.checked) {
+        rCtx.save();
+        rCtx.beginPath();
+        rCtx.moveTo(cx, cy);
+        // 下方向（Math.PI/2）を中心に左右60度ずつ（合計120度）
+        rCtx.arc(cx, cy, radius, Math.PI / 6, (Math.PI * 5) / 6);
+        rCtx.closePath();
+        rCtx.fillStyle = 'rgba(255, 59, 92, 0.12)';
+        rCtx.fill();
+
+        rCtx.strokeStyle = 'rgba(255, 59, 92, 0.35)';
+        rCtx.lineWidth = 1.5;
+        rCtx.stroke();
+        rCtx.restore();
+      }
+
       rCtx.strokeStyle = isInGeofenceDanger
         ? 'rgba(255, 59, 92, 0.65)'
         : (highestCrimeLevel >= 2 ? 'rgba(255, 184, 0, 0.45)' : 'rgba(0, 255, 157, 0.35)');
@@ -2963,7 +3085,9 @@
       rCtx.textAlign = 'center';
       rCtx.textBaseline = 'middle';
       rCtx.fillText('前', cx, cy - radius - 12);
-      rCtx.fillText('後', cx, cy + radius + 12);
+      rCtx.fillStyle = rearFocusCheck.checked ? '#ff6b85' : 'rgba(216, 232, 245, 0.8)';
+      rCtx.fillText(rearFocusCheck.checked ? '後(死角警戒)' : '後', cx, cy + radius + 13);
+      rCtx.fillStyle = 'rgba(216, 232, 245, 0.8)';
       rCtx.fillText('左', cx - radius - 12, cy);
       rCtx.fillText('右', cx + radius + 12, cy);
       rCtx.restore();
