@@ -202,7 +202,7 @@
     <!-- アイアンマン風 J.A.R.V.I.S. HUD パネル -->
     <section class="jarvis-hud">
       <div class="jarvis-header-row">
-        <div class="arc-reactor" id="arcReactor" onclick="startJarvisVoiceScan()" title="タップして音声スキャン開始">
+        <div class="arc-reactor" id="arcReactor" onclick="startJarvisVoiceScan()" title="タップして音声・環境音スキャン開始">
           <div class="arc-ring-outer"></div>
           <div class="arc-ring-inner"></div>
           <div class="arc-core"></div>
@@ -228,21 +228,20 @@
       </div>
 
       <div id="jarvisMessage" class="jarvis-log">
-        [J.A.R.V.I.S.] 起動しました。アークリアクターまたは「音声スキャン」を押して、今の気分や予定を一言お話しください。
+        [J.A.R.V.I.S.] 起動しました。アークリアクターまたは「音声スキャン」を押して一言お話しください。声の活力と周囲の音から今の状況も自動判定します。
       </div>
       <div class="jarvis-meta">
         <span id="jarvisVoiceText">🎙️ 収集音声：未取得</span>
-        <span id="jarvisEnergyVal">⚡ 声の活力：--</span>
+        <span id="jarvisEnergyVal">⚡ 活力：-- ｜ 🌐 環境：未計測</span>
       </div>
 
-      <!-- 開閉式：上手な使い方アドバイス -->
       <div id="jarvisUsageGuide" class="jarvis-log jarvis-usage" style="display:none;">
         <strong>💡 J.A.R.V.I.S. 上手な使い方ガイド</strong><br>
-        1️⃣ <strong>朝の音声スキャン：</strong>アークリアクターを押して「ちょっと眠い」「今日は仕事に集中したい」など一言話すと、声の元気度も加味して鑑定します。（※通話機能ではないため無料です）<br>
+        1️⃣ <strong>音声＆周囲音スキャン：</strong>アークリアクターを押して一言話すと、声の元気度に加えて<strong>周囲の音（静かな室内／カフェ／移動・屋外など）</strong>も自動判定してアドバイスに反映します。（※通話機能ではないため無料です）<br>
         2️⃣ <strong>マイクを使うコツ：</strong>音声認識は <strong>GitHub PagesのURL</strong> をChromeで開くと最も安定して動きます。<br>
-        3️⃣ <strong>的中学習ループ：</strong>翌朝「🎯 昨日の的中学習」に★評価と1行メモを残すと、未来戦略AIがあなたの勝ちパターンを学習します。<br>
-        4️⃣ <strong>知識DBの育て方：</strong>スプレッドシートの「知識DB」シートに、好きな心理学・法律・作法・雑学を書き足すだけで、日々の鑑定アドバイスに自動反映されます。<br>
-        5️⃣ <strong>男性ボイスのヒント：</strong>端末内の日本語男性音声を自動で優先選択しています（※男性音声が入っていない端末では、落ち着いた低音トーンに調整して再生します）。
+        3️⃣ <strong>未来戦略のコツ：</strong>「🧭 未来戦略」タブでは今の質問項目を選ぶことで、カルテに引っ張られないリアルな戦略が出ます。<br>
+        4️⃣ <strong>的中学習ループ：</strong>翌朝「🎯 昨日の的中学習」に★評価と1行メモを残すと、AIがあなたの勝ちパターンを学習します。<br>
+        5️⃣ <strong>知識DBの育て方：</strong>スプレッドシートの「知識DB」シートに好きな心理学・法律・作法・雑学を書き足すと、日々の鑑定アドバイスに自動反映されます。
       </div>
     </section>
 
@@ -494,16 +493,59 @@
       </div>
     </div>
 
-    <!-- タブ3：未来の道しるべ -->
+    <!-- タブ3：未来の道しるべ（質問項目選択＋的中ログ＋環境音） -->
     <div id="viewRoadmap" style="display:none;">
       <div class="card">
         <div class="section-title">🧭 STRATEGY AI // 未来への道しるべ</div>
         <p style="font-size:12px; color:#cbd5e1; line-height:1.6; margin:0 0 10px 0;">
-          蓄積された<strong>過去の的中ログ</strong>・<strong>個人カルテ</strong>・<strong>知識DB</strong>をAIが分析し、勝ちパターンと30日間の行動ロードマップを導き出します。
+          カルテに引っ張られないよう、<strong>今のリアルな状況（質問項目）</strong>と<strong>昨日の的中ログ</strong>・<strong>周囲の環境音</strong>を優先して分析します。
         </p>
-        <label for="roadmapFocus">今もっとも相談したい未来テーマ（任意）</label>
-        <textarea id="roadmapFocus" rows="2" placeholder="例：独立のタイミングを見極めたい／良縁を引き寄せる行動"></textarea>
-        <button class="btn-roadmap" id="btnRunRoadmap" onclick="executeFutureRoadmap()">🧠 過去ログ×カルテ×知識DBから未来戦略を生成</button>
+
+        <div class="row">
+          <div>
+            <label for="rmPriority">① 今の最優先テーマ</label>
+            <select id="rmPriority">
+              <option value="収入・金運・勝負運を伸ばす">💰 収入・金運・勝負運を伸ばす</option>
+              <option value="仕事・開発・独立の準備を進める">💼 仕事・開発・独立の準備を進める</option>
+              <option value="対人・恋愛・良縁を前に進める">💕 対人・恋愛・良縁を前に進める</option>
+              <option value="体調・生活リズム・集中力を整える">🌿 体調・生活リズム・集中力を整える</option>
+              <option value="停滞感やモヤモヤを打破する">🛡️ 停滞感やモヤモヤを打破する</option>
+            </select>
+          </div>
+          <div>
+            <label for="rmBlocker">② 一番の壁・ボトルネック</label>
+            <select id="rmBlocker">
+              <option value="時間や体力の余裕がない">⏳ 時間・体力の余裕がない</option>
+              <option value="情報が多すぎて迷っている">🧩 情報過多で迷っている</option>
+              <option value="行動の初速・継続が難しい">🐢 行動の初速・継続が難しい</option>
+              <option value="お金・コスト面の不安がある">💸 お金・コスト面の不安がある</option>
+              <option value="周囲の目や人間関係の気疲れ">🤝 周囲の目・人間関係の気疲れ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="rmEnergy">③ 今の余力・エネルギー</label>
+            <select id="rmEnergy">
+              <option value="余力あり（ガッツリ動ける）">🔋 余力あり（ガッツリ動ける）</option>
+              <option value="普通（無理のない範囲で前進）">⚡ 普通（無理なく前進）</option>
+              <option value="疲れ気味（省エネ・整理優先）">🪫 疲れ気味（省エネ・整理優先）</option>
+            </select>
+          </div>
+          <div>
+            <label for="rmStance">④ 勝負スタンス</label>
+            <select id="rmStance">
+              <option value="堅実・データ重視で確実に積む">📊 堅実・データ重視</option>
+              <option value="攻め・チャンスに一点集中する">🚀 攻め・一点集中</option>
+              <option value="柔軟・試しながら軌道修正する">🌊 柔軟・実験しながら進む</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="roadmapFocus">⑤ 今もっとも相談したい具体テーマ（任意）</label>
+        <textarea id="roadmapFocus" rows="2" placeholder="例：今週中に終わらせたいこと／迷っている選択肢など"></textarea>
+        <button class="btn-roadmap" id="btnRunRoadmap" onclick="executeFutureRoadmap()">🧠 質問×的中ログ×環境音×カルテから未来戦略を生成</button>
       </div>
       <div id="roadmapResultArea" class="card" style="display:none;">
         <div class="section-title">🌟 AI未来戦略レポート（学習ログ <span id="roadmapLogCount">0</span>件反映）</div>
@@ -516,7 +558,7 @@
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbynhr-mYks0F5HlGPN54KdH-fVSmW6VW1Y-RddjWou7uWlDbOsP9b1BDTm-rU6uKc-3/exec";
     const PASSCODE_STORAGE_KEY = "uranai_passcode_v1";
     let userLat = null, userLon = null, bioMode = 'day', bioShift = 0, appInitialized = false;
-    let lastJarvisSpeech = "システムは正常に稼働しています。アークリアクターを押して音声スキャンを実行するか、鑑定ボタンを押してください。";
+    let lastJarvisSpeech = "システムは正常に稼働しています。アークリアクターを押して音声・周囲音スキャンを実行するか、鑑定ボタンを押してください。";
     let cachedVoices = [];
 
     function escapeHtml(str) {
@@ -534,7 +576,6 @@
       return new Date(str);
     }
 
-    // 音声リストの事前読み込み（男性ボイス検出用）
     if ("speechSynthesis" in window) {
       cachedVoices = window.speechSynthesis.getVoices();
       window.speechSynthesis.onvoiceschanged = () => { cachedVoices = window.speechSynthesis.getVoices(); };
@@ -589,8 +630,11 @@
       document.getElementById("authLockScreen").style.display = "flex";
     }
 
-    // J.A.R.V.I.S. 男性ボイス優先出力 ＆ 音声スキャン
-    let jarvisVoiceContext = { transcript: "", energyScore: null, conditionLabel: "未計測", capturedAt: null };
+    // J.A.R.V.I.S. 男性ボイス優先出力 ＆ 音声・周囲音スキャン
+    let jarvisVoiceContext = {
+      transcript: "", energyScore: null, conditionLabel: "未計測",
+      ambientNoise: null, environmentLabel: "未計測", ambientDetail: "", capturedAt: null
+    };
 
     function getJapaneseMaleVoice() {
       const voices = (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
@@ -655,10 +699,10 @@
       btn.classList.add("listening"); reactor.classList.add("listening"); wave.classList.add("active");
       btn.innerText = "🔴 集音中... お話しください";
       document.getElementById("jarvisSysState").innerText = "SYS: LISTENING AUDIO...";
-      document.getElementById("jarvisWaveLabel").innerText = "RECORDING VOICE...";
-      document.getElementById("jarvisMessage").innerText = `[SCANNING] ${userName}様、今の気分やこれからの予定をお話しください...`;
+      document.getElementById("jarvisWaveLabel").innerText = "RECORDING VOICE & ENV...";
+      document.getElementById("jarvisMessage").innerText = `[SCANNING] ${userName}様、今の気分やこれからの予定をお話しください...（周囲の音も同時解析します）`;
 
-      let audioStream = null, audioCtx = null, energySamples = [], meterTimer = null;
+      let audioStream = null, audioCtx = null, energySamples = [], ambientSamples = [], lowFreqSum = 0, highFreqSum = 0, meterTimer = null;
       try {
         audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -670,7 +714,10 @@
         meterTimer = setInterval(() => {
           analyser.getByteFrequencyData(dataArray);
           const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
-          if (avg > 5) energySamples.push(avg);
+          ambientSamples.push(avg);
+          if (avg > 8) energySamples.push(avg);
+          for (let i = 0; i < 12; i++) lowFreqSum += dataArray[i];
+          for (let i = 12; i < 60; i++) highFreqSum += dataArray[i];
         }, 100);
       } catch (e) {}
 
@@ -692,12 +739,31 @@
         const energyScore = Math.min(100, Math.max(10, Math.round(avgVol * 2.2)));
         const conditionLabel = energyScore >= 65 ? "高活性・攻め向き" : energyScore >= 35 ? "安定・通常モード" : "低エネルギー・休息推奨";
 
-        jarvisVoiceContext = { transcript, energyScore, conditionLabel, capturedAt: new Date().toLocaleTimeString("ja-JP") };
+        const ambAvg = ambientSamples.length > 0 ? ambientSamples.reduce((a, b) => a + b, 0) / ambientSamples.length : 10;
+        const ambientNoise = Math.min(100, Math.max(5, Math.round(ambAvg * 2.0)));
+        const lowRatio = (lowFreqSum + highFreqSum) > 0 ? lowFreqSum / (lowFreqSum + highFreqSum) : 0.5;
+
+        let environmentLabel = "静かな室内・自宅集中モード";
+        let ambientDetail = "環境ノイズが少なく集中しやすい状態";
+        if (ambientNoise >= 55) {
+          environmentLabel = lowRatio > 0.55 ? "移動中・屋外（走行音あり）" : "騒がしい環境（外出先・店舗など）";
+          ambientDetail = lowRatio > 0.55 ? "低周波ノイズ多め" : "中高音ノイズ多め";
+        } else if (ambientNoise >= 28) {
+          environmentLabel = lowRatio > 0.52 ? "屋内（空調・生活音あり）" : "カフェ・職場（会話音あり）";
+          ambientDetail = lowRatio > 0.52 ? "やや低音ベース" : "周囲";
+          ambientDetail = lowRatio > 0.52 ? "やや低音ベース" : "周囲の話し声・作業音あり";
+        }
+
+        jarvisVoiceContext = {
+          transcript, energyScore, conditionLabel,
+          ambientNoise, environmentLabel, ambientDetail,
+          capturedAt: new Date().toLocaleTimeString("ja-JP")
+        };
         document.getElementById("jarvisVoiceText").innerText = `🎙️「${transcript}」`;
-        document.getElementById("jarvisEnergyVal").innerText = `⚡ 活力：${energyScore} (${conditionLabel})`;
+        document.getElementById("jarvisEnergyVal").innerText = `⚡ 活力:${energyScore} ｜ 🌐 ${environmentLabel}`;
         stopAudioMeter();
 
-        jarvisSpeak(`了解しました、${userName}様。声の活力は${energyScore}点、${conditionLabel}と判定しました。今の状況と知識DBを反映して統合鑑定を実行します。`);
+        jarvisSpeak(`了解しました、${userName}様。周囲の状況は「${environmentLabel}」、声の活力は${energyScore}点と判定しました。今の環境を反映して統合鑑定を実行します。`);
         executeAllFortune();
       };
 
@@ -1243,7 +1309,7 @@
       const btn = document.getElementById('btnRunAll'); btn.disabled = true;
       document.getElementById('allResultArea').style.display = 'block';
       document.getElementById('dispOverallScore').innerText = '演算中';
-      document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">AIが五角形バランス・音声コンディション・知識DB・地域ニュースを統合分析中...</div>';
+      document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">AIが五角形バランス・音声/環境音・知識DB・地域ニュースを統合分析中...</div>';
       switchResultSubTab('main');
 
       callBackend('all', data, res => {
@@ -1301,11 +1367,24 @@
 
     function executeFutureRoadmap() {
       const activeKarte = window.getActiveKarte ? window.getActiveKarte() : {};
-      const data = { name: document.getElementById('name').value || activeKarte.name, birthday: document.getElementById('birthday').value || activeKarte.birth, blood: document.getElementById('blood').value || activeKarte.blood, focusTheme: document.getElementById('roadmapFocus').value.trim(), karte: activeKarte };
+      const data = {
+        name: document.getElementById('name').value || activeKarte.name,
+        birthday: document.getElementById('birthday').value || activeKarte.birth,
+        blood: document.getElementById('blood').value || activeKarte.blood,
+        focusTheme: document.getElementById('roadmapFocus').value.trim(),
+        roadmapAnswers: {
+          priority: document.getElementById('rmPriority').value,
+          blocker: document.getElementById('rmBlocker').value,
+          energy: document.getElementById('rmEnergy').value,
+          stance: document.getElementById('rmStance').value
+        },
+        voiceContext: jarvisVoiceContext,
+        karte: activeKarte
+      };
       if (!data.name) return alert('カルテからお名前を設定してください');
       const btn = document.getElementById('btnRunRoadmap'); btn.disabled = true;
       document.getElementById('roadmapResultArea').style.display = 'block';
-      document.getElementById('roadmapContainer').innerHTML = '<div class="luck-box total">過去ログ・個人カルテ・知識DBを分析中...</div>';
+      document.getElementById('roadmapContainer').innerHTML = '<div class="luck-box total">質問回答・的中ログ・環境音・知識DBを分析中...</div>';
       callBackend('roadmap', data, res => {
         btn.disabled = false;
         if (res.status === 'error') return alert('エラー: ' + res.message);
