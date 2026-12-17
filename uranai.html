@@ -21,8 +21,8 @@
       background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0px, rgba(0, 0, 0, 0.12) 1px, transparent 1px, transparent 3px);
     }
     h2 { text-align: center; color: #38bdf8; margin: 6px 0 12px; font-size: 16px; letter-spacing: 1.5px; text-transform: uppercase; text-shadow: 0 0 12px rgba(56, 189, 248, 0.8); }
-    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-    .tab-btn { flex: 1; padding: 10px 4px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(6, 20, 40, 0.85); color: #7dd3fc; font-weight: bold; cursor: pointer; font-size: 12px; text-align: center; transition: all 0.2s; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 12px; }
+    .tab-btn { padding: 9px 2px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(6, 20, 40, 0.85); color: #7dd3fc; font-weight: bold; cursor: pointer; font-size: 11px; text-align: center; transition: all 0.2s; }
     .tab-btn.active { background: linear-gradient(135deg, rgba(2, 132, 199, 0.85), rgba(14, 165, 233, 0.55)); color: #fff; border-color: #7dd3fc; box-shadow: 0 0 14px rgba(56, 189, 248, 0.55); }
     .card { position: relative; background: rgba(7, 19, 38, 0.88); padding: 14px; border-radius: 8px; margin-bottom: 12px; border: 1px solid rgba(56, 189, 248, 0.4); box-shadow: inset 0 0 18px rgba(14, 165, 233, 0.08), 0 4px 16px rgba(0, 0, 0, 0.55); }
     .card::before, .card::after { content: ""; position: absolute; width: 12px; height: 12px; border-color: #38bdf8; border-style: solid; pointer-events: none; }
@@ -35,11 +35,12 @@
     .row > div { flex: 1; min-width: 0; }
     @media (max-width: 480px) { .row { flex-direction: column; gap: 0; } }
     .btn-main { width: 100%; padding: 14px; border-radius: 6px; border: 1px solid #38bdf8; background: linear-gradient(135deg, #0284c7, #0369a1); color: white; font-weight: bold; font-size: 14px; letter-spacing: 0.8px; cursor: pointer; box-shadow: 0 0 16px rgba(56, 189, 248, 0.45); }
-    .btn-main:disabled, .btn-compat:disabled, .btn-roadmap:disabled { opacity: 0.6; cursor: wait; }
-    .btn-compat { width: 100%; padding: 14px; border-radius: 6px; border: 1px solid #f472b6; background: linear-gradient(135deg, #be185d, #831843); color: white; font-weight: bold; font-size: 14px; cursor: pointer; box-shadow: 0 0 14px rgba(244, 114, 182, 0.35); }
+    .btn-main:disabled, .btn-compat:disabled, .btn-roadmap:disabled, .btn-vision:disabled { opacity: 0.6; cursor: wait; }
+    .btn-compat { width: 100%; padding: 14px; border-radius: 6px; border: 1px solid #f472b6; background: linear-gradient(135deg, #be185d, #831843); color: white; font-weight: bold; font-size: 14px; cursor: pointer; }
     .btn-roadmap { width: 100%; padding: 14px; border-radius: 6px; border: 1px solid #38bdf8; background: linear-gradient(135deg, #0ea5e9, #0284c7); color: white; font-weight: bold; font-size: 14px; cursor: pointer; }
+    .btn-vision { width: 100%; padding: 13px; border-radius: 6px; border: 1px solid #34d399; background: linear-gradient(135deg, #059669, #047857); color: white; font-weight: bold; font-size: 14px; cursor: pointer; box-shadow: 0 0 14px rgba(16, 185, 129, 0.35); }
     .btn-sub { background: rgba(15, 23, 42, 0.9); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 6px; font-size: 12px; padding: 6px 10px; cursor: pointer; }
-    .btn-sub.active-mode { background: #0284c7; color: #fff; font-weight: bold; box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+    .btn-sub.active-mode { background: #0284c7; color: #fff; font-weight: bold; }
     .result-item { border-bottom: 1px solid rgba(56, 189, 248, 0.25); padding: 10px 0; line-height: 1.5; font-size: 13px; }
     .result-item:last-child { border-bottom: none; }
 
@@ -64,10 +65,11 @@
     @keyframes spinLeft { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
     .jarvis-controls { flex: 1; min-width: 0; }
     .jarvis-status-tag { font-size: 10px; color: #38bdf8; font-weight: bold; letter-spacing: 1.2px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .jarvis-btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .jarvis-core-btn { background: linear-gradient(135deg, rgba(2, 132, 199, 0.9), rgba(3, 105, 161, 0.9)); color: #fff; border: 1px solid #7dd3fc; border-radius: 6px; padding: 7px 10px; font-size: 11px; font-weight: bold; cursor: pointer; box-shadow: 0 0 10px rgba(56, 189, 248, 0.4); }
+    .jarvis-btn-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .jarvis-core-btn { background: linear-gradient(135deg, rgba(2, 132, 199, 0.9), rgba(3, 105, 161, 0.9)); color: #fff; border: 1px solid #7dd3fc; border-radius: 6px; padding: 6px 9px; font-size: 11px; font-weight: bold; cursor: pointer; }
     .jarvis-core-btn.listening { background: linear-gradient(135deg, #e11d48, #be123c); border-color: #fda4af; }
     .jarvis-mini-btn { background: rgba(15, 23, 42, 0.9); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 6px; padding: 6px 8px; font-size: 11px; cursor: pointer; font-weight: bold; }
+    .jarvis-mini-btn.stop-mic-btn { background: rgba(225, 29, 72, 0.25); border-color: #fb7185; color: #fecdd3; display: none; }
     .jarvis-mini-btn.guide-btn { border-color: rgba(251, 191, 36, 0.65); color: #fde047; }
     .jarvis-mini-btn.kn-btn { border-color: rgba(168, 85, 247, 0.7); color: #d8b4fe; }
     .voice-wave { display: flex; align-items: center; gap: 3px; height: 14px; margin-top: 6px; }
@@ -81,6 +83,20 @@
     .jarvis-log { margin-top: 8px; background: rgba(2, 12, 27, 0.88); border-left: 3px solid #38bdf8; padding: 8px 10px; border-radius: 4px; font-size: 12px; color: #e0f2fe; line-height: 1.55; }
     .jarvis-usage { border-left-color: #fbbf24; background: rgba(15, 23, 42, 0.94); font-size: 12px; line-height: 1.65; }
     .jarvis-meta { display: flex; justify-content: space-between; font-size: 11px; color: #7dd3fc; margin-top: 6px; flex-wrap: wrap; gap: 4px; }
+
+    /* ライブカメラHUD */
+    .cam-viewport {
+      position: relative; width: 100%; aspect-ratio: 4 / 3; background: #020813;
+      border: 1px solid #38bdf8; border-radius: 8px; overflow: hidden; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cam-viewport video, .cam-viewport img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .cam-overlay-reticle {
+      position: absolute; inset: 14%; border: 1px dashed rgba(56, 189, 248, 0.65);
+      border-radius: 10px; pointer-events: none;
+    }
+    .cam-placeholder { font-size: 12px; color: #7dd3fc; text-align: center; padding: 16px; line-height: 1.6; }
+    .cam-btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
 
     /* カルテ＆フィードバック */
     .karte-container { background: rgba(10, 22, 42, 0.9); border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
@@ -200,10 +216,10 @@
     <button type="button" class="lock-top-btn" onclick="lockApp()">🔒 LOCK</button>
     <h2>⚡ J.A.R.V.I.S. 運命HUDモニター</h2>
 
-    <!-- アイアンマン風 J.A.R.V.I.S. HUD パネル -->
+    <!-- J.A.R.V.I.S. HUD パネル -->
     <section class="jarvis-hud">
       <div class="jarvis-header-row">
-        <div class="arc-reactor" id="arcReactor" onclick="startJarvisVoiceScan()" title="タップして音声・環境音スキャン開始">
+        <div class="arc-reactor" id="arcReactor" onclick="toggleJarvisVoiceScan()" title="タップして音声・環境音スキャン開始／停止">
           <div class="arc-ring-outer"></div>
           <div class="arc-ring-inner"></div>
           <div class="arc-core"></div>
@@ -216,9 +232,10 @@
             </label>
           </div>
           <div class="jarvis-btn-row">
-            <button type="button" id="btnJarvisStart" class="jarvis-core-btn" onclick="startJarvisVoiceScan()">🎙️ 音声スキャン＆鑑定</button>
+            <button type="button" id="btnJarvisStart" class="jarvis-core-btn" onclick="startJarvisVoiceScan()">🎙️ 音声スキャン</button>
+            <button type="button" id="btnStopMic" class="jarvis-mini-btn stop-mic-btn" onclick="stopJarvisVoiceScan(true)">⏹️ 集音停止</button>
             <button type="button" class="jarvis-mini-btn" onclick="replayJarvisVoice()">🔊 読み上げ</button>
-            <button type="button" class="jarvis-mini-btn" onclick="stopJarvisVoice()">⏹️ 停止</button>
+            <button type="button" class="jarvis-mini-btn" onclick="stopJarvisVoice()">🔇 停止</button>
             <button type="button" class="jarvis-mini-btn guide-btn" onclick="toggleUsageGuide()">💡 使い方</button>
             <button type="button" id="btnAutoKnowledge" class="jarvis-mini-btn kn-btn" onclick="executeAutoAddKnowledge()">📚 知識AI追加</button>
           </div>
@@ -230,7 +247,7 @@
       </div>
 
       <div id="jarvisMessage" class="jarvis-log">
-        [J.A.R.V.I.S.] 起動しました。アークリアクターまたは「音声スキャン」を押して一言お話しください。声の活力と周囲の音から今の状況も自動判定します。
+        [J.A.R.V.I.S.] 起動しました。アークリアクターを押して一言お話しください。声の活力と周囲の音から今の状況も自動判定します。
       </div>
       <div class="jarvis-meta">
         <span id="jarvisVoiceText">🎙️ 収集音声：未取得</span>
@@ -239,21 +256,21 @@
 
       <div id="jarvisUsageGuide" class="jarvis-log jarvis-usage" style="display:none;">
         <strong>💡 J.A.R.V.I.S. 上手な使い方ガイド</strong><br>
-        1️⃣ <strong>音声＆周囲音スキャン：</strong>アークリアクターを押して一言話すと、声の元気度に加えて<strong>周囲の音（静かな室内／カフェ／移動・屋外など）</strong>も自動判定してアドバイスに反映します。（※通話機能ではないため無料です）<br>
-        2️⃣ <strong>マイクを使うコツ：</strong>音声認識は <strong>GitHub PagesのURL</strong> をChromeで開くと最も安定して動きます。<br>
-        3️⃣ <strong>未来戦略のコツ：</strong>「🧭 未来戦略」タブでは今の質問項目を選ぶことで、カルテに引っ張られないリアルな戦略が出ます。<br>
-        4️⃣ <strong>的中学習ループ：</strong>翌朝「🎯 昨日の的中学習」に★評価と1行メモを残すと、AIがあなたの勝ちパターンを学習します。<br>
-        5️⃣ <strong>知識DBの育て方：</strong>「📚 知識AI追加」ボタンを押すだけで、手入力なしでAIが新しい心理学・法律・作法・雑学を3件ずつスプレッドシートへ自動追記します。
+        1️⃣ <strong>音声＆周囲音スキャン：</strong>「🎙️ 音声スキャン」を押して一言話すと、声の活力と周囲の環境（室内／カフェ／移動など）を自動判定します。途中で止めたい時は「⏹️ 集音停止」を押してください。<br>
+        2️⃣ <strong>ライブカメラ鑑定：</strong>「📷 カメラ」タブでカメラを起動し、<strong>手相・人相・今見ている風景</strong>をそのまま映してスキャン鑑定できます。<br>
+        3️⃣ <strong>未来戦略のコツ：</strong>「🧭 未来」タブで今の質問項目を選ぶと、カルテに引っ張られないリアルな戦略が出ます。<br>
+        4️⃣ <strong>知識DBの自動成長：</strong>「📚 知識AI追加」ボタンや日々の鑑定・カメラ鑑定を通じて、金運うんちく・心理学・法律・作法が自動でスプレッドシートへ蓄積されます。
       </div>
     </section>
 
     <div class="tabs">
-      <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">🌌 総合＆地域HUD</button>
-      <button class="tab-btn" id="tabCompat" onclick="switchTab('compat')">💕 相性解析</button>
-      <button class="tab-btn" id="tabRoadmap" onclick="switchTab('roadmap')">🧭 未来戦略</button>
+      <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">🌌 総合HUD</button>
+      <button class="tab-btn" id="tabVision" onclick="switchTab('vision')">📷 カメラ</button>
+      <button class="tab-btn" id="tabCompat" onclick="switchTab('compat')">💕 相性</button>
+      <button class="tab-btn" id="tabRoadmap" onclick="switchTab('roadmap')">🧭 未来</button>
     </div>
 
-    <!-- タブ1 -->
+    <!-- タブ1：総合鑑定 -->
     <div id="viewAll">
       <section id="karte-section" class="karte-container">
         <div class="karte-toolbar">
@@ -306,7 +323,7 @@
             </div>
           </div>
           <label for="karte-job-detail">現在の仕事内容・業務状況</label>
-          <input type="text" id="karte-job-detail" placeholder="例：平日はデータ入力、休日はAIアプリ開発・仮想通貨運用など">
+          <input type="text" id="karte-job-detail" placeholder="例：平日はデータ入力、休日はAIアプリ開発など">
           <label>叶えたい願望・テーマ</label>
           <div class="karte-checkbox-group" id="karte-wishes">
             <label class="karte-chip"><input type="checkbox" value="lottery"> 💰 宝くじ・臨時収入</label>
@@ -457,7 +474,50 @@
       </div>
     </div>
 
-    <!-- タブ2：相性占い -->
+    <!-- タブ2：ライブカメラ鑑定（手相・人相・ライブ風景） -->
+    <div id="viewVision" style="display:none;">
+      <div class="card">
+        <div class="section-title">📷 VISUAL SCANNER // ライブ映像＆写真鑑定</div>
+        <label for="visionMode">鑑定モードを選択</label>
+        <select id="visionMode">
+          <option value="scenery">🌆 ライブ風景・部屋・気の流れ（風水スキャン）</option>
+          <option value="palm">✋ 手相鑑定（手のひらを明るく映す）</option>
+          <option value="face">😊 人相・表情・オーラ鑑定</option>
+        </select>
+
+        <div class="cam-viewport">
+          <video id="visionVideo" autoplay playsinline muted></video>
+          <img id="visionPreviewImg" alt="preview">
+          <div class="cam-overlay-reticle"></div>
+          <div id="camPlaceholder" class="cam-placeholder">
+            📷 「カメラ起動」を押すとライブ映像が表示されます。<br>
+            または「🖼️ 写真選択」でアルバム画像からも鑑定できます。
+          </div>
+        </div>
+        <canvas id="visionCanvas" style="display:none;"></canvas>
+
+        <div class="cam-btn-grid">
+          <button type="button" class="btn-sub" onclick="startVisionCamera()">▶️ カメラ起動</button>
+          <button type="button" class="btn-sub" onclick="flipVisionCamera()">🔄 前/背面切替</button>
+          <button type="button" class="btn-sub" onclick="stopVisionCamera()">⏹️ カメラ停止</button>
+        </div>
+
+        <label for="visionFileInput">または端末の写真から選ぶ（任意）</label>
+        <input type="file" id="visionFileInput" accept="image/*" onchange="handleVisionFileSelect(event)">
+
+        <label for="visionMemo">気になること・一言メモ（任意）</label>
+        <input type="text" id="visionMemo" placeholder="例：今の部屋の金運どう？／右手の手相を見てほしい">
+
+        <button type="button" class="btn-vision" id="btnRunVision" onclick="executeVisionFortune()">📸 映っている映像（または写真）をスキャン鑑定</button>
+      </div>
+
+      <div id="visionResultArea" class="card" style="display:none;">
+        <div class="section-title">🔍 VISUAL ANALYSIS REPORT</div>
+        <div id="visionResultContainer">画像を解析中...</div>
+      </div>
+    </div>
+
+    <!-- タブ3：相性占い -->
     <div id="viewCompat" style="display:none;">
       <div class="card">
         <div class="section-title">💕 SYNC ANALYSIS // 全占術クロス相性</div>
@@ -495,14 +555,13 @@
       </div>
     </div>
 
-    <!-- タブ3：未来の道しるべ（質問項目選択＋的中ログ＋環境音） -->
+    <!-- タブ4：未来の道しるべ -->
     <div id="viewRoadmap" style="display:none;">
       <div class="card">
         <div class="section-title">🧭 STRATEGY AI // 未来への道しるべ</div>
         <p style="font-size:12px; color:#cbd5e1; line-height:1.6; margin:0 0 10px 0;">
           カルテに引っ張られないよう、<strong>今のリアルな状況（質問項目）</strong>と<strong>昨日の的中ログ</strong>・<strong>周囲の環境音</strong>を優先して分析します。
         </p>
-
         <div class="row">
           <div>
             <label for="rmPriority">① 今の最優先テーマ</label>
@@ -525,7 +584,6 @@
             </select>
           </div>
         </div>
-
         <div class="row">
           <div>
             <label for="rmEnergy">③ 今の余力・エネルギー</label>
@@ -544,7 +602,6 @@
             </select>
           </div>
         </div>
-
         <label for="roadmapFocus">⑤ 今もっとも相談したい具体テーマ（任意）</label>
         <textarea id="roadmapFocus" rows="2" placeholder="例：今週中に終わらせたいこと／迷っている選択肢など"></textarea>
         <button class="btn-roadmap" id="btnRunRoadmap" onclick="executeFutureRoadmap()">🧠 質問×的中ログ×環境音×カルテから未来戦略を生成</button>
@@ -560,8 +617,13 @@
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbynhr-mYks0F5HlGPN54KdH-fVSmW6VW1Y-RddjWou7uWlDbOsP9b1BDTm-rU6uKc-3/exec";
     const PASSCODE_STORAGE_KEY = "uranai_passcode_v1";
     let userLat = null, userLon = null, bioMode = 'day', bioShift = 0, appInitialized = false;
-    let lastJarvisSpeech = "システムは正常に稼働しています。アークリアクターを押して音声・周囲音スキャンを実行するか、鑑定ボタンを押してください。";
+    let lastJarvisSpeech = "システムは正常に稼働しています。アークリアクターを押して音声スキャンを実行するか、鑑定ボタンを押してください。";
     let cachedVoices = [];
+
+    // 音声集音コントロール用
+    let activeSpeechRec = null, activeAudioStream = null, activeAudioCtx = null, activeMeterTimer = null, isListeningMic = false;
+    // ライブカメラコントロール用
+    let visionStream = null, visionFacingMode = "environment", selectedFileBase64 = null;
 
     function escapeHtml(str) {
       return String(str == null ? "" : str)
@@ -572,9 +634,7 @@
     function parseLocalDate(str) {
       if (!str || typeof str !== 'string') return new Date();
       const p = str.split(/[-/]/).map(Number);
-      if (p.length === 3 && !isNaN(p[0]) && !isNaN(p[1]) && !isNaN(p[2])) {
-        return new Date(p[0], p[1] - 1, p[2]);
-      }
+      if (p.length === 3 && !isNaN(p[0]) && !isNaN(p[1]) && !isNaN(p[2])) return new Date(p[0], p[1] - 1, p[2]);
       return new Date(str);
     }
 
@@ -598,9 +658,7 @@
     }
 
     async function verifyAndUnlock(autoCode = null) {
-      const inputEl = document.getElementById("authPassInput");
-      const errEl = document.getElementById("authErrMsg");
-      const btnEl = document.getElementById("btnAuthUnlock");
+      const inputEl = document.getElementById("authPassInput"), errEl = document.getElementById("authErrMsg"), btnEl = document.getElementById("btnAuthUnlock");
       const code = (autoCode !== null ? autoCode : inputEl.value).trim();
       if (!code) { errEl.innerText = "パスコードを入力してください"; return; }
       btnEl.disabled = true; btnEl.innerText = "認証中..."; errEl.innerText = "";
@@ -624,7 +682,7 @@
     }
 
     function lockApp(msg = "") {
-      stopJarvisVoice();
+      stopJarvisVoice(); stopJarvisVoiceScan(false); stopVisionCamera();
       localStorage.removeItem(PASSCODE_STORAGE_KEY);
       document.getElementById("authPassInput").value = "";
       document.getElementById("authErrMsg").innerText = msg;
@@ -632,11 +690,8 @@
       document.getElementById("authLockScreen").style.display = "flex";
     }
 
-    // J.A.R.V.I.S. 男性ボイス優先出力 ＆ 音声・周囲音スキャン
-    let jarvisVoiceContext = {
-      transcript: "", energyScore: null, conditionLabel: "未計測",
-      ambientNoise: null, environmentLabel: "未計測", ambientDetail: "", capturedAt: null
-    };
+    // J.A.R.V.I.S. 音声出力＆集音（停止ボタン付き）
+    let jarvisVoiceContext = { transcript: "", energyScore: null, conditionLabel: "未計測", ambientNoise: null, environmentLabel: "未計測", ambientDetail: "", capturedAt: null };
 
     function getJapaneseMaleVoice() {
       const voices = (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
@@ -665,16 +720,9 @@
       uttr.lang = "ja-JP";
       const maleVoice = getJapaneseMaleVoice();
       if (maleVoice) uttr.voice = maleVoice;
-      uttr.rate = 1.02;
-      uttr.pitch = 0.78;
-      uttr.onstart = () => {
-        document.getElementById("jarvisSysState").innerText = "SYS: SPEAKING...";
-        document.getElementById("voiceWave").classList.add("active");
-      };
-      uttr.onend = () => {
-        document.getElementById("jarvisSysState").innerText = "SYS: ONLINE // STANDBY";
-        document.getElementById("voiceWave").classList.remove("active");
-      };
+      uttr.rate = 1.02; uttr.pitch = 0.78;
+      uttr.onstart = () => { document.getElementById("jarvisSysState").innerText = "SYS: SPEAKING..."; document.getElementById("voiceWave").classList.add("active"); };
+      uttr.onend = () => { document.getElementById("jarvisSysState").innerText = "SYS: ONLINE // STANDBY"; document.getElementById("voiceWave").classList.remove("active"); };
       window.speechSynthesis.speak(uttr);
     }
 
@@ -685,35 +733,61 @@
       document.getElementById("voiceWave").classList.remove("active");
     }
 
-    async function startJarvisVoiceScan() {
+    function toggleJarvisVoiceScan() {
+      if (isListeningMic) stopJarvisVoiceScan(true);
+      else startJarvisVoiceScan();
+    }
+
+    function stopJarvisVoiceScan(notifyUser = false) {
+      isListeningMic = false;
+      if (activeSpeechRec) { try { activeSpeechRec.abort(); } catch (e) {} activeSpeechRec = null; }
+      if (activeMeterTimer) { clearInterval(activeMeterTimer); activeMeterTimer = null; }
+      if (activeAudioStream) { activeAudioStream.getTracks().forEach(t => t.stop()); activeAudioStream = null; }
+      if (activeAudioCtx) { try { activeAudioCtx.close(); } catch (e) {} activeAudioCtx = null; }
       const btn = document.getElementById("btnJarvisStart");
+      const stopBtn = document.getElementById("btnStopMic");
       const reactor = document.getElementById("arcReactor");
       const wave = document.getElementById("voiceWave");
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (btn) { btn.classList.remove("listening"); btn.innerText = "🎙️ 音声スキャン"; }
+      if (stopBtn) stopBtn.style.display = "none";
+      if (reactor) reactor.classList.remove("listening");
+      if (wave) wave.classList.remove("active");
+      document.getElementById("jarvisSysState").innerText = "SYS: ONLINE // STANDBY";
+      document.getElementById("jarvisWaveLabel").innerText = "AUDIO SENSOR READY";
+      if (notifyUser) document.getElementById("jarvisMessage").innerText = "[J.A.R.V.I.S.] 集音を停止しました。";
+    }
 
+    async function startJarvisVoiceScan() {
+      if (isListeningMic) return;
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
         jarvisSpeak("このブラウザは音声認識に未対応です。ChromeでGitHub PagesのURLから開いてご利用ください。");
         return;
       }
 
       stopJarvisVoice();
+      isListeningMic = true;
       const userName = (document.getElementById("name").value || "マスター").split(/[\s ]+/)[0];
-      btn.classList.add("listening"); reactor.classList.add("listening"); wave.classList.add("active");
-      btn.innerText = "🔴 集音中... お話しください";
+      const btn = document.getElementById("btnJarvisStart");
+      const stopBtn = document.getElementById("btnStopMic");
+      btn.classList.add("listening"); btn.innerText = "🔴 集音中...";
+      stopBtn.style.display = "inline-block";
+      document.getElementById("arcReactor").classList.add("listening");
+      document.getElementById("voiceWave").classList.add("active");
       document.getElementById("jarvisSysState").innerText = "SYS: LISTENING AUDIO...";
       document.getElementById("jarvisWaveLabel").innerText = "RECORDING VOICE & ENV...";
-      document.getElementById("jarvisMessage").innerText = `[SCANNING] ${userName}様、今の気分やこれからの予定をお話しください...（周囲の音も同時解析します）`;
+      document.getElementById("jarvisMessage").innerText = `[SCANNING] ${userName}様、今の気分や予定をお話しください...（止める時は「⏹️ 集音停止」）`;
 
-      let audioStream = null, audioCtx = null, energySamples = [], ambientSamples = [], lowFreqSum = 0, highFreqSum = 0, meterTimer = null;
+      let energySamples = [], ambientSamples = [], lowFreqSum = 0, highFreqSum = 0;
       try {
-        audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const source = audioCtx.createMediaStreamSource(audioStream);
-        const analyser = audioCtx.createAnalyser();
+        activeAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        activeAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = activeAudioCtx.createMediaStreamSource(activeAudioStream);
+        const analyser = activeAudioCtx.createAnalyser();
         analyser.fftSize = 256;
         source.connect(analyser);
         const dataArray = new Uint8Array(analyser.frequencyBinCount);
-        meterTimer = setInterval(() => {
+        activeMeterTimer = setInterval(() => {
           analyser.getByteFrequencyData(dataArray);
           const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
           ambientSamples.push(avg);
@@ -724,18 +798,11 @@
       } catch (e) {}
 
       const rec = new SpeechRec();
+      activeSpeechRec = rec;
       rec.lang = "ja-JP"; rec.interimResults = false; rec.maxAlternatives = 1;
 
-      const stopAudioMeter = () => {
-        if (meterTimer) clearInterval(meterTimer);
-        if (audioStream) audioStream.getTracks().forEach(t => t.stop());
-        if (audioCtx) audioCtx.close();
-        btn.classList.remove("listening"); reactor.classList.remove("listening"); wave.classList.remove("active");
-        btn.innerText = "🎙️ 音声スキャン＆鑑定";
-        document.getElementById("jarvisWaveLabel").innerText = "AUDIO SENSOR READY";
-      };
-
       rec.onresult = (event) => {
+        if (!isListeningMic) return;
         const transcript = event.results[0][0].transcript;
         const avgVol = energySamples.length > 0 ? energySamples.reduce((a, b) => a + b, 0) / energySamples.length : 30;
         const energyScore = Math.min(100, Math.max(10, Math.round(avgVol * 2.2)));
@@ -755,24 +822,141 @@
           ambientDetail = lowRatio > 0.52 ? "やや低音ベース" : "周囲の話し声・作業音あり";
         }
 
-        jarvisVoiceContext = {
-          transcript, energyScore, conditionLabel,
-          ambientNoise, environmentLabel, ambientDetail,
-          capturedAt: new Date().toLocaleTimeString("ja-JP")
-        };
+        jarvisVoiceContext = { transcript, energyScore, conditionLabel, ambientNoise, environmentLabel, ambientDetail, capturedAt: new Date().toLocaleTimeString("ja-JP") };
         document.getElementById("jarvisVoiceText").innerText = `🎙️「${transcript}」`;
         document.getElementById("jarvisEnergyVal").innerText = `⚡ 活力:${energyScore} ｜ 🌐 ${environmentLabel}`;
-        stopAudioMeter();
+        stopJarvisVoiceScan(false);
 
         jarvisSpeak(`了解しました、${userName}様。周囲の状況は「${environmentLabel}」、声の活力は${energyScore}点と判定しました。今の環境を反映して統合鑑定を実行します。`);
         executeAllFortune();
       };
 
-      rec.onerror = () => {
-        stopAudioMeter();
-        jarvisSpeak("音声を聞き取れませんでした。マイクが許可されているか確認し、もう一度お試しください。");
+      rec.onerror = (e) => {
+        if (!isListeningMic) return;
+        stopJarvisVoiceScan(false);
+        if (e.error !== "aborted") {
+          jarvisSpeak("音声を聞き取れませんでした。マイクが許可されているか確認し、もう一度お試しください。");
+        }
       };
       rec.start();
+    }
+
+    // ==========================================
+    // ライブカメラ＆写真スキャン鑑定
+    // ==========================================
+    async function startVisionCamera() {
+      stopVisionCamera();
+      selectedFileBase64 = null;
+      document.getElementById("visionPreviewImg").style.display = "none";
+      const video = document.getElementById("visionVideo");
+      const ph = document.getElementById("camPlaceholder");
+      try {
+        visionStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: visionFacingMode, width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+        video.srcObject = visionStream;
+        video.style.display = "block";
+        ph.style.display = "none";
+      } catch (e) {
+        ph.style.display = "block";
+        ph.innerText = "⚠️ カメラを起動できませんでした。GitHub PagesのURLをChromeで開くか、下の「写真から選ぶ」をご利用ください。";
+      }
+    }
+
+    function stopVisionCamera() {
+      if (visionStream) { visionStream.getTracks().forEach(t => t.stop()); visionStream = null; }
+      const video = document.getElementById("visionVideo");
+      if (video) { video.srcObject = null; video.style.display = "none"; }
+      if (!selectedFileBase64) {
+        const ph = document.getElementById("camPlaceholder");
+        if (ph) ph.style.display = "block";
+      }
+    }
+
+    function flipVisionCamera() {
+      visionFacingMode = (visionFacingMode === "environment") ? "user" : "environment";
+      startVisionCamera();
+    }
+
+    function handleVisionFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      stopVisionCamera();
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.getElementById("visionCanvas");
+          const maxW = 640;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          selectedFileBase64 = dataUrl.split(",")[1];
+          const prev = document.getElementById("visionPreviewImg");
+          prev.src = dataUrl; prev.style.display = "block";
+          document.getElementById("camPlaceholder").style.display = "none";
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function captureCurrentVisionBase64() {
+      if (selectedFileBase64) return selectedFileBase64;
+      const video = document.getElementById("visionVideo");
+      if (!visionStream || !video || video.readyState < 2) return null;
+      const canvas = document.getElementById("visionCanvas");
+      const maxW = 640;
+      const scale = Math.min(1, maxW / (video.videoWidth || 640));
+      canvas.width = Math.round((video.videoWidth || 640) * scale);
+      canvas.height = Math.round((video.videoHeight || 480) * scale);
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.78).split(",")[1];
+    }
+
+    function executeVisionFortune() {
+      const base64 = captureCurrentVisionBase64();
+      if (!base64) return alert("先に「▶️ カメラ起動」で映像を映すか、写真を選択してください");
+
+      const activeKarte = window.getActiveKarte ? window.getActiveKarte() : {};
+      const mode = document.getElementById("visionMode").value;
+      const memo = document.getElementById("visionMemo").value.trim();
+      const btn = document.getElementById("btnRunVision");
+      btn.disabled = true; btn.innerText = "🔍 スキャン解析中...";
+      document.getElementById("visionResultArea").style.display = "block";
+      document.getElementById("visionResultContainer").innerHTML = '<div class="luck-box total">J.A.R.V.I.S.が映像フレームをスキャン解析中...</div>';
+
+      callBackend("visionScan", {
+        mode, memo, imageBase64: base64, mimeType: "image/jpeg",
+        name: document.getElementById("name").value || activeKarte.name,
+        karte: activeKarte
+      }, res => {
+        btn.disabled = false; btn.innerText = "📸 映っている映像（または写真）をスキャン鑑定";
+        if (res.status === "error") {
+          document.getElementById("visionResultContainer").innerHTML = `<div class="luck-box">${escapeHtml(res.message)}</div>`;
+          return;
+        }
+        const v = res.vision || {};
+        const knBadge = res.knowledgeAdded ? `<div style="font-size:11px; color:#d8b4fe; margin-top:6px;">📚 関連する新知識を「知識DB」に自動学習しました</div>` : "";
+        document.getElementById("visionResultContainer").innerHTML = `
+          <div class="rank-banner" style="padding:12px; margin-bottom:10px;">
+            <div style="font-size:11px; color:#38bdf8;">ビジュアル鑑定スコア</div>
+            <div class="rank-score">${escapeHtml(v.score || 85)}点</div>
+            <div class="rank-label">${escapeHtml(v.title || 'スキャン完了')}</div>
+            ${knBadge}
+          </div>
+          <div class="luck-box env"><div class="luck-title">👁️ 映像からの観察結果</div><div class="luck-text">${escapeHtml(v.observation || '-')}</div></div>
+          <div class="luck-box total"><div class="luck-title">🔮 運勢・気の流れの診断</div><div class="luck-text">${escapeHtml(v.fortune || '-')}</div></div>
+          <div class="action-row action-best"><strong>✅ 開運アクション：</strong><br>${escapeHtml(v.action || '-')}</div>
+          <div class="action-row action-ng"><strong>⚠️ 注意点：</strong><br>${escapeHtml(v.caution || '-')}</div>
+        `;
+        if (v.jarvisSpeech) jarvisSpeak(v.jarvisSpeech);
+      }, () => {
+        btn.disabled = false; btn.innerText = "📸 映っている映像（または写真）をスキャン鑑定";
+      });
     }
 
     // 五角形レーダーチャート
@@ -784,46 +968,36 @@
       ctx.clearRect(0, 0, w, h);
       const cx = w / 2, cy = h / 2 + 6, radius = 78;
       const labels = [
-        { text: "総合", val: Number(scores.total) || 80 },
-        { text: "仕事", val: Number(scores.work) || 80 },
-        { text: "金運", val: Number(scores.money) || 80 },
-        { text: "健康", val: Number(scores.health) || 80 },
+        { text: "総合", val: Number(scores.total) || 80 }, { text: "仕事", val: Number(scores.work) || 80 },
+        { text: "金運", val: Number(scores.money) || 80 }, { text: "健康", val: Number(scores.health) || 80 },
         { text: "恋愛", val: Number(scores.love) || 75 }
       ];
       for (let level = 1; level <= 5; level++) {
-        const r = (radius / 5) * level;
-        ctx.beginPath();
+        const r = (radius / 5) * level; ctx.beginPath();
         for (let i = 0; i < 5; i++) {
           const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
           const x = cx + r * Math.cos(angle), y = cy + r * Math.sin(angle);
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
-        ctx.closePath();
-        ctx.strokeStyle = level === 5 ? "#38bdf8" : "rgba(56, 189, 248, 0.25)";
-        ctx.lineWidth = 1; ctx.stroke();
+        ctx.closePath(); ctx.strokeStyle = level === 5 ? "#38bdf8" : "rgba(56, 189, 248, 0.25)"; ctx.lineWidth = 1; ctx.stroke();
       }
       for (let i = 0; i < 5; i++) {
         const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
-        ctx.beginPath(); ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + radius * Math.cos(angle), cy + radius * Math.sin(angle));
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + radius * Math.cos(angle), cy + radius * Math.sin(angle));
         ctx.strokeStyle = "rgba(56, 189, 248, 0.25)"; ctx.stroke();
       }
-      ctx.beginPath();
-      const pts = [];
+      ctx.beginPath(); const pts = [];
       for (let i = 0; i < 5; i++) {
         const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
         const ratio = Math.min(100, Math.max(10, labels[i].val)) / 100;
         const x = cx + radius * ratio * Math.cos(angle), y = cy + radius * ratio * Math.sin(angle);
-        pts.push({ x, y });
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        pts.push({ x, y }); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
-      ctx.closePath();
-      ctx.fillStyle = "rgba(56, 189, 248, 0.32)"; ctx.fill();
+      ctx.closePath(); ctx.fillStyle = "rgba(56, 189, 248, 0.32)"; ctx.fill();
       ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5; ctx.stroke();
       ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       for (let i = 0; i < 5; i++) {
-        ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 4, 0, Math.PI * 2);
-        ctx.fillStyle = "#fbbf24"; ctx.fill();
+        ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 4, 0, Math.PI * 2); ctx.fillStyle = "#fbbf24"; ctx.fill();
         const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
         const lx = cx + (radius + 24) * Math.cos(angle), ly = cy + (radius + 20) * Math.sin(angle);
         ctx.fillStyle = "#e0f2fe"; ctx.fillText(labels[i].text, lx, ly - 6);
@@ -854,7 +1028,6 @@
         request.onerror = (e) => reject(e.target.error);
       });
     }
-
     async function getLocalKartes() {
       const db = await openKarteDB();
       return new Promise((resolve, reject) => {
@@ -863,17 +1036,14 @@
         req.onerror = () => reject(req.error);
       });
     }
-
     async function replaceLocalKartes(list) {
       const db = await openKarteDB();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(KARTE_STORE_NAME, "readwrite");
-        const store = tx.objectStore(KARTE_STORE_NAME);
+        const tx = db.transaction(KARTE_STORE_NAME, "readwrite"); const store = tx.objectStore(KARTE_STORE_NAME);
         store.clear(); list.forEach(item => store.put(item));
         tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
       });
     }
-
     async function saveLocalKarte(record) {
       const db = await openKarteDB();
       return new Promise((resolve, reject) => {
@@ -881,7 +1051,6 @@
         req.onsuccess = () => resolve(record); req.onerror = () => reject(req.error);
       });
     }
-
     async function deleteLocalKarte(id) {
       const db = await openKarteDB();
       return new Promise((resolve, reject) => {
@@ -889,55 +1058,39 @@
         req.onsuccess = () => resolve(); req.onerror = () => reject(req.error);
       });
     }
-
     async function syncKartesWithCloud(selectIdAfter = null) {
       let list = await getLocalKartes();
       try {
         const json = await postToGas({ action: "getKartes" });
-        if (json && Array.isArray(json.kartes) && json.kartes.length > 0) {
-          list = json.kartes;
-          await replaceLocalKartes(list);
-        }
+        if (json && Array.isArray(json.kartes) && json.kartes.length > 0) { list = json.kartes; await replaceLocalKartes(list); }
       } catch (e) {}
-      cachedKarteList = list;
-      renderKarteDropdowns(list, selectIdAfter);
+      cachedKarteList = list; renderKarteDropdowns(list, selectIdAfter);
     }
-
     function renderKarteDropdowns(list, selectIdAfter = null) {
-      const selector = document.getElementById("karte-selector");
-      const compatMySel = document.getElementById("compat-my-karte");
-      const compatPartnerSel = document.getElementById("compat-partner-karte");
+      const selector = document.getElementById("karte-selector"), compatMySel = document.getElementById("compat-my-karte"), compatPartnerSel = document.getElementById("compat-partner-karte");
       selector.innerHTML = '<option value="">-- 新規 / 未選択 --</option>';
       compatMySel.innerHTML = '<option value="">-- 現在の入力値 --</option>';
       compatPartnerSel.innerHTML = '<option value="">-- 手入力 --</option>';
       list.forEach(item => {
         const text = `👤 ${item.name || "名称未設定"}${item.birth ? ` (${item.birth})` : ""}`;
         [selector, compatMySel, compatPartnerSel].forEach(sel => {
-          const opt = document.createElement("option");
-          opt.value = item.id; opt.textContent = text; sel.appendChild(opt);
+          const opt = document.createElement("option"); opt.value = item.id; opt.textContent = text; sel.appendChild(opt);
         });
       });
       const targetId = selectIdAfter || localStorage.getItem(ACTIVE_KARTE_KEY);
       const found = list.find(k => k.id === targetId) || list[0];
       if (found) { selector.value = found.id; compatMySel.value = found.id; applyKarteToForm(found); }
     }
-
     function collectKarteFormData() {
       const wishes = Array.from(document.querySelectorAll('#karte-wishes input[type="checkbox"]:checked')).map(cb => cb.value);
       return {
-        id: currentKarteId || "karte_" + Date.now(),
-        name: document.getElementById("karte-name").value.trim(),
-        birth: document.getElementById("karte-birth").value,
-        blood: document.getElementById("karte-blood").value,
-        gender: document.getElementById("karte-gender").value,
-        loveStatus: document.getElementById("karte-love-status").value,
-        jobType: document.getElementById("karte-job-type").value,
-        jobDetail: document.getElementById("karte-job-detail").value.trim(),
-        wishes: wishes, freeMemo: document.getElementById("karte-free-memo").value.trim(),
-        updatedAt: Date.now()
+        id: currentKarteId || "karte_" + Date.now(), name: document.getElementById("karte-name").value.trim(),
+        birth: document.getElementById("karte-birth").value, blood: document.getElementById("karte-blood").value,
+        gender: document.getElementById("karte-gender").value, loveStatus: document.getElementById("karte-love-status").value,
+        jobType: document.getElementById("karte-job-type").value, jobDetail: document.getElementById("karte-job-detail").value.trim(),
+        wishes, freeMemo: document.getElementById("karte-free-memo").value.trim(), updatedAt: Date.now()
       };
     }
-
     function applyKarteToForm(karte) {
       currentKarteId = karte ? karte.id : null;
       document.getElementById("karte-name").value = karte?.name || "";
@@ -959,13 +1112,8 @@
       }
       window.dispatchEvent(new CustomEvent("karteChanged", { detail: karte }));
     }
-
     window.getActiveKarte = () => collectKarteFormData();
-    function showKarteStatus(msg) {
-      const el = document.getElementById("karte-status-msg");
-      el.textContent = msg;
-      setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 4000);
-    }
+    function showKarteStatus(msg) { const el = document.getElementById("karte-status-msg"); el.textContent = msg; setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 4000); }
 
     function initKarteEvents() {
       document.getElementById("karte-selector").addEventListener("change", (e) => applyKarteToForm(cachedKarteList.find(k => k.id === e.target.value) || null));
@@ -980,23 +1128,17 @@
       document.getElementById("btn-karte-sync").addEventListener("click", () => syncKartesWithCloud(currentKarteId));
       document.getElementById("btn-karte-new").addEventListener("click", () => {
         document.getElementById("karte-selector").value = ""; applyKarteToForm(null);
-        document.getElementById("karte-detail-panel").classList.remove("is-collapsed");
-        document.getElementById("btn-karte-toggle").textContent = "閉じる ▲";
+        document.getElementById("karte-detail-panel").classList.remove("is-collapsed"); document.getElementById("btn-karte-toggle").textContent = "閉じる ▲";
       });
       document.getElementById("btn-karte-toggle").addEventListener("click", (e) => {
-        const c = document.getElementById("karte-detail-panel").classList.toggle("is-collapsed");
-        e.target.textContent = c ? "編集 ▼" : "閉じる ▲";
+        const c = document.getElementById("karte-detail-panel").classList.toggle("is-collapsed"); e.target.textContent = c ? "編集 ▼" : "閉じる ▲";
       });
       document.getElementById("btn-karte-save").addEventListener("click", async () => {
-        const data = collectKarteFormData();
-        if (!data.name) return alert("お名前を入力してください");
+        const data = collectKarteFormData(); if (!data.name) return alert("お名前を入力してください");
         showKarteStatus("☁️ 保存中..."); await saveLocalKarte(data);
         try {
           const json = await postToGas({ action: "saveKarte", karte: data });
-          if (json && Array.isArray(json.kartes)) {
-            cachedKarteList = json.kartes; await replaceLocalKartes(json.kartes);
-            renderKarteDropdowns(json.kartes, data.id); showKarteStatus("✅ 保存完了");
-          }
+          if (json && Array.isArray(json.kartes)) { cachedKarteList = json.kartes; await replaceLocalKartes(json.kartes); renderKarteDropdowns(json.kartes, data.id); showKarteStatus("✅ 保存完了"); }
         } catch (e) { showKarteStatus("⚠️ ローカルのみ保存"); }
       });
       document.getElementById("btn-karte-delete").addEventListener("click", async () => {
@@ -1017,8 +1159,7 @@
       const y = new Date(); y.setDate(y.getDate() - 1);
       document.getElementById("fb-target-date").value = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
       document.getElementById("btn-fb-toggle").addEventListener("click", (e) => {
-        const c = document.getElementById("fb-detail-panel").classList.toggle("is-collapsed");
-        e.target.textContent = c ? "記録する ▼" : "閉じる ▲";
+        const c = document.getElementById("fb-detail-panel").classList.toggle("is-collapsed"); e.target.textContent = c ? "記録する ▼" : "閉じる ▲";
       });
       document.querySelectorAll("#fb-star-group .fb-star-btn").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1033,8 +1174,7 @@
         const tags = Array.from(document.querySelectorAll('#fb-tags-group input[type="checkbox"]:checked')).map(cb => cb.value);
         if (!targetDate) return alert("対象日を選択してください");
         const fbPayload = { id: "fb_" + Date.now(), karteId: activeKarte.id || "default", userName: activeKarte.name || document.getElementById("name").value || "", targetDate, accuracyScore: selectedAccuracyScore, tags, actualEvent, aiPrevAdvice: getCachedPrevAdvice(targetDate) || "" };
-        const statusEl = document.getElementById("fb-status-msg");
-        statusEl.textContent = "☁️ 保存中...";
+        const statusEl = document.getElementById("fb-status-msg"); statusEl.textContent = "☁️ 保存中...";
         try {
           const json = await postToGas({ action: "saveDailyFeedback", feedback: fbPayload });
           if (json && Array.isArray(json.feedbacks)) { renderFeedbackHistory(json.feedbacks); statusEl.textContent = "✅ 学習完了"; document.getElementById("fb-actual-event").value = ""; }
@@ -1042,15 +1182,10 @@
       });
       window.addEventListener("karteChanged", (e) => { loadDailyFeedbacks(e.detail?.id || "default"); updatePrevAdvicePreview(); });
     }
-
     async function loadDailyFeedbacks(karteId) {
       const badge = document.getElementById("fb-avg-badge");
-      try {
-        const json = await postToGas({ action: "getDailyFeedbacks", karteId: karteId || "default" });
-        if (json && Array.isArray(json.feedbacks)) renderFeedbackHistory(json.feedbacks);
-      } catch (e) { badge.textContent = "学習ログ 0件"; }
+      try { const json = await postToGas({ action: "getDailyFeedbacks", karteId: karteId || "default" }); if (json && Array.isArray(json.feedbacks)) renderFeedbackHistory(json.feedbacks); } catch (e) { badge.textContent = "学習ログ 0件"; }
     }
-
     function renderFeedbackHistory(list) {
       const badge = document.getElementById("fb-avg-badge"), container = document.getElementById("fb-history-list");
       if (!list || list.length === 0) { badge.textContent = "学習ログ 0件"; container.style.display = "none"; return; }
@@ -1059,7 +1194,6 @@
       container.style.display = "block";
       container.innerHTML = list.slice(0, 5).map(item => `<div class="fb-history-item"><strong style="color:#fbbf24;">${escapeHtml(item.targetDate)}</strong>（★${Number(item.accuracyScore) || 3}） ${escapeHtml(item.actualEvent || "")}</div>`).join("");
     }
-
     function cacheDailyAdviceForFeedback(targetDate, bestActionText) {
       try { const cache = JSON.parse(localStorage.getItem(PREV_ADVICE_STORAGE_KEY) || "{}"); cache[targetDate] = bestActionText; localStorage.setItem(PREV_ADVICE_STORAGE_KEY, JSON.stringify(cache)); updatePrevAdvicePreview(); } catch (e) {}
     }
@@ -1079,14 +1213,12 @@
         );
       }
     }
-
     function saveProfile() {
       localStorage.setItem('uranai_user_profile_v1', JSON.stringify({
         name: document.getElementById('name').value, birthday: document.getElementById('birthday').value, blood: document.getElementById('blood').value,
         partnerName: document.getElementById('partnerName').value, partnerBirthday: document.getElementById('partnerBirthday').value, partnerBlood: document.getElementById('partnerBlood').value
       }));
     }
-
     function loadProfile() {
       try {
         const s = JSON.parse(localStorage.getItem('uranai_user_profile_v1'));
@@ -1100,7 +1232,6 @@
         }
       } catch (e) {}
     }
-
     function setNowDateTime() {
       const now = new Date();
       document.getElementById('targetDate').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -1113,19 +1244,14 @@
       initKarteEvents(); initFeedbackModule(); updatePrevAdvicePreview();
       await openKarteDB(); await syncKartesWithCloud(); await loadDailyFeedbacks(currentKarteId || "default");
     }
-
-    window.onload = async function() {
-      const savedPass = getSavedPasscode();
-      if (savedPass) await verifyAndUnlock(savedPass);
-    };
+    window.onload = async function() { const savedPass = getSavedPasscode(); if (savedPass) await verifyAndUnlock(savedPass); };
 
     function switchTab(mode) {
-      document.getElementById('viewAll').style.display = mode === 'all' ? 'block' : 'none';
-      document.getElementById('viewCompat').style.display = mode === 'compat' ? 'block' : 'none';
-      document.getElementById('viewRoadmap').style.display = mode === 'roadmap' ? 'block' : 'none';
-      document.getElementById('tabAll').classList.toggle('active', mode === 'all');
-      document.getElementById('tabCompat').classList.toggle('active', mode === 'compat');
-      document.getElementById('tabRoadmap').classList.toggle('active', mode === 'roadmap');
+      if (mode !== 'vision') stopVisionCamera();
+      ['all', 'vision', 'compat', 'roadmap'].forEach(k => {
+        document.getElementById('view' + k.charAt(0).toUpperCase() + k.slice(1)).style.display = (k === mode) ? 'block' : 'none';
+        document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === mode);
+      });
     }
 
     function setBioMode(mode) {
@@ -1137,13 +1263,11 @@
     }
     function shiftBio(delta) { bioShift += delta; updateBioChart(); }
     function resetBioOffset() { bioShift = 0; }
-
     function setupCanvasSwipe() {
       const canvas = document.getElementById('bioCanvas'); let startX = 0;
       canvas.addEventListener('touchstart', e => { startX = e.touches[0].clientX; });
       canvas.addEventListener('touchend', e => { const diff = e.changedTouches[0].clientX - startX; if (Math.abs(diff) > 30) shiftBio(diff < 0 ? 1 : -1); });
     }
-
     function calcDailyLuckWaves(birthDate, targetDate) {
       const pureB = new Date(birthDate.getFullYear(), birthDate.getMonth(), birthDate.getDate());
       const pureT = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
@@ -1153,7 +1277,6 @@
       const money = Math.round(Math.sin((2 * Math.PI * diffDays) / 23) * 100);
       return { love, work, money, total: Math.round((love + work + money) / 3) };
     }
-
     function updateMonthlyBestDays(birthDate, baseDate) {
       const year = baseDate.getFullYear(), month = baseDate.getMonth(), daysInMonth = new Date(year, month + 1, 0).getDate();
       const candidates = [];
@@ -1171,7 +1294,6 @@
         <div class="best-day-item"><span style="color:#fde047; font-weight:bold;">${medals[idx]}：${month + 1}月${item.day}日</span><span style="color:#cbd5e1;">${item.peakType}</span><span style="color:#fbbf24; font-weight:bold;">${item.score100}点</span></div>
       `).join('');
     }
-
     function updateBioChart() {
       const birthDate = parseLocalDate(document.getElementById('birthday').value || '1981-03-21');
       const tStr = document.getElementById('targetDate').value; if (!tStr) return;
@@ -1224,7 +1346,7 @@
       if (!cat) return '<div class="luck-box">鑑定データの取得に失敗しました。</div>';
       const sc = cat.scores || { total: 80, love: 75, work: 80, money: 80, health: 80 };
       const knHtml = cat.knowledgeAdvice && cat.knowledgeAdvice !== '-'
-        ? `<div class="luck-box knowledge"><div class="luck-title"><span>📚 J.A.R.V.I.S. 教養・作法アドバイス（知識DB連動）</span></div><div class="luck-text">${escapeHtml(cat.knowledgeAdvice)}</div></div>`
+        ? `<div class="luck-box knowledge"><div class="luck-title"><span>📚 J.A.R.V.I.S. 教養・作法・金運うんちく（知識DB連動）</span></div><div class="luck-text">${escapeHtml(cat.knowledgeAdvice)}</div></div>`
         : '';
       return `
         <div class="go-sign-box">
@@ -1340,10 +1462,7 @@
         const score = cat.overallScore || sc.total || 80;
         const bestAct = String(cat.bestAction || "").replace(/<[^>]+>/g, "");
         jarvisSpeak(`鑑定が完了しました。本日の総合スコアは${score}点、${cat.overallRank || ""}です。最優先アクションをお伝えします。${bestAct}`);
-      }, () => {
-        btn.disabled = false;
-        document.getElementById('dispOverallScore').innerText = 'エラー';
-      });
+      }, () => { btn.disabled = false; document.getElementById('dispOverallScore').innerText = 'エラー'; });
     }
 
     function executeCompatibility() {
@@ -1374,13 +1493,10 @@
         blood: document.getElementById('blood').value || activeKarte.blood,
         focusTheme: document.getElementById('roadmapFocus').value.trim(),
         roadmapAnswers: {
-          priority: document.getElementById('rmPriority').value,
-          blocker: document.getElementById('rmBlocker').value,
-          energy: document.getElementById('rmEnergy').value,
-          stance: document.getElementById('rmStance').value
+          priority: document.getElementById('rmPriority').value, blocker: document.getElementById('rmBlocker').value,
+          energy: document.getElementById('rmEnergy').value, stance: document.getElementById('rmStance').value
         },
-        voiceContext: jarvisVoiceContext,
-        karte: activeKarte
+        voiceContext: jarvisVoiceContext, karte: activeKarte
       };
       if (!data.name) return alert('カルテからお名前を設定してください');
       const btn = document.getElementById('btnRunRoadmap'); btn.disabled = true;
@@ -1398,10 +1514,8 @@
 
     async function executeAutoAddKnowledge() {
       const btn = document.getElementById("btnAutoKnowledge");
-      btn.disabled = true;
-      btn.innerText = "🤖 生成中...";
-      document.getElementById("jarvisMessage").innerText = "[J.A.R.V.I.S.] 新しい教養・作法データを生成し、知識DBへ格納しています...";
-
+      btn.disabled = true; btn.innerText = "🤖 生成中...";
+      document.getElementById("jarvisMessage").innerText = "[J.A.R.V.I.S.] 金運うんちく・教養・作法データを生成し、知識DBへ格納しています...";
       try {
         const json = await postToGas({ action: "generateKnowledge", topic: "" });
         if (json && json.status === "ok") {
@@ -1413,8 +1527,7 @@
       } catch (e) {
         if (e.message !== "UNAUTHORIZED") alert("通信エラー: " + e);
       } finally {
-        btn.disabled = false;
-        btn.innerText = "📚 知識AI追加";
+        btn.disabled = false; btn.innerText = "📚 知識AI追加";
       }
     }
   </script>
