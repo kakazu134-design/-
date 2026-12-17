@@ -3,219 +3,377 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>総合運命鑑定＆天気・ニュース・バイオリズムAI</title>
+  <title>J.A.R.V.I.S. 総合運命HUDモニターAI</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0b1120; color: #f8fafc; padding: 12px; max-width: 620px; margin: auto; overflow-x: hidden; }
-    h2 { text-align: center; color: #38bdf8; margin: 6px 0 12px; font-size: 18px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", monospace, sans-serif;
+      background-color: #020813;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.18), transparent 65%);
+      background-size: 28px 28px, 28px 28px, 100% 100%;
+      color: #e0f2fe;
+      padding: 12px;
+      max-width: 620px;
+      margin: auto;
+      overflow-x: hidden;
+      position: relative;
+    }
+    /* ホログラム走査線オーバーレイ */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 900;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.12) 0px,
+        rgba(0, 0, 0, 0.12) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    h2 {
+      text-align: center;
+      color: #38bdf8;
+      margin: 6px 0 12px;
+      font-size: 16px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+    }
+
     .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-    .tab-btn { flex: 1; padding: 10px 4px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #94a3b8; font-weight: bold; cursor: pointer; font-size: 12px; text-align: center; }
-    .tab-btn.active { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border-color: #3b82f6; }
-    .card { background: #1e293b; padding: 14px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #334155; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
-    .section-title { font-size: 13px; color: #38bdf8; font-weight: bold; letter-spacing: 0.4px; margin-bottom: 10px; border-left: 4px solid #38bdf8; padding-left: 8px; }
-    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
-    input, select, textarea { width: 100%; max-width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
+    .tab-btn {
+      flex: 1; padding: 10px 4px; border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(6, 20, 40, 0.85); color: #7dd3fc;
+      font-weight: bold; cursor: pointer; font-size: 12px; text-align: center;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.85), rgba(14, 165, 233, 0.55));
+      color: #fff; border-color: #7dd3fc;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+    }
+
+    /* HUDカード（四隅に照準ブラケット装飾） */
+    .card {
+      position: relative;
+      background: rgba(7, 19, 38, 0.88);
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      box-shadow: inset 0 0 18px rgba(14, 165, 233, 0.08), 0 4px 16px rgba(0, 0, 0, 0.55);
+    }
+    .card::before, .card::after {
+      content: "";
+      position: absolute;
+      width: 12px; height: 12px;
+      border-color: #38bdf8;
+      border-style: solid;
+      pointer-events: none;
+    }
+    .card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+    .card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+
+    .section-title {
+      font-size: 12px; color: #38bdf8; font-weight: bold;
+      letter-spacing: 1px; margin-bottom: 10px;
+      border-left: 3px solid #38bdf8; padding-left: 8px;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+    }
+    label { display: block; font-size: 11px; color: #7dd3fc; margin-bottom: 4px; letter-spacing: 0.4px; }
+    input, select, textarea {
+      width: 100%; max-width: 100%; padding: 10px; margin-bottom: 10px;
+      border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(2, 12, 27, 0.92); color: #f0f9ff; font-size: 14px;
+    }
     .row { display: flex; gap: 8px; }
     .row > div { flex: 1; min-width: 0; }
     @media (max-width: 480px) { .row { flex-direction: column; gap: 0; } }
-    .btn-main { width: 100%; padding: 14px; border-radius: 8px; border: none; background: linear-gradient(135deg, #e11d48, #be123c); color: white; font-weight: bold; font-size: 15px; cursor: pointer; }
-    .btn-compat { width: 100%; padding: 14px; border-radius: 8px; border: none; background: linear-gradient(135deg, #db2777, #9d174d); color: white; font-weight: bold; font-size: 15px; cursor: pointer; }
-    .btn-roadmap { width: 100%; padding: 14px; border-radius: 8px; border: none; background: linear-gradient(135deg, #0ea5e9, #0284c7); color: white; font-weight: bold; font-size: 15px; cursor: pointer; }
-    .btn-sub { background: #334155; color: #e2e8f0; border: none; border-radius: 6px; font-size: 12px; padding: 6px 10px; cursor: pointer; }
-    .btn-sub.active-mode { background: #0284c7; color: #fff; font-weight: bold; }
-    .result-item { border-bottom: 1px solid #334155; padding: 10px 0; line-height: 1.5; font-size: 14px; }
+
+    .btn-main {
+      width: 100%; padding: 14px; border-radius: 6px;
+      border: 1px solid #38bdf8;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: white; font-weight: bold; font-size: 14px; letter-spacing: 0.8px;
+      cursor: pointer; box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+    }
+    .btn-compat {
+      width: 100%; padding: 14px; border-radius: 6px; border: 1px solid #f472b6;
+      background: linear-gradient(135deg, #be185d, #831843);
+      color: white; font-weight: bold; font-size: 14px; cursor: pointer;
+      box-shadow: 0 0 14px rgba(244, 114, 182, 0.35);
+    }
+    .btn-roadmap {
+      width: 100%; padding: 14px; border-radius: 6px; border: 1px solid #38bdf8;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: white; font-weight: bold; font-size: 14px; cursor: pointer;
+    }
+    .btn-sub { background: rgba(15, 23, 42, 0.9); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 6px; font-size: 12px; padding: 6px 10px; cursor: pointer; }
+    .btn-sub.active-mode { background: #0284c7; color: #fff; font-weight: bold; box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+    .result-item { border-bottom: 1px solid rgba(56, 189, 248, 0.25); padding: 10px 0; line-height: 1.5; font-size: 13px; }
     .result-item:last-child { border-bottom: none; }
-    .highlight-box { background: #0f172a; padding: 10px 12px; border-radius: 8px; border-left: 4px solid #f59e0b; margin-top: 6px; font-size: 13px; line-height: 1.6; }
 
     /* ▼▼ セキュリティロック画面 ▼▼ */
     #authLockScreen {
       position: fixed; inset: 0; z-index: 9999;
-      background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+      background: radial-gradient(circle at center, #08203e 0%, #020617 100%);
       display: flex; align-items: center; justify-content: center; padding: 20px;
     }
     .auth-box {
-      width: 100%; max-width: 360px; background: #1e293b;
-      border: 1px solid #38bdf8; border-radius: 16px; padding: 24px 20px;
-      text-align: center; box-shadow: 0 0 30px rgba(56, 189, 248, 0.25);
+      width: 100%; max-width: 360px; background: rgba(7, 19, 38, 0.95);
+      border: 1px solid #38bdf8; border-radius: 12px; padding: 24px 20px;
+      text-align: center; box-shadow: 0 0 36px rgba(56, 189, 248, 0.35);
     }
-    .auth-title { font-size: 16px; font-weight: bold; color: #38bdf8; margin-bottom: 6px; }
+    .auth-title { font-size: 15px; font-weight: bold; color: #38bdf8; margin-bottom: 6px; letter-spacing: 1px; }
     .auth-sub { font-size: 12px; color: #94a3b8; margin-bottom: 16px; line-height: 1.5; }
     .auth-err { font-size: 12px; color: #fb7185; min-height: 18px; margin-bottom: 8px; font-weight: bold; }
     .lock-top-btn {
       position: fixed; top: 8px; right: 8px; z-index: 100;
-      background: rgba(15, 23, 42, 0.85); color: #94a3b8;
-      border: 1px solid #334155; border-radius: 999px;
+      background: rgba(2, 12, 27, 0.9); color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 999px;
       padding: 4px 10px; font-size: 11px; cursor: pointer;
     }
 
-    /* ▼▼ J.A.R.V.I.S. HUD パネル ▼▼ */
+    /* ▼▼ アイアンマン J.A.R.V.I.S. HUD コアパネル ▼▼ */
     .jarvis-hud {
-      background: radial-gradient(circle at top right, #0c2a4a, #0b1120 70%);
-      border: 1px solid rgba(56, 189, 248, 0.65);
-      border-radius: 12px; padding: 12px; margin-bottom: 12px;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+      position: relative;
+      background: radial-gradient(circle at 20% 30%, rgba(14, 165, 233, 0.2), rgba(4, 14, 30, 0.95) 70%);
+      border: 1px solid #38bdf8;
+      border-radius: 10px; padding: 12px; margin-bottom: 12px;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.28), inset 0 0 20px rgba(56, 189, 248, 0.1);
     }
-    .jarvis-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .jarvis-header-row {
+      display: flex; align-items: center; gap: 12px;
+    }
+    /* アークリアクター風回転リング */
+    .arc-reactor {
+      position: relative; width: 54px; height: 54px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .arc-ring-outer {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 2px dashed #38bdf8;
+      animation: spinRight 8s linear infinite;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+    }
+    .arc-ring-inner {
+      position: absolute; inset: 7px; border-radius: 50%;
+      border: 2px solid #7dd3fc; border-top-color: transparent;
+      animation: spinLeft 3s linear infinite;
+    }
+    .arc-core {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 10%, #38bdf8 60%, #0284c7 100%);
+      box-shadow: 0 0 16px #38bdf8;
+    }
+    .arc-reactor.listening .arc-ring-outer { border-color: #f43f5e; animation-duration: 1.5s; box-shadow: 0 0 18px #f43f5e; }
+    .arc-reactor.listening .arc-core { background: radial-gradient(circle, #fff 10%, #fb7185 60%, #e11d48 100%); box-shadow: 0 0 20px #f43f5e; }
+    @keyframes spinRight { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinLeft { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+    .jarvis-controls { flex: 1; min-width: 0; }
+    .jarvis-status-tag {
+      font-size: 10px; color: #38bdf8; font-weight: bold; letter-spacing: 1.2px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+    }
+    .jarvis-btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .jarvis-core-btn {
-      display: flex; align-items: center; gap: 8px;
-      background: linear-gradient(135deg, #0284c7, #0369a1);
-      color: #fff; border: 1px solid #38bdf8; border-radius: 999px;
-      padding: 8px 14px; font-size: 12px; font-weight: bold; cursor: pointer;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.9), rgba(3, 105, 161, 0.9));
+      color: #fff; border: 1px solid #7dd3fc; border-radius: 6px;
+      padding: 7px 10px; font-size: 11px; font-weight: bold; cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
     }
     .jarvis-core-btn.listening {
       background: linear-gradient(135deg, #e11d48, #be123c);
-      border-color: #fb7185; animation: jarvisPulse 1.2s infinite;
+      border-color: #fda4af;
     }
-    @keyframes jarvisPulse {
-      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
-      70% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    .jarvis-mini-btn {
+      background: rgba(15, 23, 42, 0.9); color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 6px;
+      padding: 6px 8px; font-size: 11px; cursor: pointer; font-weight: bold;
     }
+
+    /* 音声波形ビジュアライザー */
+    .voice-wave {
+      display: flex; align-items: center; gap: 3px; height: 14px; margin-top: 6px;
+    }
+    .voice-wave span {
+      display: block; width: 3px; height: 4px; background: #38bdf8; border-radius: 2px;
+      transition: height 0.1s;
+    }
+    .voice-wave.active span { animation: waveAnim 0.6s infinite ease-in-out; background: #fb7185; }
+    .voice-wave.active span:nth-child(2) { animation-delay: 0.1s; }
+    .voice-wave.active span:nth-child(3) { animation-delay: 0.2s; }
+    .voice-wave.active span:nth-child(4) { animation-delay: 0.3s; }
+    .voice-wave.active span:nth-child(5) { animation-delay: 0.15s; }
+    @keyframes waveAnim { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+
     .jarvis-log {
-      margin-top: 8px; background: rgba(15, 23, 42, 0.85);
+      margin-top: 8px; background: rgba(2, 12, 27, 0.88);
       border-left: 3px solid #38bdf8; padding: 8px 10px;
-      border-radius: 6px; font-size: 12px; color: #e0f2fe; line-height: 1.5;
+      border-radius: 4px; font-size: 12px; color: #e0f2fe; line-height: 1.5;
     }
     .jarvis-meta { display: flex; justify-content: space-between; font-size: 11px; color: #7dd3fc; margin-top: 6px; flex-wrap: wrap; gap: 4px; }
 
     /* ▼▼ コンパクト個人カルテバー ▼▼ */
-    .karte-container { background: linear-gradient(145deg, #161e31, #1e293b); border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+    .karte-container { background: rgba(10, 22, 42, 0.9); border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
     .karte-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
     .karte-select-wrap { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 170px; }
     .karte-select-wrap label { font-weight: bold; color: #fbbf24; white-space: nowrap; margin-bottom: 0; font-size: 12px; }
-    .karte-select { flex: 1; padding: 7px 8px; margin-bottom: 0; border-radius: 8px; border: 1px solid rgba(251, 191, 36, 0.5); background: #0f172a; color: #fff; font-size: 12px; }
+    .karte-select { flex: 1; padding: 7px 8px; margin-bottom: 0; border-radius: 6px; border: 1px solid rgba(251, 191, 36, 0.5); background: #020c1b; color: #fff; font-size: 12px; }
     .karte-actions { display: flex; gap: 4px; }
-    .karte-panel { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #475569; }
+    .karte-panel { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(56, 189, 248, 0.35); }
     .karte-panel.is-collapsed { display: none; }
     .karte-checkbox-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .karte-chip { display: inline-flex; align-items: center; gap: 4px; background: #0f172a; border: 1px solid #475569; padding: 5px 9px; border-radius: 20px; font-size: 11px; color: #e2e8f0; cursor: pointer; margin-bottom: 0; }
+    .karte-chip { display: inline-flex; align-items: center; gap: 4px; background: #020c1b; border: 1px solid #334155; padding: 5px 9px; border-radius: 20px; font-size: 11px; color: #e2e8f0; cursor: pointer; margin-bottom: 0; }
     .karte-chip input[type="checkbox"] { width: auto; margin: 0; }
     .karte-chip:has(input:checked) { background: rgba(251, 191, 36, 0.18); border-color: #fbbf24; color: #fde047; font-weight: bold; }
     .karte-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
     .karte-status { font-size: 11px; color: #34d399; font-weight: bold; }
     .karte-footer-btns { display: flex; gap: 6px; margin-left: auto; }
-    .karte-btn { padding: 6px 9px; border-radius: 8px; border: none; font-weight: bold; font-size: 11px; cursor: pointer; white-space: nowrap; }
+    .karte-btn { padding: 6px 9px; border-radius: 6px; border: none; font-weight: bold; font-size: 11px; cursor: pointer; white-space: nowrap; }
     .karte-btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
-    .karte-btn-sub { background: #334155; color: #f8fafc; border: 1px solid #475569; }
+    .karte-btn-sub { background: rgba(15, 23, 42, 0.9); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
     .karte-btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
-    .compat-karte-box { background: #0f172a; border: 1px solid #475569; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+    .compat-karte-box { background: rgba(2, 12, 27, 0.85); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
     .compat-karte-box label { color: #f472b6; font-weight: bold; }
 
     /* ▼▼ 日次フィードバックバー ▼▼ */
-    .fb-container { background: linear-gradient(145deg, #171e36, #1e293b); border: 1px solid rgba(16, 185, 129, 0.5); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; width: 100%; overflow: hidden; }
+    .fb-container { background: rgba(7, 24, 36, 0.9); border: 1px solid rgba(16, 185, 129, 0.5); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; width: 100%; overflow: hidden; }
     .fb-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .fb-title { font-weight: bold; color: #34d399; font-size: 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
     .fb-badge-avg { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
-    .fb-panel { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #475569; }
+    .fb-panel { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(16, 185, 129, 0.35); }
     .fb-panel.is-collapsed { display: none; }
-    .fb-prev-quote { background: #0f172a; border-left: 3px solid #fbbf24; padding: 8px 10px; border-radius: 6px; font-size: 12px; color: #cbd5e1; margin-bottom: 10px; line-height: 1.5; word-break: break-word; }
+    .fb-prev-quote { background: #020c1b; border-left: 3px solid #fbbf24; padding: 8px 10px; border-radius: 4px; font-size: 12px; color: #cbd5e1; margin-bottom: 10px; line-height: 1.5; word-break: break-word; }
     .fb-stars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 10px; width: 100%; }
-    .fb-star-btn { padding: 7px 2px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #94a3b8; font-size: 11px; font-weight: bold; cursor: pointer; text-align: center; line-height: 1.3; min-width: 0; }
+    .fb-star-btn { padding: 7px 2px; border-radius: 6px; border: 1px solid #334155; background: #020c1b; color: #94a3b8; font-size: 11px; font-weight: bold; cursor: pointer; text-align: center; line-height: 1.3; min-width: 0; }
     .fb-star-btn.active { background: rgba(251, 191, 36, 0.22); border-color: #fbbf24; color: #fde047; }
     .fb-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .fb-tag-chip { display: inline-flex; align-items: center; gap: 4px; background: #0f172a; border: 1px solid #475569; padding: 5px 8px; border-radius: 16px; font-size: 11px; color: #e2e8f0; cursor: pointer; margin-bottom: 0; }
+    .fb-tag-chip { display: inline-flex; align-items: center; gap: 4px; background: #020c1b; border: 1px solid #334155; padding: 5px 8px; border-radius: 16px; font-size: 11px; color: #e2e8f0; cursor: pointer; margin-bottom: 0; }
     .fb-tag-chip input { width: auto; margin: 0; }
     .fb-tag-chip:has(input:checked) { background: rgba(52, 211, 153, 0.2); border-color: #34d399; color: #6ee7b7; font-weight: bold; }
     .fb-history-list { margin-top: 10px; border-top: 1px solid #334155; padding-top: 8px; max-height: 130px; overflow-y: auto; }
-    .fb-history-item { background: #0f172a; border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; font-size: 11px; color: #cbd5e1; border-left: 3px solid #38bdf8; word-break: break-word; }
+    .fb-history-item { background: #020c1b; border-radius: 4px; padding: 6px 8px; margin-bottom: 6px; font-size: 11px; color: #cbd5e1; border-left: 3px solid #38bdf8; word-break: break-word; }
 
     /* ▼▼ 五角形レーダーチャート＆ダッシュボードUI ▼▼ */
     .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; align-items: center; }
     @media (max-width: 480px) { .dashboard-grid { grid-template-columns: 1fr; } }
-    .radar-wrap { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 10px; text-align: center; }
+    .radar-wrap { background: rgba(2, 12, 27, 0.9); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 8px; padding: 10px; text-align: center; }
     #radarCanvas { width: 100%; max-width: 260px; height: 240px; margin: auto; display: block; background: transparent; }
     .quick-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-    .metric-pill { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 6px; text-align: center; }
-    .metric-pill-label { font-size: 10px; color: #94a3b8; }
+    .metric-pill { background: rgba(2, 12, 27, 0.9); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 6px; padding: 8px 6px; text-align: center; }
+    .metric-pill-label { font-size: 10px; color: #7dd3fc; }
     .metric-pill-val { font-size: 13px; font-weight: bold; color: #fbbf24; margin-top: 2px; }
 
-    .sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 12px; background: #0f172a; padding: 4px; border-radius: 10px; border: 1px solid #334155; }
-    .sub-tab-btn { padding: 8px 2px; border: none; border-radius: 7px; background: transparent; color: #94a3b8; font-size: 11px; font-weight: bold; cursor: pointer; text-align: center; }
-    .sub-tab-btn.active { background: #38bdf8; color: #0f172a; }
+    .sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 12px; background: #020c1b; padding: 4px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .sub-tab-btn { padding: 8px 2px; border: none; border-radius: 6px; background: transparent; color: #7dd3fc; font-size: 11px; font-weight: bold; cursor: pointer; text-align: center; }
+    .sub-tab-btn.active { background: #38bdf8; color: #020813; }
 
-    .best-days-box { background: #0f172a; border: 1px solid #f59e0b; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+    .best-days-box { background: rgba(2, 12, 27, 0.9); border: 1px solid rgba(251, 191, 36, 0.55); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
     .best-days-title { font-size: 12px; font-weight: bold; color: #fbbf24; margin-bottom: 6px; }
-    .best-day-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: #1e293b; border-radius: 6px; margin-bottom: 5px; font-size: 12px; gap: 4px; }
-    .rank-banner { background: linear-gradient(135deg, #1e1b4b, #312e81); border: 2px solid #f59e0b; border-radius: 12px; padding: 12px; text-align: center; height: 100%; display: flex; flex-direction: column; justify-content: center; }
-    .rank-score { font-size: 32px; font-weight: bold; color: #fbbf24; }
-    .rank-label { font-size: 14px; font-weight: bold; color: #fff; margin-top: 4px; }
-    .go-sign-box { background: #0c192e; border: 1px solid #0284c7; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-    .action-row { padding: 8px 10px; border-radius: 8px; margin-top: 8px; font-size: 13px; line-height: 1.5; }
-    .action-best { background: #064e3b; border-left: 4px solid #10b981; color: #ecfdf5; }
-    .action-ng { background: #4c0519; border-left: 4px solid #f43f5e; color: #ffe4e6; }
+    .best-day-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: rgba(15, 23, 42, 0.85); border-radius: 6px; margin-bottom: 5px; font-size: 12px; gap: 4px; }
+    .rank-banner { background: linear-gradient(135deg, rgba(12, 34, 68, 0.95), rgba(30, 27, 75, 0.95)); border: 1px solid #38bdf8; border-radius: 8px; padding: 12px; text-align: center; height: 100%; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 0 16px rgba(56, 189, 248, 0.25); }
+    .rank-score { font-size: 32px; font-weight: bold; color: #fbbf24; text-shadow: 0 0 10px rgba(251, 191, 36, 0.6); }
+    .rank-label { font-size: 13px; font-weight: bold; color: #fff; margin-top: 4px; }
+    .go-sign-box { background: rgba(6, 20, 40, 0.9); border: 1px solid #0284c7; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+    .action-row { padding: 8px 10px; border-radius: 6px; margin-top: 8px; font-size: 13px; line-height: 1.5; }
+    .action-best { background: rgba(6, 78, 59, 0.75); border-left: 4px solid #10b981; color: #ecfdf5; }
+    .action-ng { background: rgba(76, 5, 25, 0.75); border-left: 4px solid #f43f5e; color: #ffe4e6; }
 
     .schedule-list { display: flex; flex-direction: column; gap: 8px; }
-    .schedule-item { background: #0f172a; border-left: 4px solid #38bdf8; border-radius: 8px; padding: 10px 12px; }
+    .schedule-item { background: rgba(2, 12, 27, 0.9); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 10px 12px; }
     .schedule-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 4px; }
     .schedule-time { font-size: 12px; font-weight: bold; color: #fbbf24; }
     .schedule-title { font-size: 13px; font-weight: bold; color: #38bdf8; }
     .schedule-detail { font-size: 13px; color: #e2e8f0; line-height: 1.55; }
-    .torisetsu-card { background: linear-gradient(145deg, #172033, #1e1b4b); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    .torisetsu-card { background: rgba(8, 22, 42, 0.92); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
     .torisetsu-badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .torisetsu-pill { background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: #7dd3fc; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 999px; }
-    .day-mode-banner { background: #0f172a; border: 1px solid #10b981; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 12px; }
+    .day-mode-banner { background: #020c1b; border: 1px solid #10b981; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; font-size: 12px; }
 
-    .luck-box { background: #0f172a; padding: 12px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #6366f1; }
-    .luck-box.total { border-left-color: #f59e0b; background: linear-gradient(145deg, #172554, #1e1b4b); }
-    .luck-box.env { border-left-color: #38bdf8; background: #0c192e; }
+    .luck-box { background: rgba(2, 12, 27, 0.88); padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #38bdf8; }
+    .luck-box.total { border-left-color: #f59e0b; background: linear-gradient(145deg, rgba(12, 34, 68, 0.9), rgba(20, 20, 56, 0.9)); }
+    .luck-box.env { border-left-color: #38bdf8; }
     .luck-box.love { border-left-color: #ec4899; }
     .luck-box.work { border-left-color: #3b82f6; }
     .luck-box.money { border-left-color: #eab308; }
     .luck-box.health { border-left-color: #10b981; }
-    .luck-box.namep { border-left-color: #a855f7; }
-    .luck-box.birthp { border-left-color: #06b6d4; }
-    .luck-box.fengshui { border-left-color: #14b8a6; }
-    .luck-box.profile-core { border-left-color: #f43f5e; background: #141a2e; }
-    .luck-box.gap-box { border-left-color: #fbbf24; background: linear-gradient(145deg, #1e1b4b, #172554); border: 1px solid rgba(251, 191, 36, 0.35); }
-    .luck-box.cover-box { border-left-color: #22c55e; background: #0f241e; }
-    .luck-box.name-detail { border-left-color: #c084fc; background: #1b142e; }
-    .luck-box.dir-detail { border-left-color: #34d399; background: #0d2224; }
+    .luck-box.profile-core { border-left-color: #f43f5e; }
+    .luck-box.gap-box { border-left-color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .luck-box.cover-box { border-left-color: #22c55e; }
+    .luck-box.name-detail { border-left-color: #c084fc; }
+    .luck-box.dir-detail { border-left-color: #34d399; }
     .luck-title { font-weight: bold; font-size: 13px; margin-bottom: 4px; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .star-badge { font-size: 11px; color: #fbbf24; background: #1e293b; padding: 2px 7px; border-radius: 6px; border: 1px solid #334155; white-space: nowrap; }
+    .star-badge { font-size: 11px; color: #fbbf24; background: #0f172a; padding: 2px 7px; border-radius: 6px; border: 1px solid #334155; white-space: nowrap; }
     .luck-text { font-size: 13px; line-height: 1.6; color: #e2e8f0; }
     .gokaku-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; font-size: 12px; }
-    .gokaku-cell { background: #0b1120; padding: 6px 8px; border-radius: 6px; border: 1px solid #334155; }
+    .gokaku-cell { background: #020813; padding: 6px 8px; border-radius: 6px; border: 1px solid #334155; }
     .bio-controls { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
     .bio-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
-    .bio-nav button { flex: 1; padding: 8px; background: #334155; color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
-    #bioCanvas { width: 100%; height: 210px; background: #0f172a; border-radius: 8px; touch-action: pan-y; }
+    .bio-nav button { flex: 1; padding: 8px; background: rgba(15, 23, 42, 0.9); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    #bioCanvas { width: 100%; height: 210px; background: rgba(2, 12, 27, 0.9); border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.25); touch-action: pan-y; }
     .legend { display: flex; justify-content: space-around; font-size: 11px; margin-top: 6px; font-weight: bold; }
-    .score-banner { text-align: center; background: linear-gradient(135deg, #831843, #4c1d95); padding: 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #f472b6; }
+    .score-banner { text-align: center; background: linear-gradient(135deg, #831843, #4c1d95); padding: 16px; border-radius: 8px; margin-bottom: 12px; border: 1px solid #f472b6; }
     .score-num { font-size: 36px; font-weight: bold; color: #fbcfe8; }
     .gps-badge { font-size: 11px; color: #38bdf8; margin-bottom: 8px; display: block; line-height: 1.4; }
   </style>
 </head>
 <body>
 
-  <!-- セキュリティロック画面（認証されるまでアプリ本体を完全に隠す） -->
+  <!-- セキュリティロック画面 -->
   <div id="authLockScreen">
     <div class="auth-box">
-      <div class="auth-title">🔒 J.A.R.V.I.S. セキュリティロック</div>
-      <div class="auth-sub">このアプリはパスコードで保護されています。<br>合言葉を入力してシステムを起動してください。</div>
+      <div class="auth-title">🔒 J.A.R.V.I.S. SECURITY HUD</div>
+      <div class="auth-sub">システムはパスコードで保護されています。<br>合言葉を入力してモニターを起動してください。</div>
       <input type="password" id="authPassInput" placeholder="パスコードを入力" onkeydown="if(event.key==='Enter') verifyAndUnlock()">
       <div id="authErrMsg" class="auth-err"></div>
       <button type="button" id="btnAuthUnlock" class="btn-roadmap" onclick="verifyAndUnlock()">🔓 ロック解除して起動</button>
     </div>
   </div>
 
-  <!-- アプリ本体（認証後に表示） -->
+  <!-- アプリ本体 -->
   <div id="appMainWrapper" style="display:none;">
-    <button type="button" class="lock-top-btn" onclick="lockApp()">🔒 ロック</button>
-    <h2>🔮 総合運命＆J.A.R.V.I.S.サポートAI</h2>
+    <button type="button" class="lock-top-btn" onclick="lockApp()">🔒 LOCK</button>
+    <h2>⚡ J.A.R.V.I.S. 運命HUDモニター</h2>
 
-    <!-- J.A.R.V.I.S. 音声スキャン＆サポートHUD -->
+    <!-- アイアンマン風 J.A.R.V.I.S. HUD パネル -->
     <section class="jarvis-hud">
-      <div class="jarvis-top">
-        <button type="button" id="btnJarvisStart" class="jarvis-core-btn" onclick="startJarvisVoiceScan()">
-          🔵 J.A.R.V.I.S. 起動（音声スキャン）
-        </button>
-        <label style="display:flex; align-items:center; gap:4px; margin:0; font-size:11px; color:#7dd3fc; cursor:pointer;">
-          <input type="checkbox" id="jarvisVoiceMute" style="width:auto; margin:0;"> 音声OFF
-        </label>
+      <div class="jarvis-header-row">
+        <div class="arc-reactor" id="arcReactor" onclick="startJarvisVoiceScan()" title="タップして音声スキャン開始">
+          <div class="arc-ring-outer"></div>
+          <div class="arc-ring-inner"></div>
+          <div class="arc-core"></div>
+        </div>
+        <div class="jarvis-controls">
+          <div class="jarvis-status-tag">
+            <span id="jarvisSysState">SYS: ONLINE // STANDBY</span>
+            <label style="display:inline-flex; align-items:center; gap:4px; margin:0; font-size:10px; color:#7dd3fc; cursor:pointer;">
+              <input type="checkbox" id="jarvisVoiceMute" style="width:auto; margin:0;"> 消音
+            </label>
+          </div>
+          <div class="jarvis-btn-row">
+            <button type="button" id="btnJarvisStart" class="jarvis-core-btn" onclick="startJarvisVoiceScan()">🎙️ 音声スキャン＆鑑定</button>
+            <button type="button" class="jarvis-mini-btn" onclick="replayJarvisVoice()">🔊 読み上げ</button>
+            <button type="button" class="jarvis-mini-btn" onclick="stopJarvisVoice()">⏹️ 停止</button>
+          </div>
+          <div class="voice-wave" id="voiceWave">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span style="width:auto; background:none; font-size:10px; color:#7dd3fc; margin-left:4px;" id="jarvisWaveLabel">AUDIO SENSOR READY</span>
+          </div>
+        </div>
       </div>
       <div id="jarvisMessage" class="jarvis-log">
-        [STANDBY] 起動ボタンを押して、今の気分や予定を一言お話しください。声のトーンと内容を鑑定に反映します。
+        [J.A.R.V.I.S.] 起動しました。アークリアクターまたは「音声スキャン」を押して、今の気分や予定を一言お話しください。
       </div>
       <div class="jarvis-meta">
         <span id="jarvisVoiceText">🎙️ 収集音声：未取得</span>
@@ -224,21 +382,18 @@
     </section>
 
     <div class="tabs">
-      <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">🌌 総合＆地域ニュース</button>
-      <button class="tab-btn" id="tabCompat" onclick="switchTab('compat')">💕 相性占い</button>
-      <button class="tab-btn" id="tabRoadmap" onclick="switchTab('roadmap')">🧭 未来の道しるべ</button>
+      <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">🌌 総合＆地域HUD</button>
+      <button class="tab-btn" id="tabCompat" onclick="switchTab('compat')">💕 相性解析</button>
+      <button class="tab-btn" id="tabRoadmap" onclick="switchTab('roadmap')">🧭 未来戦略</button>
     </div>
 
     <!-- タブ1 -->
     <div id="viewAll">
-      <!-- コンパクト個人カルテ（デフォルト折りたたみ） -->
       <section id="karte-section" class="karte-container">
         <div class="karte-toolbar">
           <div class="karte-select-wrap">
             <label for="karte-selector">📋 カルテ：</label>
-            <select id="karte-selector" class="karte-select">
-              <option value="">-- 同期中... --</option>
-            </select>
+            <select id="karte-selector" class="karte-select"><option value="">-- 同期中... --</option></select>
           </div>
           <div class="karte-actions">
             <button type="button" id="btn-karte-sync" class="karte-btn karte-btn-sub">🔄</button>
@@ -249,32 +404,17 @@
 
         <div id="karte-detail-panel" class="karte-panel is-collapsed">
           <div class="row">
-            <div>
-              <label for="karte-name">お名前（漢字・スペース区切り）</label>
-              <input type="text" id="karte-name" placeholder="例：嘉数 久史">
-            </div>
-            <div>
-              <label for="karte-birth">生年月日</label>
-              <input type="date" id="karte-birth" value="1981-03-21">
-            </div>
+            <div><label for="karte-name">お名前（漢字・スペース区切り）</label><input type="text" id="karte-name" placeholder="例：嘉数 久史"></div>
+            <div><label for="karte-birth">生年月日</label><input type="date" id="karte-birth" value="1981-03-21"></div>
           </div>
           <div class="row">
             <div>
               <label for="karte-blood">血液型</label>
-              <select id="karte-blood">
-                <option value="A">A型</option>
-                <option value="B">B型</option>
-                <option value="O">O型</option>
-                <option value="AB">AB型</option>
-              </select>
+              <select id="karte-blood"><option value="A">A型</option><option value="B">B型</option><option value="O">O型</option><option value="AB">AB型</option></select>
             </div>
             <div>
               <label for="karte-gender">性別</label>
-              <select id="karte-gender">
-                <option value="male">男性</option>
-                <option value="female">女性</option>
-                <option value="other">その他</option>
-              </select>
+              <select id="karte-gender"><option value="male">男性</option><option value="female">女性</option><option value="other">その他</option></select>
             </div>
           </div>
           <div class="row">
@@ -323,16 +463,11 @@
         </div>
       </section>
 
-      <!-- コンパクト日次フィードバックバー（デフォルト折りたたみ） -->
       <section id="feedback-section" class="fb-container">
         <div class="fb-header">
-          <div class="fb-title">
-            <span>🎯 昨日の的中学習</span>
-            <span id="fb-avg-badge" class="fb-badge-avg">同期中...</span>
-          </div>
+          <div class="fb-title"><span>🎯 昨日の的中学習</span><span id="fb-avg-badge" class="fb-badge-avg">同期中...</span></div>
           <button type="button" id="btn-fb-toggle" class="karte-btn karte-btn-sub">記録する ▼</button>
         </div>
-
         <div id="fb-detail-panel" class="fb-panel is-collapsed">
           <div id="fb-prev-advice-box" class="fb-prev-quote" style="display:none;"></div>
           <label for="fb-target-date">振り返り対象日</label>
@@ -361,10 +496,9 @@
         </div>
       </section>
 
-      <!-- 鑑定実行パネル -->
       <div class="card">
-        <div class="section-title">🔮 鑑定条件の設定</div>
-        <span class="gps-badge" id="gpsStatus">📍 現在地の天気・地域ニュース連携：位置情報取得中...</span>
+        <div class="section-title">🔮 TARGET PARAMETERS // 鑑定条件</div>
+        <span class="gps-badge" id="gpsStatus">📍 GPS連動：位置情報取得中...</span>
         <input type="hidden" id="name">
         <input type="hidden" id="birthday" value="1981-03-21">
         <input type="hidden" id="blood" value="A">
@@ -384,38 +518,28 @@
           </div>
         </div>
         <input type="hidden" id="targetTime">
-        <button class="btn-main" id="btnRunAll" onclick="executeAllFortune()">✨ 五角形チャート＆全占術でAI統合鑑定</button>
+        <button class="btn-main" id="btnRunAll" onclick="executeAllFortune()">⚡ 全占術×HUD統合スキャンを実行</button>
       </div>
 
-      <!-- 鑑定結果ダッシュボード -->
       <div id="allResultArea" style="display:none;">
         <div class="card">
-          <div class="section-title">🌟 現在の運命バランス（<span id="dispDateTime"></span>）</div>
+          <div class="section-title">🌟 STATUS MONITOR（<span id="dispDateTime"></span>）</div>
           <div class="dashboard-grid">
             <div class="rank-banner" id="rankBannerBox">
-              <div style="font-size:11px; color:#cbd5e1;">総合運命スコア</div>
+              <div style="font-size:11px; color:#7dd3fc;">総合運命スコア</div>
               <div class="rank-score" id="dispOverallScore">--点</div>
               <div class="rank-label" id="dispOverallRank">算出中...</div>
             </div>
             <div class="radar-wrap">
-              <div style="font-size:11px; color:#38bdf8; font-weight:bold; margin-bottom:2px;">⬠ 5大運勢バランス（五角形）</div>
+              <div style="font-size:11px; color:#38bdf8; font-weight:bold; margin-bottom:2px;">⬠ 5大運勢バランス</div>
               <canvas id="radarCanvas" width="260" height="240"></canvas>
             </div>
           </div>
 
           <div class="quick-metrics">
-            <div class="metric-pill">
-              <div class="metric-pill-label">🎰 勝負・宝くじ指数</div>
-              <div class="metric-pill-val" id="dispGamblePct">--%</div>
-            </div>
-            <div class="metric-pill">
-              <div class="metric-pill-label">🔢 ラッキーナンバー</div>
-              <div class="metric-pill-val" id="dispLuckyNum">-</div>
-            </div>
-            <div class="metric-pill">
-              <div class="metric-pill-label">🧭 本日の吉方位</div>
-              <div class="metric-pill-val" id="dispLuckyDir">-</div>
-            </div>
+            <div class="metric-pill"><div class="metric-pill-label">🎰 勝負指数</div><div class="metric-pill-val" id="dispGamblePct">--%</div></div>
+            <div class="metric-pill"><div class="metric-pill-label">🔢 ラッキー数</div><div class="metric-pill-val" id="dispLuckyNum">-</div></div>
+            <div class="metric-pill"><div class="metric-pill-label">🧭 吉方位</div><div class="metric-pill-val" id="dispLuckyDir">-</div></div>
           </div>
 
           <div class="sub-tabs">
@@ -427,25 +551,20 @@
 
           <div id="subViewMain"><div id="allLuckContainer">AIが鑑定中...</div></div>
           <div id="subViewTime" style="display:none;"><div id="timeScheduleContainer">最適スケジュールを構築中...</div></div>
-          <div id="subViewEnv" style="display:none;">
-            <div id="envDataContainer"></div>
-            <div id="envSynchroBox" style="margin-top:10px;"></div>
-          </div>
+          <div id="subViewEnv" style="display:none;"><div id="envDataContainer"></div><div id="envSynchroBox" style="margin-top:10px;"></div></div>
           <div id="subViewDetail" style="display:none;">
-            <div class="result-item" style="background:#0f172a; padding:10px; border-radius:8px; margin-bottom:10px;">
+            <div class="result-item" style="background:#020c1b; padding:10px; border-radius:6px; margin-bottom:10px;">
               <strong>☯️ 周易（六十四卦）：</strong><span id="resIChingName" style="color:#38bdf8; font-weight:bold;"></span>
               <div style="font-size:12px; color:#cbd5e1; margin-top:4px;" id="resIChingMeaning"></div>
             </div>
             <div id="torisetsuContainer"></div>
             <div id="coreProfileContainer"></div>
-            <div id="staticResults"></div>
           </div>
         </div>
       </div>
 
-      <!-- 運勢バイオリズム -->
       <div class="card">
-        <div class="section-title">📈 運勢バイオリズム（恋愛・仕事・金運の波）</div>
+        <div class="section-title">📈 BIORHYTHM WAVE // 運勢波動</div>
         <div class="bio-controls">
           <div>
             <button type="button" class="btn-sub active-mode" id="bioModeDay" onclick="setBioMode('day')">日毎</button>
@@ -466,7 +585,7 @@
           <button type="button" onclick="resetBioOffset(); updateBioChart();">基準日</button>
           <button type="button" onclick="shiftBio(1)">未来 ▶</button>
         </div>
-        <div class="best-days-box" id="bestDaysBox">
+        <div class="best-days-box">
           <div class="best-days-title">🏆 今月の最強開運日ベスト3</div>
           <div id="bestDaysList">算出中...</div>
         </div>
@@ -476,34 +595,20 @@
     <!-- タブ2：相性占い -->
     <div id="viewCompat" style="display:none;">
       <div class="card">
-        <div class="section-title">💕 全占術クロス相性占い</div>
+        <div class="section-title">💕 SYNC ANALYSIS // 全占術クロス相性</div>
         <div class="compat-karte-box">
           <div class="row">
-            <div>
-              <label for="compat-my-karte">👤 自分のカルテ</label>
-              <select id="compat-my-karte"><option value="">-- 現在の入力値 --</option></select>
-            </div>
-            <div>
-              <label for="compat-partner-karte">💞 お相手のカルテ</label>
-              <select id="compat-partner-karte"><option value="">-- 手入力 --</option></select>
-            </div>
+            <div><label for="compat-my-karte">👤 自分のカルテ</label><select id="compat-my-karte"><option value="">-- 現在の入力値 --</option></select></div>
+            <div><label for="compat-partner-karte">💞 お相手のカルテ</label><select id="compat-partner-karte"><option value="">-- 手入力 --</option></select></div>
           </div>
         </div>
         <label>お相手の名前（漢字・スペース区切り）</label>
         <input type="text" id="partnerName" placeholder="例：山田 花子" oninput="saveProfile()">
         <div class="row">
-          <div>
-            <label>お相手の生年月日</label>
-            <input type="date" id="partnerBirthday" value="1985-05-15" onchange="saveProfile()">
-          </div>
+          <div><label>お相手の生年月日</label><input type="date" id="partnerBirthday" value="1985-05-15" onchange="saveProfile()"></div>
           <div>
             <label>お相手の血液型</label>
-            <select id="partnerBlood" onchange="saveProfile()">
-              <option value="A">A型</option>
-              <option value="B">B型</option>
-              <option value="O">O型</option>
-              <option value="AB">AB型</option>
-            </select>
+            <select id="partnerBlood" onchange="saveProfile()"><option value="A">A型</option><option value="B">B型</option><option value="O">O型</option><option value="AB">AB型</option></select>
           </div>
         </div>
         <label>占いたい関係性</label>
@@ -525,16 +630,16 @@
       </div>
     </div>
 
-    <!-- タブ3：過去ログ学習AI「未来の道しるべ」 -->
+    <!-- タブ3：未来の道しるべ -->
     <div id="viewRoadmap" style="display:none;">
       <div class="card">
-        <div class="section-title">🧭 過去ログ学習AI × 未来への道しるべ</div>
+        <div class="section-title">🧭 STRATEGY AI // 未来への道しるべ</div>
         <p style="font-size:12px; color:#cbd5e1; line-height:1.6; margin:0 0 10px 0;">
-          蓄積された<strong>過去の的中データ・行動メモ</strong>と<strong>個人カルテ</strong>をAIが分析し、勝ちパターンと30日間の行動ロードマップを導き出します。
+          蓄積された<strong>過去の的中ログ</strong>と<strong>個人カルテ</strong>をAIが分析し、勝ちパターンと30日間の行動ロードマップを導き出します。
         </p>
         <label for="roadmapFocus">今もっとも相談したい未来テーマ（任意）</label>
         <textarea id="roadmapFocus" rows="2" placeholder="例：独立のタイミングを見極めたい／良縁を引き寄せる行動"></textarea>
-        <button class="btn-roadmap" onclick="executeFutureRoadmap()">🧠 過去ログ×カルテから未来の道しるべを生成</button>
+        <button class="btn-roadmap" onclick="executeFutureRoadmap()">🧠 過去ログ×カルテから未来戦略を生成</button>
       </div>
       <div id="roadmapResultArea" class="card" style="display:none;">
         <div class="section-title">🌟 AI未来戦略レポート（学習ログ <span id="roadmapLogCount">0</span>件反映）</div>
@@ -547,11 +652,10 @@
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbynhr-mYks0F5HlGPN54KdH-fVSmW6VW1Y-RddjWou7uWlDbOsP9b1BDTm-rU6uKc-3/exec";
     const PASSCODE_STORAGE_KEY = "uranai_passcode_v1";
     let userLat = null, userLon = null, bioMode = 'day', bioShift = 0, appInitialized = false;
+    let lastJarvisSpeech = "システムは正常に稼働しています。アークリアクターを押して音声スキャンを実行するか、鑑定ボタンを押してください。";
 
-    // ▼▼ セキュリティ認証モジュール ▼▼
-    function getSavedPasscode() {
-      return localStorage.getItem(PASSCODE_STORAGE_KEY) || "";
-    }
+    // ▼▼ セキュリティ認証 ▼▼
+    function getSavedPasscode() { return localStorage.getItem(PASSCODE_STORAGE_KEY) || ""; }
 
     async function postToGas(bodyObj) {
       const payload = Object.assign({}, bodyObj, { passcode: getSavedPasscode() });
@@ -570,25 +674,15 @@
       const btnEl = document.getElementById("btnAuthUnlock");
       const code = (autoCode !== null ? autoCode : inputEl.value).trim();
       if (!code) { errEl.innerText = "パスコードを入力してください"; return; }
-
-      btnEl.disabled = true;
-      btnEl.innerText = "認証中...";
-      errEl.innerText = "";
-
+      btnEl.disabled = true; btnEl.innerText = "認証中..."; errEl.innerText = "";
       try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "verifyAuth", passcode: code })
-        });
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", body: JSON.stringify({ action: "verifyAuth", passcode: code }) });
         const json = await res.json();
         if (json && json.status === "ok") {
           localStorage.setItem(PASSCODE_STORAGE_KEY, code);
           document.getElementById("authLockScreen").style.display = "none";
           document.getElementById("appMainWrapper").style.display = "block";
-          if (!appInitialized) {
-            appInitialized = true;
-            await initAppAfterAuth();
-          }
+          if (!appInitialized) { appInitialized = true; await initAppAfterAuth(); }
         } else {
           localStorage.removeItem(PASSCODE_STORAGE_KEY);
           errEl.innerText = "❌ パスコードが違います";
@@ -596,12 +690,12 @@
       } catch (e) {
         errEl.innerText = "⚠️ 通信エラー。GASのデプロイを確認してください";
       } finally {
-        btnEl.disabled = false;
-        btnEl.innerText = "🔓 ロック解除して起動";
+        btnEl.disabled = false; btnEl.innerText = "🔓 ロック解除して起動";
       }
     }
 
     function lockApp(msg = "") {
+      stopJarvisVoice();
       localStorage.removeItem(PASSCODE_STORAGE_KEY);
       document.getElementById("authPassInput").value = "";
       document.getElementById("authErrMsg").innerText = msg;
@@ -609,11 +703,12 @@
       document.getElementById("authLockScreen").style.display = "flex";
     }
 
-    // ▼▼ J.A.R.V.I.S. 音声収集・活力解析・音声応答モジュール ▼▼
+    // ▼▼ J.A.R.V.I.S. 音声出力＆スキャンモジュール ▼▼
     let jarvisVoiceContext = { transcript: "", energyScore: null, conditionLabel: "未計測", capturedAt: null };
 
     function jarvisSpeak(text) {
-      document.getElementById("jarvisMessage").innerText = text;
+      lastJarvisSpeech = text;
+      document.getElementById("jarvisMessage").innerText = `[J.A.R.V.I.S.] ${text}`;
       if (document.getElementById("jarvisVoiceMute")?.checked) return;
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
@@ -621,20 +716,41 @@
       uttr.lang = "ja-JP";
       uttr.rate = 1.05;
       uttr.pitch = 0.85;
+      uttr.onstart = () => {
+        document.getElementById("jarvisSysState").innerText = "SYS: SPEAKING...";
+        document.getElementById("voiceWave").classList.add("active");
+      };
+      uttr.onend = () => {
+        document.getElementById("jarvisSysState").innerText = "SYS: ONLINE // STANDBY";
+        document.getElementById("voiceWave").classList.remove("active");
+      };
       window.speechSynthesis.speak(uttr);
+    }
+
+    function replayJarvisVoice() { jarvisSpeak(lastJarvisSpeech); }
+    function stopJarvisVoice() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      document.getElementById("jarvisSysState").innerText = "SYS: ONLINE // STANDBY";
+      document.getElementById("voiceWave").classList.remove("active");
     }
 
     async function startJarvisVoiceScan() {
       const btn = document.getElementById("btnJarvisStart");
+      const reactor = document.getElementById("arcReactor");
+      const wave = document.getElementById("voiceWave");
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
       if (!SpeechRec) {
-        jarvisSpeak("お使いのブラウザは音声認識に未対応です。通常の鑑定ボタンをご利用ください。");
+        jarvisSpeak("このブラウザは音声認識に未対応です。ChromeでGitHub PagesのURLから開いてご利用ください。");
         return;
       }
 
+      stopJarvisVoice();
       const userName = (document.getElementById("name").value || "マスター").split(/\s+/)[0];
-      btn.classList.add("listening");
-      btn.innerText = "🔴 音声スキャン中... お話しください";
+      btn.classList.add("listening"); reactor.classList.add("listening"); wave.classList.add("active");
+      btn.innerText = "🔴 集音中... お話しください";
+      document.getElementById("jarvisSysState").innerText = "SYS: LISTENING AUDIO...";
+      document.getElementById("jarvisWaveLabel").innerText = "RECORDING VOICE...";
       document.getElementById("jarvisMessage").innerText = `[SCANNING] ${userName}様、今の気分やこれからの予定をお話しください...`;
 
       let audioStream = null, audioCtx = null, energySamples = [], meterTimer = null;
@@ -654,26 +770,22 @@
       } catch (e) {}
 
       const rec = new SpeechRec();
-      rec.lang = "ja-JP";
-      rec.interimResults = false;
-      rec.maxAlternatives = 1;
+      rec.lang = "ja-JP"; rec.interimResults = false; rec.maxAlternatives = 1;
 
       const stopAudioMeter = () => {
         if (meterTimer) clearInterval(meterTimer);
         if (audioStream) audioStream.getTracks().forEach(t => t.stop());
         if (audioCtx) audioCtx.close();
-        btn.classList.remove("listening");
-        btn.innerText = "🔵 J.A.R.V.I.S. 起動（音声スキャン）";
+        btn.classList.remove("listening"); reactor.classList.remove("listening"); wave.classList.remove("active");
+        btn.innerText = "🎙️ 音声スキャン＆鑑定";
+        document.getElementById("jarvisWaveLabel").innerText = "AUDIO SENSOR READY";
       };
 
       rec.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
-        const avgVol = energySamples.length > 0
-          ? energySamples.reduce((a, b) => a + b, 0) / energySamples.length : 30;
+        const avgVol = energySamples.length > 0 ? energySamples.reduce((a, b) => a + b, 0) / energySamples.length : 30;
         const energyScore = Math.min(100, Math.max(10, Math.round(avgVol * 2.2)));
-        const conditionLabel = energyScore >= 65 ? "高活性・攻め向き"
-                             : energyScore >= 35 ? "安定・通常モード"
-                             : "低エネルギー・休息推奨";
+        const conditionLabel = energyScore >= 65 ? "高活性・攻め向き" : energyScore >= 35 ? "安定・通常モード" : "低エネルギー・休息推奨";
 
         jarvisVoiceContext = { transcript, energyScore, conditionLabel, capturedAt: new Date().toLocaleTimeString("ja-JP") };
         document.getElementById("jarvisVoiceText").innerText = `🎙️「${transcript}」`;
@@ -686,20 +798,18 @@
 
       rec.onerror = () => {
         stopAudioMeter();
-        jarvisSpeak("音声をうまく聞き取れませんでした。もう一度ボタンを押してお話しください。");
+        jarvisSpeak("音声を聞き取れませんでした。マイクが許可されているか確認し、もう一度お試しください。");
       };
-
       rec.start();
     }
 
-    // ▼▼ 五角形レーダーチャート描画関数 ▼▼
+    // ▼▼ 五角形レーダーチャート ▼▼
     function drawPentagonRadar(scores) {
       const canvas = document.getElementById('radarCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
-
       const cx = w / 2, cy = h / 2 + 6, radius = 78;
       const labels = [
         { text: "総合", val: Number(scores.total) || 80 },
@@ -708,50 +818,44 @@
         { text: "健康", val: Number(scores.health) || 80 },
         { text: "恋愛", val: Number(scores.love) || 75 }
       ];
-      const count = 5;
-
       for (let level = 1; level <= 5; level++) {
         const r = (radius / 5) * level;
         ctx.beginPath();
-        for (let i = 0; i < count; i++) {
-          const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+        for (let i = 0; i < 5; i++) {
+          const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
           const x = cx + r * Math.cos(angle), y = cy + r * Math.sin(angle);
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.closePath();
-        ctx.strokeStyle = level === 5 ? "#475569" : "#1e293b";
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        ctx.strokeStyle = level === 5 ? "#38bdf8" : "rgba(56, 189, 248, 0.25)";
+        ctx.lineWidth = 1; ctx.stroke();
       }
-
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+      for (let i = 0; i < 5; i++) {
+        const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
         ctx.beginPath(); ctx.moveTo(cx, cy);
         ctx.lineTo(cx + radius * Math.cos(angle), cy + radius * Math.sin(angle));
-        ctx.strokeStyle = "#334155"; ctx.stroke();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.25)"; ctx.stroke();
       }
-
       ctx.beginPath();
       const pts = [];
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+      for (let i = 0; i < 5; i++) {
+        const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
         const ratio = Math.min(100, Math.max(10, labels[i].val)) / 100;
         const x = cx + radius * ratio * Math.cos(angle), y = cy + radius * ratio * Math.sin(angle);
         pts.push({ x, y });
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.closePath();
-      ctx.fillStyle = "rgba(56, 189, 248, 0.28)"; ctx.fill();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.32)"; ctx.fill();
       ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5; ctx.stroke();
-
       ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < 5; i++) {
         ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 4, 0, Math.PI * 2);
         ctx.fillStyle = "#fbbf24"; ctx.fill();
-        const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+        const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
         const lx = cx + (radius + 24) * Math.cos(angle), ly = cy + (radius + 20) * Math.sin(angle);
-        ctx.fillStyle = "#f8fafc"; ctx.fillText(`${labels[i].text}`, lx, ly - 6);
-        ctx.fillStyle = "#fbbf24"; ctx.fillText(`${labels[i].val}`, lx, ly + 7);
+        ctx.fillStyle = "#e0f2fe"; ctx.fillText(labels[i].text, lx, ly - 6);
+        ctx.fillStyle = "#fbbf24"; ctx.fillText(labels[i].val, lx, ly + 7);
       }
     }
 
@@ -834,7 +938,6 @@
       selector.innerHTML = '<option value="">-- 新規 / 未選択 --</option>';
       compatMySel.innerHTML = '<option value="">-- 現在の入力値 --</option>';
       compatPartnerSel.innerHTML = '<option value="">-- 手入力 --</option>';
-
       list.forEach(item => {
         const text = `👤 ${item.name || "名称未設定"}${item.birth ? ` (${item.birth})` : ""}`;
         [selector, compatMySel, compatPartnerSel].forEach(sel => {
@@ -842,13 +945,9 @@
           opt.value = item.id; opt.textContent = text; sel.appendChild(opt);
         });
       });
-
       const targetId = selectIdAfter || localStorage.getItem(ACTIVE_KARTE_KEY);
       const found = list.find(k => k.id === targetId) || list[0];
-      if (found) {
-        selector.value = found.id; compatMySel.value = found.id;
-        applyKarteToForm(found);
-      }
+      if (found) { selector.value = found.id; compatMySel.value = found.id; applyKarteToForm(found); }
     }
 
     function collectKarteFormData() {
@@ -862,8 +961,7 @@
         loveStatus: document.getElementById("karte-love-status").value,
         jobType: document.getElementById("karte-job-type").value,
         jobDetail: document.getElementById("karte-job-detail").value.trim(),
-        wishes: wishes,
-        freeMemo: document.getElementById("karte-free-memo").value.trim(),
+        wishes: wishes, freeMemo: document.getElementById("karte-free-memo").value.trim(),
         updatedAt: Date.now()
       };
     }
@@ -891,7 +989,6 @@
     }
 
     window.getActiveKarte = () => collectKarteFormData();
-
     function showKarteStatus(msg) {
       const el = document.getElementById("karte-status-msg");
       el.textContent = msg;
@@ -899,83 +996,62 @@
     }
 
     function initKarteEvents() {
-      document.getElementById("karte-selector").addEventListener("change", (e) => {
-        applyKarteToForm(cachedKarteList.find(k => k.id === e.target.value) || null);
-      });
+      document.getElementById("karte-selector").addEventListener("change", (e) => applyKarteToForm(cachedKarteList.find(k => k.id === e.target.value) || null));
       document.getElementById("compat-my-karte").addEventListener("change", (e) => {
-        const target = cachedKarteList.find(k => k.id === e.target.value);
-        if (target) {
-          document.getElementById("name").value = target.name || "";
-          document.getElementById("birthday").value = target.birth || "1981-03-21";
-          document.getElementById("blood").value = target.blood || "A";
-        }
+        const t = cachedKarteList.find(k => k.id === e.target.value);
+        if (t) { document.getElementById("name").value = t.name || ""; document.getElementById("birthday").value = t.birth || "1981-03-21"; document.getElementById("blood").value = t.blood || "A"; }
       });
       document.getElementById("compat-partner-karte").addEventListener("change", (e) => {
-        const target = cachedKarteList.find(k => k.id === e.target.value);
-        if (target) {
-          document.getElementById("partnerName").value = target.name || "";
-          document.getElementById("partnerBirthday").value = target.birth || "1985-05-15";
-          document.getElementById("partnerBlood").value = target.blood || "A";
-        }
+        const t = cachedKarteList.find(k => k.id === e.target.value);
+        if (t) { document.getElementById("partnerName").value = t.name || ""; document.getElementById("partnerBirthday").value = t.birth || "1985-05-15"; document.getElementById("partnerBlood").value = t.blood || "A"; }
       });
       document.getElementById("btn-karte-sync").addEventListener("click", () => syncKartesWithCloud(currentKarteId));
       document.getElementById("btn-karte-new").addEventListener("click", () => {
-        document.getElementById("karte-selector").value = "";
-        applyKarteToForm(null);
+        document.getElementById("karte-selector").value = ""; applyKarteToForm(null);
         document.getElementById("karte-detail-panel").classList.remove("is-collapsed");
         document.getElementById("btn-karte-toggle").textContent = "閉じる ▲";
       });
       document.getElementById("btn-karte-toggle").addEventListener("click", (e) => {
-        const isCollapsed = document.getElementById("karte-detail-panel").classList.toggle("is-collapsed");
-        e.target.textContent = isCollapsed ? "編集 ▼" : "閉じる ▲";
+        const c = document.getElementById("karte-detail-panel").classList.toggle("is-collapsed");
+        e.target.textContent = c ? "編集 ▼" : "閉じる ▲";
       });
       document.getElementById("btn-karte-save").addEventListener("click", async () => {
         const data = collectKarteFormData();
         if (!data.name) return alert("お名前を入力してください");
-        showKarteStatus("☁️ 保存中...");
-        await saveLocalKarte(data);
+        showKarteStatus("☁️ 保存中..."); await saveLocalKarte(data);
         try {
           const json = await postToGas({ action: "saveKarte", karte: data });
           if (json && Array.isArray(json.kartes)) {
-            cachedKarteList = json.kartes;
-            await replaceLocalKartes(json.kartes);
-            renderKarteDropdowns(json.kartes, data.id);
-            showKarteStatus("✅ 保存完了");
+            cachedKarteList = json.kartes; await replaceLocalKartes(json.kartes);
+            renderKarteDropdowns(json.kartes, data.id); showKarteStatus("✅ 保存完了");
           }
         } catch (e) { showKarteStatus("⚠️ ローカルのみ保存"); }
       });
       document.getElementById("btn-karte-delete").addEventListener("click", async () => {
         if (!currentKarteId || !confirm("削除しますか？")) return;
-        const targetId = currentKarteId;
-        await deleteLocalKarte(targetId);
+        const targetId = currentKarteId; await deleteLocalKarte(targetId);
         try {
           const json = await postToGas({ action: "deleteKarte", id: targetId });
-          if (json && Array.isArray(json.kartes)) {
-            cachedKarteList = json.kartes;
-            await replaceLocalKartes(json.kartes);
-            renderKarteDropdowns(json.kartes, null);
-          }
+          if (json && Array.isArray(json.kartes)) { cachedKarteList = json.kartes; await replaceLocalKartes(json.kartes); renderKarteDropdowns(json.kartes, null); }
         } catch (e) {}
       });
     }
 
-    // ▼▼ 日次フィードバック＆学習モジュール ▼▼
+    // ▼▼ 日次フィードバック ▼▼
     let selectedAccuracyScore = 3;
     const PREV_ADVICE_STORAGE_KEY = "uranai_last_advice_cache_v1";
 
     function initFeedbackModule() {
-      const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
-      document.getElementById("fb-target-date").value = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
-
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      document.getElementById("fb-target-date").value = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
       document.getElementById("btn-fb-toggle").addEventListener("click", (e) => {
-        const isCollapsed = document.getElementById("fb-detail-panel").classList.toggle("is-collapsed");
-        e.target.textContent = isCollapsed ? "記録する ▼" : "閉じる ▲";
+        const c = document.getElementById("fb-detail-panel").classList.toggle("is-collapsed");
+        e.target.textContent = c ? "記録する ▼" : "閉じる ▲";
       });
       document.querySelectorAll("#fb-star-group .fb-star-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll("#fb-star-group .fb-star-btn").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          selectedAccuracyScore = Number(btn.dataset.val);
+          btn.classList.add("active"); selectedAccuracyScore = Number(btn.dataset.val);
         });
       });
       document.getElementById("btn-fb-save").addEventListener("click", async () => {
@@ -984,29 +1060,15 @@
         const actualEvent = document.getElementById("fb-actual-event").value.trim();
         const tags = Array.from(document.querySelectorAll('#fb-tags-group input[type="checkbox"]:checked')).map(cb => cb.value);
         if (!targetDate) return alert("対象日を選択してください");
-
-        const fbPayload = {
-          id: "fb_" + Date.now(), karteId: activeKarte.id || "default",
-          userName: activeKarte.name || document.getElementById("name").value || "",
-          targetDate, accuracyScore: selectedAccuracyScore, tags, actualEvent,
-          aiPrevAdvice: getCachedPrevAdvice(targetDate) || ""
-        };
+        const fbPayload = { id: "fb_" + Date.now(), karteId: activeKarte.id || "default", userName: activeKarte.name || document.getElementById("name").value || "", targetDate, accuracyScore: selectedAccuracyScore, tags, actualEvent, aiPrevAdvice: getCachedPrevAdvice(targetDate) || "" };
         const statusEl = document.getElementById("fb-status-msg");
         statusEl.textContent = "☁️ 保存中...";
         try {
           const json = await postToGas({ action: "saveDailyFeedback", feedback: fbPayload });
-          if (json && Array.isArray(json.feedbacks)) {
-            renderFeedbackHistory(json.feedbacks);
-            statusEl.textContent = "✅ 学習完了";
-            document.getElementById("fb-actual-event").value = "";
-          }
+          if (json && Array.isArray(json.feedbacks)) { renderFeedbackHistory(json.feedbacks); statusEl.textContent = "✅ 学習完了"; document.getElementById("fb-actual-event").value = ""; }
         } catch (e) { statusEl.textContent = "⚠️ 通信エラー"; }
       });
-
-      window.addEventListener("karteChanged", (e) => {
-        loadDailyFeedbacks(e.detail?.id || "default");
-        updatePrevAdvicePreview();
-      });
+      window.addEventListener("karteChanged", (e) => { loadDailyFeedbacks(e.detail?.id || "default"); updatePrevAdvicePreview(); });
     }
 
     async function loadDailyFeedbacks(karteId) {
@@ -1018,47 +1080,28 @@
     }
 
     function renderFeedbackHistory(list) {
-      const badge = document.getElementById("fb-avg-badge");
-      const container = document.getElementById("fb-history-list");
+      const badge = document.getElementById("fb-avg-badge"), container = document.getElementById("fb-history-list");
       if (!list || list.length === 0) { badge.textContent = "学習ログ 0件"; container.style.display = "none"; return; }
       const avg = (list.reduce((s, x) => s + (Number(x.accuracyScore) || 3), 0) / list.length).toFixed(1);
       badge.textContent = `学習済 ${list.length}件 ／ ★${avg}`;
       container.style.display = "block";
-      container.innerHTML = list.slice(0, 5).map(item => `
-        <div class="fb-history-item">
-          <strong style="color:#fbbf24;">${item.targetDate}</strong>（★${item.accuracyScore}） ${item.actualEvent || ""}
-        </div>
-      `).join("");
+      container.innerHTML = list.slice(0, 5).map(item => `<div class="fb-history-item"><strong style="color:#fbbf24;">${item.targetDate}</strong>（★${item.accuracyScore}） ${item.actualEvent || ""}</div>`).join("");
     }
 
     function cacheDailyAdviceForFeedback(targetDate, bestActionText) {
-      try {
-        const cache = JSON.parse(localStorage.getItem(PREV_ADVICE_STORAGE_KEY) || "{}");
-        cache[targetDate] = bestActionText;
-        localStorage.setItem(PREV_ADVICE_STORAGE_KEY, JSON.stringify(cache));
-        updatePrevAdvicePreview();
-      } catch (e) {}
+      try { const cache = JSON.parse(localStorage.getItem(PREV_ADVICE_STORAGE_KEY) || "{}"); cache[targetDate] = bestActionText; localStorage.setItem(PREV_ADVICE_STORAGE_KEY, JSON.stringify(cache)); updatePrevAdvicePreview(); } catch (e) {}
     }
-
-    function getCachedPrevAdvice(dateStr) {
-      try { return JSON.parse(localStorage.getItem(PREV_ADVICE_STORAGE_KEY) || "{}")[dateStr] || ""; } catch (e) { return ""; }
-    }
-
+    function getCachedPrevAdvice(dateStr) { try { return JSON.parse(localStorage.getItem(PREV_ADVICE_STORAGE_KEY) || "{}")[dateStr] || ""; } catch (e) { return ""; } }
     function updatePrevAdvicePreview() {
-      const dStr = document.getElementById("fb-target-date").value;
-      const advice = getCachedPrevAdvice(dStr);
+      const advice = getCachedPrevAdvice(document.getElementById("fb-target-date").value);
       const box = document.getElementById("fb-prev-advice-box");
-      if (advice) { box.style.display = "block"; box.innerHTML = `<strong>🔮 前回助言：</strong>${advice}`; }
-      else { box.style.display = "none"; }
+      if (advice) { box.style.display = "block"; box.innerHTML = `<strong>🔮 前回助言：</strong>${advice}`; } else { box.style.display = "none"; }
     }
 
     function initGeolocation() {
       if ("geolocation" in navigator) {
         navigator.geolocation.getCurrentPosition(
-          pos => {
-            userLat = pos.coords.latitude; userLon = pos.coords.longitude;
-            document.getElementById('gpsStatus').innerText = `📍 現在地GPS連動：ON（緯度:${userLat.toFixed(2)}, 経度:${userLon.toFixed(2)}）`;
-          },
+          pos => { userLat = pos.coords.latitude; userLon = pos.coords.longitude; document.getElementById('gpsStatus').innerText = `📍 GPS連動：ON（緯度:${userLat.toFixed(2)}, 経度:${userLon.toFixed(2)}）`; },
           () => { document.getElementById('gpsStatus').innerText = "📍 位置情報未許可（全国基準で鑑定します）"; },
           { enableHighAccuracy: true, timeout: 8000 }
         );
@@ -1067,25 +1110,21 @@
 
     function saveProfile() {
       localStorage.setItem('uranai_user_profile_v1', JSON.stringify({
-        name: document.getElementById('name').value,
-        birthday: document.getElementById('birthday').value,
-        blood: document.getElementById('blood').value,
-        partnerName: document.getElementById('partnerName').value,
-        partnerBirthday: document.getElementById('partnerBirthday').value,
-        partnerBlood: document.getElementById('partnerBlood').value
+        name: document.getElementById('name').value, birthday: document.getElementById('birthday').value, blood: document.getElementById('blood').value,
+        partnerName: document.getElementById('partnerName').value, partnerBirthday: document.getElementById('partnerBirthday').value, partnerBlood: document.getElementById('partnerBlood').value
       }));
     }
 
     function loadProfile() {
       try {
-        const saved = JSON.parse(localStorage.getItem('uranai_user_profile_v1'));
-        if (saved) {
-          if (saved.name) document.getElementById('name').value = saved.name;
-          if (saved.birthday) document.getElementById('birthday').value = saved.birthday;
-          if (saved.blood) document.getElementById('blood').value = saved.blood;
-          if (saved.partnerName) document.getElementById('partnerName').value = saved.partnerName;
-          if (saved.partnerBirthday) document.getElementById('partnerBirthday').value = saved.partnerBirthday;
-          if (saved.partnerBlood) document.getElementById('partnerBlood').value = saved.partnerBlood;
+        const s = JSON.parse(localStorage.getItem('uranai_user_profile_v1'));
+        if (s) {
+          if (s.name) document.getElementById('name').value = s.name;
+          if (s.birthday) document.getElementById('birthday').value = s.birthday;
+          if (s.blood) document.getElementById('blood').value = s.blood;
+          if (s.partnerName) document.getElementById('partnerName').value = s.partnerName;
+          if (s.partnerBirthday) document.getElementById('partnerBirthday').value = s.partnerBirthday;
+          if (s.partnerBlood) document.getElementById('partnerBlood').value = s.partnerBlood;
         }
       } catch (e) {}
     }
@@ -1098,24 +1137,14 @@
     }
 
     async function initAppAfterAuth() {
-      setNowDateTime();
-      loadProfile();
-      initGeolocation();
-      updateBioChart();
-      setupCanvasSwipe();
-      initKarteEvents();
-      initFeedbackModule();
-      updatePrevAdvicePreview();
-      await openKarteDB();
-      await syncKartesWithCloud();
-      await loadDailyFeedbacks(currentKarteId || "default");
+      setNowDateTime(); loadProfile(); initGeolocation(); updateBioChart(); setupCanvasSwipe();
+      initKarteEvents(); initFeedbackModule(); updatePrevAdvicePreview();
+      await openKarteDB(); await syncKartesWithCloud(); await loadDailyFeedbacks(currentKarteId || "default");
     }
 
     window.onload = async function() {
       const savedPass = getSavedPasscode();
-      if (savedPass) {
-        await verifyAndUnlock(savedPass);
-      }
+      if (savedPass) await verifyAndUnlock(savedPass);
     };
 
     function switchTab(mode) {
@@ -1138,13 +1167,9 @@
     function resetBioOffset() { bioShift = 0; }
 
     function setupCanvasSwipe() {
-      const canvas = document.getElementById('bioCanvas');
-      let startX = 0;
+      const canvas = document.getElementById('bioCanvas'); let startX = 0;
       canvas.addEventListener('touchstart', e => { startX = e.touches[0].clientX; });
-      canvas.addEventListener('touchend', e => {
-        const diff = e.changedTouches[0].clientX - startX;
-        if (Math.abs(diff) > 30) shiftBio(diff < 0 ? 1 : -1);
-      });
+      canvas.addEventListener('touchend', e => { const diff = e.changedTouches[0].clientX - startX; if (Math.abs(diff) > 30) shiftBio(diff < 0 ? 1 : -1); });
     }
 
     function calcDailyLuckWaves(birthDate, targetDate) {
@@ -1156,46 +1181,35 @@
     }
 
     function updateMonthlyBestDays(birthDate, baseDate) {
-      const year = baseDate.getFullYear(), month = baseDate.getMonth();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const year = baseDate.getFullYear(), month = baseDate.getMonth(), daysInMonth = new Date(year, month + 1, 0).getDate();
       const candidates = [];
       for (let day = 1; day <= daysInMonth; day++) {
         const w = calcDailyLuckWaves(birthDate, new Date(year, month, day));
-        const score100 = Math.round((w.total + 100) / 2);
         let peakType = "総合バランス◎";
         if (w.money >= w.work && w.money >= w.love) peakType = "💰金運・勝負MAX";
         else if (w.work >= w.love && w.work >= w.money) peakType = "💼仕事・決断MAX";
         else peakType = "💖恋愛・対人MAX";
-        candidates.push({ day, score100, peakType, rawTotal: w.total });
+        candidates.push({ day, score100: Math.round((w.total + 100) / 2), peakType, rawTotal: w.total });
       }
       candidates.sort((a, b) => b.rawTotal - a.rawTotal);
       const medals = ["🥇 1位", "🥈 2位", "🥉 3位"];
       document.getElementById('bestDaysList').innerHTML = candidates.slice(0, 3).map((item, idx) => `
-        <div class="best-day-item">
-          <span style="color:#fde047; font-weight:bold;">${medals[idx]}：${month + 1}月${item.day}日</span>
-          <span style="color:#cbd5e1;">${item.peakType}</span>
-          <span style="color:#fbbf24; font-weight:bold;">${item.score100}点</span>
-        </div>
+        <div class="best-day-item"><span style="color:#fde047; font-weight:bold;">${medals[idx]}：${month + 1}月${item.day}日</span><span style="color:#cbd5e1;">${item.peakType}</span><span style="color:#fbbf24; font-weight:bold;">${item.score100}点</span></div>
       `).join('');
     }
 
     function updateBioChart() {
       const birthDate = new Date(document.getElementById('birthday').value || '1981-03-21');
-      const tStr = document.getElementById('targetDate').value;
-      if (!tStr) return;
-      const baseDate = new Date(tStr);
-      const labels = [], loveArr = [], workArr = [], moneyArr = [], totalLuck = [];
+      const tStr = document.getElementById('targetDate').value; if (!tStr) return;
+      const baseDate = new Date(tStr), labels = [], loveArr = [], workArr = [], moneyArr = [], totalLuck = [];
       let rangeTitle = "";
       updateMonthlyBestDays(birthDate, bioMode === 'month' ? new Date(baseDate.getFullYear(), baseDate.getMonth() + bioShift, 1) : baseDate);
-
       if (bioMode === 'day') {
         const centerDate = new Date(baseDate); centerDate.setDate(centerDate.getDate() + (bioShift * 3));
         rangeTitle = `${centerDate.getMonth()+1}/${centerDate.getDate()} 周辺`;
         for (let offset = -3; offset <= 3; offset++) {
-          const d = new Date(centerDate); d.setDate(d.getDate() + offset);
-          const w = calcDailyLuckWaves(birthDate, d);
-          labels.push(`${d.getMonth()+1}/${d.getDate()}`);
-          loveArr.push(w.love); workArr.push(w.work); moneyArr.push(w.money); totalLuck.push(w.total);
+          const d = new Date(centerDate); d.setDate(d.getDate() + offset); const w = calcDailyLuckWaves(birthDate, d);
+          labels.push(`${d.getMonth()+1}/${d.getDate()}`); loveArr.push(w.love); workArr.push(w.work); moneyArr.push(w.money); totalLuck.push(w.total);
         }
       } else if (bioMode === 'month') {
         const startMonthDate = new Date(baseDate.getFullYear(), baseDate.getMonth() + bioShift, 1);
@@ -1203,40 +1217,32 @@
         rangeTitle = `${startMonthDate.getFullYear()}年${startMonthDate.getMonth()+1}月`;
         for (let day = 1; day <= daysInMonth; day++) {
           const w = calcDailyLuckWaves(birthDate, new Date(startMonthDate.getFullYear(), startMonthDate.getMonth(), day));
-          labels.push(day === 1 || day % 5 === 0 ? `${day}日` : '');
-          loveArr.push(w.love); workArr.push(w.work); moneyArr.push(w.money); totalLuck.push(w.total);
+          labels.push(day === 1 || day % 5 === 0 ? `${day}日` : ''); loveArr.push(w.love); workArr.push(w.work); moneyArr.push(w.money); totalLuck.push(w.total);
         }
       } else {
-        const targetYear = baseDate.getFullYear() + bioShift;
-        rangeTitle = `${targetYear}年`;
+        const targetYear = baseDate.getFullYear() + bioShift; rangeTitle = `${targetYear}年`;
         for (let m = 0; m < 12; m++) {
           const w = calcDailyLuckWaves(birthDate, new Date(targetYear, m, 15));
-          labels.push(`${m+1}月`);
-          loveArr.push(w.love); workArr.push(w.work); moneyArr.push(w.money); totalLuck.push(w.total);
+          labels.push(`${m+1}月`); loveArr.push(w.love); workArr.push(w.work); moneyArr.push(w.money); totalLuck.push(w.total);
         }
       }
       document.getElementById('bioRangeLabel').innerText = rangeTitle;
       const canvas = document.getElementById('bioCanvas'), ctx = canvas.getContext('2d');
       const w = canvas.width, h = canvas.height, padX = 28, padY = 24, graphW = w - padX * 2, graphH = h - padY * 2, midY = padY + graphH / 2;
       ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padX, midY); ctx.lineTo(w - padX, midY); ctx.stroke();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)'; ctx.beginPath(); ctx.moveTo(padX, midY); ctx.lineTo(w - padX, midY); ctx.stroke();
       const drawLine = (arr, color, lw) => {
         ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath();
-        arr.forEach((val, idx) => {
-          const x = padX + (graphW / (arr.length - 1)) * idx;
-          const y = midY - (val / 100) * (graphH / 2);
-          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
+        arr.forEach((val, idx) => { const x = padX + (graphW / (arr.length - 1)) * idx, y = midY - (val / 100) * (graphH / 2); if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
         ctx.stroke();
       };
       drawLine(loveArr, '#ec4899', 1.8); drawLine(workArr, '#3b82f6', 1.8); drawLine(moneyArr, '#eab308', 1.8); drawLine(totalLuck, '#f97316', 3);
       ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
-      labels.forEach((lbl, idx) => { if (lbl) { ctx.fillStyle = '#cbd5e1'; ctx.fillText(lbl, padX + (graphW / (labels.length - 1)) * idx, h - 6); } });
+      labels.forEach((lbl, idx) => { if (lbl) { ctx.fillStyle = '#7dd3fc'; ctx.fillText(lbl, padX + (graphW / (labels.length - 1)) * idx, h - 6); } });
     }
 
     function formatStarGauge(score) {
-      const s = Number(score) || 75;
-      const starCount = s >= 90 ? 5 : s >= 80 ? 4 : s >= 65 ? 3 : s >= 50 ? 2 : 1;
+      const s = Number(score) || 75, starCount = s >= 90 ? 5 : s >= 80 ? 4 : s >= 65 ? 3 : s >= 50 ? 2 : 1;
       return `${'★'.repeat(starCount) + '☆'.repeat(5 - starCount)} (${s}点)`;
     }
 
@@ -1260,32 +1266,20 @@
     function renderTimeSchedule(cat) {
       const list = Array.isArray(cat.timeSchedule) ? cat.timeSchedule : [];
       if (list.length === 0) return '<div class="luck-box">データがありません。</div>';
-      return `<div class="schedule-list">${list.map(item => `
-        <div class="schedule-item">
-          <div class="schedule-header"><span class="schedule-time">${item.time || ''}</span><span class="schedule-title">${item.title || ''}</span></div>
-          <div class="schedule-detail">${item.detail || ''}</div>
-        </div>
-      `).join('')}</div>`;
+      return `<div class="schedule-list">${list.map(item => `<div class="schedule-item"><div class="schedule-header"><span class="schedule-time">${item.time || ''}</span><span class="schedule-title">${item.title || ''}</span></div><div class="schedule-detail">${item.detail || ''}</div></div>`).join('')}</div>`;
     }
 
     function renderTorisetsuCard(res) {
-      const cat = res.aiCategories || {};
-      const bloodType = document.getElementById('blood').value || 'A';
+      const cat = res.aiCategories || {}, bloodType = document.getElementById('blood').value || 'A';
       return `
         <div class="torisetsu-card">
           <div class="luck-title" style="color:#38bdf8; margin-bottom:8px;"><span>📖 5大占術クロス取扱説明書</span></div>
           <div class="torisetsu-badge-row">
-            <span class="torisetsu-pill">🐉 ${res.shichu?.nikkan || '-'}</span>
-            <span class="torisetsu-pill">🧭 ${res.honmei || '-'}</span>
-            <span class="torisetsu-pill">♈ ${res.zodiac || '-'}</span>
-            <span class="torisetsu-pill">🔢 数秘${res.lifePath || '-'}</span>
-            <span class="torisetsu-pill">🩸 ${bloodType}型</span>
+            <span class="torisetsu-pill">🐉 ${res.shichu?.nikkan || '-'}</span><span class="torisetsu-pill">🧭 ${res.honmei || '-'}</span>
+            <span class="torisetsu-pill">♈ ${res.zodiac || '-'}</span><span class="torisetsu-pill">🔢 数秘${res.lifePath || '-'}</span><span class="torisetsu-pill">🩸 ${bloodType}型</span>
           </div>
-          <div class="day-mode-banner">
-            <div style="font-weight:bold; color:#34d399; margin-bottom:2px;">⚡ 基準日の干支行動モード（${res.shichu?.targetKanshi || '-'}）</div>
-            <div style="color:#cbd5e1;">${res.shichu?.dayModeDesc || ''}</div>
-          </div>
-          <div class="luck-box" style="margin-bottom:8px; border-left-color:#38bdf8;"><div class="luck-title">⚙️ 攻めと守りのスイッチ切替法</div><div class="luck-text">${cat.torisetsuSwitch || '-'}</div></div>
+          <div class="day-mode-banner"><div style="font-weight:bold; color:#34d399; margin-bottom:2px;">⚡ 基準日の干支行動モード（${res.shichu?.targetKanshi || '-'}）</div><div style="color:#cbd5e1;">${res.shichu?.dayModeDesc || ''}</div></div>
+          <div class="luck-box" style="margin-bottom:8px;"><div class="luck-title">⚙️ 攻めと守りのスイッチ切替法</div><div class="luck-text">${cat.torisetsuSwitch || '-'}</div></div>
           <div class="luck-box" style="margin-bottom:0; border-left-color:#10b981;"><div class="luck-title">🔋 停滞・悪い流れの強制リセット法</div><div class="luck-text">${cat.torisetsuReset || '-'}</div></div>
         </div>
       `;
@@ -1298,21 +1292,15 @@
         <div class="luck-box name-detail">
           <div class="luck-title">✍️ 姓名判断・五格詳細（三才：${nd.sansai || '-'}）</div>
           <div class="gokaku-grid">
-            <div class="gokaku-cell"><strong>天格：</strong>${nd.ten || '-'}</div>
-            <div class="gokaku-cell"><strong>人格：</strong>${nd.jin || '-'}</div>
-            <div class="gokaku-cell"><strong>地格：</strong>${nd.chi || '-'}</div>
-            <div class="gokaku-cell"><strong>外格：</strong>${nd.gai || '-'}</div>
+            <div class="gokaku-cell"><strong>天格：</strong>${nd.ten || '-'}</div><div class="gokaku-cell"><strong>人格：</strong>${nd.jin || '-'}</div>
+            <div class="gokaku-cell"><strong>地格：</strong>${nd.chi || '-'}</div><div class="gokaku-cell"><strong>外格：</strong>${nd.gai || '-'}</div>
             <div class="gokaku-cell" style="grid-column: span 2;"><strong>総格：</strong>${nd.sou || '-'}</div>
           </div>
           <div class="luck-text" style="margin-top:6px;">${cat.nameDetailAnalysis || '-'}</div>
         </div>
         <div class="luck-box dir-detail">
           <div class="luck-title">🧭 吉方位・凶方位 ＆ 風水</div>
-          <div class="luck-text">
-            <strong>✅ 吉方位：</strong><span style="color:#34d399; font-weight:bold;">${df.luckyDirs || '-'}</span> ／
-            <strong>🚫 凶方位：</strong><span style="color:#f87171; font-weight:bold;">${df.unluckyDirs || '-'}</span><br>
-            <div style="margin-top:6px;">${cat.directionDetailAdvice || '-'}</div>
-          </div>
+          <div class="luck-text"><strong>✅ 吉方位：</strong><span style="color:#34d399; font-weight:bold;">${df.luckyDirs || '-'}</span> ／ <strong>🚫 凶方位：</strong><span style="color:#f87171; font-weight:bold;">${df.unluckyDirs || '-'}</span><br><div style="margin-top:6px;">${cat.directionDetailAdvice || '-'}</div></div>
         </div>
         <div class="luck-box profile-core"><div class="luck-title">🧠 基本性格・強み・適職</div><div class="luck-text">${cat.basePersonality || '-'}<br><strong>強み：</strong>${cat.baseStrength || '-'}<br><strong>適職：</strong>${cat.baseSuitableJobs || '-'}</div></div>
         <div class="luck-box cover-box"><div class="luck-title">🛡️ 弱点カバー習慣</div><div class="luck-text">${cat.baseWeaknessCover || '-'}</div></div>
@@ -1320,9 +1308,7 @@
     }
 
     function callBackend(action, payloadObj, onSuccess) {
-      postToGas({ action: action, data: payloadObj })
-        .then(onSuccess)
-        .catch(err => { if (err.message !== "UNAUTHORIZED") alert('通信エラー: ' + err); });
+      postToGas({ action: action, data: payloadObj }).then(onSuccess).catch(err => { if (err.message !== "UNAUTHORIZED") alert('通信エラー: ' + err); });
     }
 
     function executeAllFortune() {
@@ -1335,13 +1321,10 @@
         periodLabel: document.getElementById('allPeriod').value,
         targetDate: document.getElementById('targetDate').value,
         targetTime: document.getElementById('targetTime').value,
-        lat: userLat, lon: userLon, karte: activeKarte,
-        voiceContext: jarvisVoiceContext
+        lat: userLat, lon: userLon, karte: activeKarte, voiceContext: jarvisVoiceContext
       };
       if (!data.name || !data.birthday || !data.targetDate) return alert('カルテからお名前・生年月日を設定してください');
-
-      const btn = document.getElementById('btnRunAll');
-      btn.disabled = true;
+      const btn = document.getElementById('btnRunAll'); btn.disabled = true;
       document.getElementById('allResultArea').style.display = 'block';
       document.getElementById('dispOverallScore').innerText = '演算中';
       document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">AIが五角形バランス・音声コンディション・地域ニュースを統合分析中...</div>';
@@ -1350,36 +1333,27 @@
       callBackend('all', data, res => {
         btn.disabled = false;
         if (res.status === 'error') return alert('サーバーエラー: ' + res.message);
-        const cat = res.aiCategories || {};
-        const sc = cat.scores || { total: 80, love: 75, work: 80, money: 80, health: 80 };
-
+        const cat = res.aiCategories || {}, sc = cat.scores || { total: 80, love: 75, work: 80, money: 80, health: 80 };
         document.getElementById('dispDateTime').innerText = res.targetDateStr;
         document.getElementById('dispOverallScore').innerText = `${cat.overallScore || sc.total || 80}点`;
         document.getElementById('dispOverallRank').innerText = cat.overallRank || 'Aランク：好機';
         document.getElementById('dispGamblePct').innerText = `${cat.gambleIndex || 75}%`;
         document.getElementById('dispLuckyNum').innerText = cat.luckyNumbers || '-';
         document.getElementById('dispLuckyDir').innerText = res.directionAndFengShui?.luckyDirs || '-';
-
         drawPentagonRadar(sc);
         document.getElementById('allLuckContainer').innerHTML = renderAllLuckCards(cat);
         if (cat.bestAction) cacheDailyAdviceForFeedback(data.targetDate, cat.bestAction);
-
         document.getElementById('timeScheduleContainer').innerHTML = renderTimeSchedule(cat);
 
         const env = res.envInfo || {};
         const newsHtml = (env.newsList || []).map(n => `<li>${n}</li>`).join('');
-        document.getElementById('envDataContainer').innerHTML = `
-          <div class="result-item"><strong>📍 エリア：</strong>${env.locationName} ／ <strong>天気：</strong>${env.weatherText}</div>
-          <div class="result-item"><strong>📰 地域限定ニュース：</strong><ul style="margin:6px 0 0 18px; padding:0; font-size:12px; color:#cbd5e1;">${newsHtml}</ul></div>
-        `;
+        document.getElementById('envDataContainer').innerHTML = `<div class="result-item"><strong>📍 エリア：</strong>${env.locationName} ／ <strong>天気：</strong>${env.weatherText}</div><div class="result-item"><strong>📰 地域限定ニュース：</strong><ul style="margin:6px 0 0 18px; padding:0; font-size:12px; color:#cbd5e1;">${newsHtml}</ul></div>`;
         document.getElementById('envSynchroBox').innerHTML = `<div class="luck-box env"><div class="luck-title">🌤️ 環境・地域ニュースのシンクロ啓示</div><div class="luck-text">${cat.weatherNewsSynchro || '-'}</div></div>`;
-
         document.getElementById('resIChingName').innerText = res.iching.name;
         document.getElementById('resIChingMeaning').innerText = res.iching.meaning;
         document.getElementById('torisetsuContainer').innerHTML = renderTorisetsuCard(res);
         document.getElementById('coreProfileContainer').innerHTML = renderCoreProfileCards(res);
 
-        // J.A.R.V.I.S. 音声ブリーフィング
         const score = cat.overallScore || sc.total || 80;
         const bestAct = (cat.bestAction || "").replace(/<[^>]+>/g, "");
         jarvisSpeak(`鑑定が完了しました。本日の総合スコアは${score}点、${cat.overallRank || ""}です。最優先アクションをお伝えします。${bestAct}`);
@@ -1390,11 +1364,7 @@
       saveProfile();
       const myKarte = cachedKarteList.find(k => k.id === document.getElementById('compat-my-karte').value) || (window.getActiveKarte ? window.getActiveKarte() : null);
       const partnerKarte = cachedKarteList.find(k => k.id === document.getElementById('compat-partner-karte').value) || null;
-      const data = {
-        myName: document.getElementById('name').value, myBirthday: document.getElementById('birthday').value, myBlood: document.getElementById('blood').value,
-        partnerName: document.getElementById('partnerName').value, partnerBirthday: document.getElementById('partnerBirthday').value, partnerBlood: document.getElementById('partnerBlood').value,
-        relationType: document.getElementById('relationType').value, myKarte, partnerKarte
-      };
+      const data = { myName: document.getElementById('name').value, myBirthday: document.getElementById('birthday').value, myBlood: document.getElementById('blood').value, partnerName: document.getElementById('partnerName').value, partnerBirthday: document.getElementById('partnerBirthday').value, partnerBlood: document.getElementById('partnerBlood').value, relationType: document.getElementById('relationType').value, myKarte, partnerKarte };
       if (!data.myName || !data.partnerName) return alert('あなたとお相手の名前を入力してください');
       document.getElementById('compatResultArea').style.display = 'block';
       document.getElementById('compatScore').innerText = '演算中...';
@@ -1402,24 +1372,14 @@
         document.getElementById('compatScore').innerText = `${res.score}%`;
         document.getElementById('compatPairInfo').innerHTML = `${res.mySummary}<br>×<br>${res.partnerSummary}`;
         const c = res.aiCompat || {};
-        document.getElementById('compatLuckContainer').innerHTML = `
-          <div class="luck-box total"><div class="luck-title">💫 総合相性</div><div class="luck-text">${c.overall}</div></div>
-          <div class="luck-box love"><div class="luck-title">💖 恋愛相性</div><div class="luck-text">${c.love}</div></div>
-          <div class="luck-box work"><div class="luck-title">💼 仕事相性</div><div class="luck-text">${c.work}</div></div>
-          <div class="luck-box health"><div class="luck-title">🔑 開運の秘訣</div><div class="luck-text">${c.caution}</div></div>
-        `;
+        document.getElementById('compatLuckContainer').innerHTML = `<div class="luck-box total"><div class="luck-title">💫 総合相性</div><div class="luck-text">${c.overall}</div></div><div class="luck-box love"><div class="luck-title">💖 恋愛相性</div><div class="luck-text">${c.love}</div></div><div class="luck-box work"><div class="luck-title">💼 仕事相性</div><div class="luck-text">${c.work}</div></div><div class="luck-box health"><div class="luck-title">🔑 開運の秘訣</div><div class="luck-text">${c.caution}</div></div>`;
+        jarvisSpeak(`相性解析が完了しました。シンクロ率は${res.score}パーセントです。`);
       });
     }
 
     function executeFutureRoadmap() {
       const activeKarte = window.getActiveKarte ? window.getActiveKarte() : {};
-      const data = {
-        name: document.getElementById('name').value || activeKarte.name,
-        birthday: document.getElementById('birthday').value || activeKarte.birth,
-        blood: document.getElementById('blood').value || activeKarte.blood,
-        focusTheme: document.getElementById('roadmapFocus').value.trim(),
-        karte: activeKarte
-      };
+      const data = { name: document.getElementById('name').value || activeKarte.name, birthday: document.getElementById('birthday').value || activeKarte.birth, blood: document.getElementById('blood').value || activeKarte.blood, focusTheme: document.getElementById('roadmapFocus').value.trim(), karte: activeKarte };
       if (!data.name) return alert('カルテからお名前を設定してください');
       document.getElementById('roadmapResultArea').style.display = 'block';
       document.getElementById('roadmapContainer').innerHTML = '<div class="luck-box total">過去ログと個人カルテを分析中...</div>';
@@ -1427,17 +1387,8 @@
         if (res.status === 'error') return alert('エラー: ' + res.message);
         document.getElementById('roadmapLogCount').innerText = res.logCount || 0;
         const r = res.aiRoadmap || {};
-        document.getElementById('roadmapContainer').innerHTML = `
-          <div class="rank-banner" style="padding:12px; margin-bottom:10px;">
-            <div style="font-size:11px; color:#38bdf8; margin-bottom:4px;">🧭 未来への核心メッセージ</div>
-            <div style="font-size:14px; font-weight:bold; color:#fff; line-height:1.6;">${r.powerMessage || '-'}</div>
-          </div>
-          <div class="luck-box cover-box"><div class="luck-title">🏆 あなたの勝ちパターン</div><div class="luck-text">${r.winPattern || '-'}</div></div>
-          <div class="luck-box" style="border-left-color:#f43f5e;"><div class="luck-title">⚠️ 注意すべき落とし穴</div><div class="luck-text">${r.cautionPattern || '-'}</div></div>
-          <div class="luck-box env"><div class="luck-title">📅 今後7日間の最優先アクション</div><div class="luck-text">${r.next7DaysGuide || '-'}</div></div>
-          <div class="luck-box total"><div class="luck-title">🚀 今後1〜3か月のロードマップ</div><div class="luck-text">${r.next30DaysRoadmap || '-'}</div></div>
-          <div class="luck-box gap-box"><div class="luck-title">💡 願望・悩みへの突破口</div><div class="luck-text">${r.wishBreakthrough || '-'}</div></div>
-        `;
+        document.getElementById('roadmapContainer').innerHTML = `<div class="rank-banner" style="padding:12px; margin-bottom:10px;"><div style="font-size:11px; color:#38bdf8; margin-bottom:4px;">🧭 未来への核心メッセージ</div><div style="font-size:14px; font-weight:bold; color:#fff; line-height:1.6;">${r.powerMessage || '-'}</div></div><div class="luck-box cover-box"><div class="luck-title">🏆 あなたの勝ちパターン</div><div class="luck-text">${r.winPattern || '-'}</div></div><div class="luck-box" style="border-left-color:#f43f5e;"><div class="luck-title">⚠️ 注意すべき落とし穴</div><div class="luck-text">${r.cautionPattern || '-'}</div></div><div class="luck-box env"><div class="luck-title">📅 今後7日間の最優先アクション</div><div class="luck-text">${r.next7DaysGuide || '-'}</div></div><div class="luck-box total"><div class="luck-title">🚀 今後1〜3か月のロードマップ</div><div class="luck-text">${r.next30DaysRoadmap || '-'}</div></div><div class="luck-box gap-box"><div class="luck-title">💡 願望・悩みへの突破口</div><div class="luck-text">${r.wishBreakthrough || '-'}</div></div>`;
+        if (r.powerMessage) jarvisSpeak(`未来戦略レポートが完成しました。${r.powerMessage}`);
       });
     }
   </script>
