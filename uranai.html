@@ -27,6 +27,58 @@
     .result-item:last-child { border-bottom: none; }
     .highlight-box { background: #0f172a; padding: 10px 12px; border-radius: 8px; border-left: 4px solid #f59e0b; margin-top: 6px; font-size: 13px; line-height: 1.6; }
 
+    /* ▼▼ セキュリティロック画面 ▼▼ */
+    #authLockScreen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .auth-box {
+      width: 100%; max-width: 360px; background: #1e293b;
+      border: 1px solid #38bdf8; border-radius: 16px; padding: 24px 20px;
+      text-align: center; box-shadow: 0 0 30px rgba(56, 189, 248, 0.25);
+    }
+    .auth-title { font-size: 16px; font-weight: bold; color: #38bdf8; margin-bottom: 6px; }
+    .auth-sub { font-size: 12px; color: #94a3b8; margin-bottom: 16px; line-height: 1.5; }
+    .auth-err { font-size: 12px; color: #fb7185; min-height: 18px; margin-bottom: 8px; font-weight: bold; }
+    .lock-top-btn {
+      position: fixed; top: 8px; right: 8px; z-index: 100;
+      background: rgba(15, 23, 42, 0.85); color: #94a3b8;
+      border: 1px solid #334155; border-radius: 999px;
+      padding: 4px 10px; font-size: 11px; cursor: pointer;
+    }
+
+    /* ▼▼ J.A.R.V.I.S. HUD パネル ▼▼ */
+    .jarvis-hud {
+      background: radial-gradient(circle at top right, #0c2a4a, #0b1120 70%);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+    }
+    .jarvis-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .jarvis-core-btn {
+      display: flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff; border: 1px solid #38bdf8; border-radius: 999px;
+      padding: 8px 14px; font-size: 12px; font-weight: bold; cursor: pointer;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }
+    .jarvis-core-btn.listening {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      border-color: #fb7185; animation: jarvisPulse 1.2s infinite;
+    }
+    @keyframes jarvisPulse {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+    .jarvis-log {
+      margin-top: 8px; background: rgba(15, 23, 42, 0.85);
+      border-left: 3px solid #38bdf8; padding: 8px 10px;
+      border-radius: 6px; font-size: 12px; color: #e0f2fe; line-height: 1.5;
+    }
+    .jarvis-meta { display: flex; justify-content: space-between; font-size: 11px; color: #7dd3fc; margin-top: 6px; flex-wrap: wrap; gap: 4px; }
+
     /* ▼▼ コンパクト個人カルテバー ▼▼ */
     .karte-container { background: linear-gradient(145deg, #161e31, #1e293b); border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
     .karte-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
@@ -135,345 +187,510 @@
   </style>
 </head>
 <body>
-  <h2>🔮 総合運命＆天気・ニュース・バイオリズムAI</h2>
 
-  <div class="tabs">
-    <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">🌌 総合＆地域ニュース</button>
-    <button class="tab-btn" id="tabCompat" onclick="switchTab('compat')">💕 相性占い</button>
-    <button class="tab-btn" id="tabRoadmap" onclick="switchTab('roadmap')">🧭 未来の道しるべ</button>
+  <!-- セキュリティロック画面（認証されるまでアプリ本体を完全に隠す） -->
+  <div id="authLockScreen">
+    <div class="auth-box">
+      <div class="auth-title">🔒 J.A.R.V.I.S. セキュリティロック</div>
+      <div class="auth-sub">このアプリはパスコードで保護されています。<br>合言葉を入力してシステムを起動してください。</div>
+      <input type="password" id="authPassInput" placeholder="パスコードを入力" onkeydown="if(event.key==='Enter') verifyAndUnlock()">
+      <div id="authErrMsg" class="auth-err"></div>
+      <button type="button" id="btnAuthUnlock" class="btn-roadmap" onclick="verifyAndUnlock()">🔓 ロック解除して起動</button>
+    </div>
   </div>
 
-  <!-- タブ1 -->
-  <div id="viewAll">
-    <!-- コンパクト個人カルテ（デフォルト折りたたみ） -->
-    <section id="karte-section" class="karte-container">
-      <div class="karte-toolbar">
-        <div class="karte-select-wrap">
-          <label for="karte-selector">📋 カルテ：</label>
-          <select id="karte-selector" class="karte-select">
-            <option value="">-- 同期中... --</option>
-          </select>
+  <!-- アプリ本体（認証後に表示） -->
+  <div id="appMainWrapper" style="display:none;">
+    <button type="button" class="lock-top-btn" onclick="lockApp()">🔒 ロック</button>
+    <h2>🔮 総合運命＆J.A.R.V.I.S.サポートAI</h2>
+
+    <!-- J.A.R.V.I.S. 音声スキャン＆サポートHUD -->
+    <section class="jarvis-hud">
+      <div class="jarvis-top">
+        <button type="button" id="btnJarvisStart" class="jarvis-core-btn" onclick="startJarvisVoiceScan()">
+          🔵 J.A.R.V.I.S. 起動（音声スキャン）
+        </button>
+        <label style="display:flex; align-items:center; gap:4px; margin:0; font-size:11px; color:#7dd3fc; cursor:pointer;">
+          <input type="checkbox" id="jarvisVoiceMute" style="width:auto; margin:0;"> 音声OFF
+        </label>
+      </div>
+      <div id="jarvisMessage" class="jarvis-log">
+        [STANDBY] 起動ボタンを押して、今の気分や予定を一言お話しください。声のトーンと内容を鑑定に反映します。
+      </div>
+      <div class="jarvis-meta">
+        <span id="jarvisVoiceText">🎙️ 収集音声：未取得</span>
+        <span id="jarvisEnergyVal">⚡ 声の活力：--</span>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">🌌 総合＆地域ニュース</button>
+      <button class="tab-btn" id="tabCompat" onclick="switchTab('compat')">💕 相性占い</button>
+      <button class="tab-btn" id="tabRoadmap" onclick="switchTab('roadmap')">🧭 未来の道しるべ</button>
+    </div>
+
+    <!-- タブ1 -->
+    <div id="viewAll">
+      <!-- コンパクト個人カルテ（デフォルト折りたたみ） -->
+      <section id="karte-section" class="karte-container">
+        <div class="karte-toolbar">
+          <div class="karte-select-wrap">
+            <label for="karte-selector">📋 カルテ：</label>
+            <select id="karte-selector" class="karte-select">
+              <option value="">-- 同期中... --</option>
+            </select>
+          </div>
+          <div class="karte-actions">
+            <button type="button" id="btn-karte-sync" class="karte-btn karte-btn-sub">🔄</button>
+            <button type="button" id="btn-karte-new" class="karte-btn karte-btn-sub">＋新規</button>
+            <button type="button" id="btn-karte-toggle" class="karte-btn karte-btn-sub">編集 ▼</button>
+          </div>
         </div>
-        <div class="karte-actions">
-          <button type="button" id="btn-karte-sync" class="karte-btn karte-btn-sub">🔄</button>
-          <button type="button" id="btn-karte-new" class="karte-btn karte-btn-sub">＋新規</button>
-          <button type="button" id="btn-karte-toggle" class="karte-btn karte-btn-sub">編集 ▼</button>
+
+        <div id="karte-detail-panel" class="karte-panel is-collapsed">
+          <div class="row">
+            <div>
+              <label for="karte-name">お名前（漢字・スペース区切り）</label>
+              <input type="text" id="karte-name" placeholder="例：嘉数 久史">
+            </div>
+            <div>
+              <label for="karte-birth">生年月日</label>
+              <input type="date" id="karte-birth" value="1981-03-21">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="karte-blood">血液型</label>
+              <select id="karte-blood">
+                <option value="A">A型</option>
+                <option value="B">B型</option>
+                <option value="O">O型</option>
+                <option value="AB">AB型</option>
+              </select>
+            </div>
+            <div>
+              <label for="karte-gender">性別</label>
+              <select id="karte-gender">
+                <option value="male">男性</option>
+                <option value="female">女性</option>
+                <option value="other">その他</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="karte-love-status">現在の恋愛・パートナー状況</label>
+              <select id="karte-love-status">
+                <option value="single_seeking">独身（出会い・良縁募集中）</option>
+                <option value="single_free">独身（今は仕事・趣味優先）</option>
+                <option value="crush">片思い中・気になる人がいる</option>
+                <option value="dating">交際中</option>
+                <option value="married">既婚</option>
+                <option value="complicated">複雑な恋愛・復縁希望</option>
+              </select>
+            </div>
+            <div>
+              <label for="karte-job-type">現在の仕事・働き方</label>
+              <select id="karte-job-type">
+                <option value="employee">会社員・公務員</option>
+                <option value="freelance">自営業・フリーランス・業務委託</option>
+                <option value="sidejob">本業＋副業・複業</option>
+                <option value="jobhunting">転職活動中・求職中</option>
+                <option value="student_other">学生・主婦(夫)・その他</option>
+              </select>
+            </div>
+          </div>
+          <label for="karte-job-detail">現在の仕事内容・業務状況</label>
+          <input type="text" id="karte-job-detail" placeholder="例：平日はデータ入力、休日はAIアプリ開発・仮想通貨運用など">
+          <label>叶えたい願望・テーマ</label>
+          <div class="karte-checkbox-group" id="karte-wishes">
+            <label class="karte-chip"><input type="checkbox" value="lottery"> 💰 宝くじ・臨時収入</label>
+            <label class="karte-chip"><input type="checkbox" value="career"> 💼 仕事・独立</label>
+            <label class="karte-chip"><input type="checkbox" value="love"> 💕 恋愛・良縁</label>
+            <label class="karte-chip"><input type="checkbox" value="health"> 🌿 健康・ダイエット</label>
+            <label class="karte-chip"><input type="checkbox" value="trouble"> 🛡️ 厄除け・停滞打破</label>
+            <label class="karte-chip"><input type="checkbox" value="direction"> 🧭 吉方位・移動</label>
+          </div>
+          <label for="karte-free-memo">フリー相談スペース</label>
+          <textarea id="karte-free-memo" rows="2" placeholder="現在の悩み・具体的な目標など"></textarea>
+          <div class="karte-footer">
+            <span id="karte-status-msg" class="karte-status"></span>
+            <div class="karte-footer-btns">
+              <button type="button" id="btn-karte-delete" class="karte-btn karte-btn-danger">削除</button>
+              <button type="button" id="btn-karte-save" class="karte-btn karte-btn-primary">☁️ カルテ保存</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- コンパクト日次フィードバックバー（デフォルト折りたたみ） -->
+      <section id="feedback-section" class="fb-container">
+        <div class="fb-header">
+          <div class="fb-title">
+            <span>🎯 昨日の的中学習</span>
+            <span id="fb-avg-badge" class="fb-badge-avg">同期中...</span>
+          </div>
+          <button type="button" id="btn-fb-toggle" class="karte-btn karte-btn-sub">記録する ▼</button>
+        </div>
+
+        <div id="fb-detail-panel" class="fb-panel is-collapsed">
+          <div id="fb-prev-advice-box" class="fb-prev-quote" style="display:none;"></div>
+          <label for="fb-target-date">振り返り対象日</label>
+          <input type="date" id="fb-target-date" onchange="updatePrevAdvicePreview()">
+          <label>総合的中度</label>
+          <div class="fb-stars" id="fb-star-group">
+            <button type="button" class="fb-star-btn" data-val="1">★1<br>外れ</button>
+            <button type="button" class="fb-star-btn" data-val="2">★2<br>微妙</button>
+            <button type="button" class="fb-star-btn active" data-val="3">★3<br>普通</button>
+            <button type="button" class="fb-star-btn" data-val="4">★4<br>的中</button>
+            <button type="button" class="fb-star-btn" data-val="5">★5<br>大的中</button>
+          </div>
+          <div class="fb-tags" id="fb-tags-group">
+            <label class="fb-tag-chip"><input type="checkbox" value="仕事・作業効率"> 💼 仕事</label>
+            <label class="fb-tag-chip"><input type="checkbox" value="金運・勝負運"> 💰 金運</label>
+            <label class="fb-tag-chip"><input type="checkbox" value="対人・恋愛"> 💕 恋愛</label>
+            <label class="fb-tag-chip"><input type="checkbox" value="吉方位・移動"> 🧭 吉方位</label>
+            <label class="fb-tag-chip"><input type="checkbox" value="体調・バイオリズム"> 🌿 体調</label>
+          </div>
+          <input type="text" id="fb-actual-event" placeholder="実際の出来事メモ（1行でOK）">
+          <div class="karte-footer">
+            <span id="fb-status-msg" class="karte-status"></span>
+            <button type="button" id="btn-fb-save" class="karte-btn karte-btn-primary" style="background:linear-gradient(135deg,#10b981,#059669);">🧠 記録して学習</button>
+          </div>
+          <div class="fb-history-list" id="fb-history-list" style="display:none;"></div>
+        </div>
+      </section>
+
+      <!-- 鑑定実行パネル -->
+      <div class="card">
+        <div class="section-title">🔮 鑑定条件の設定</div>
+        <span class="gps-badge" id="gpsStatus">📍 現在地の天気・地域ニュース連携：位置情報取得中...</span>
+        <input type="hidden" id="name">
+        <input type="hidden" id="birthday" value="1981-03-21">
+        <input type="hidden" id="blood" value="A">
+        <div class="row">
+          <div>
+            <label>占う期間</label>
+            <select id="allPeriod">
+              <option value="指定日（今日）の運勢">📅 指定日（今日）の運勢</option>
+              <option value="週間占い（今後7日間）">🗓️ 週間占い（7日間）</option>
+              <option value="1か月占い（今後30日間）">🌙 1か月占い（30日間）</option>
+              <option value="年間占い（今後1年間）">🎍 年間占い（年運）</option>
+            </select>
+          </div>
+          <div>
+            <label>基準日（未来日はニュース除外）</label>
+            <input type="date" id="targetDate" onchange="resetBioOffset(); updateBioChart();">
+          </div>
+        </div>
+        <input type="hidden" id="targetTime">
+        <button class="btn-main" id="btnRunAll" onclick="executeAllFortune()">✨ 五角形チャート＆全占術でAI統合鑑定</button>
+      </div>
+
+      <!-- 鑑定結果ダッシュボード -->
+      <div id="allResultArea" style="display:none;">
+        <div class="card">
+          <div class="section-title">🌟 現在の運命バランス（<span id="dispDateTime"></span>）</div>
+          <div class="dashboard-grid">
+            <div class="rank-banner" id="rankBannerBox">
+              <div style="font-size:11px; color:#cbd5e1;">総合運命スコア</div>
+              <div class="rank-score" id="dispOverallScore">--点</div>
+              <div class="rank-label" id="dispOverallRank">算出中...</div>
+            </div>
+            <div class="radar-wrap">
+              <div style="font-size:11px; color:#38bdf8; font-weight:bold; margin-bottom:2px;">⬠ 5大運勢バランス（五角形）</div>
+              <canvas id="radarCanvas" width="260" height="240"></canvas>
+            </div>
+          </div>
+
+          <div class="quick-metrics">
+            <div class="metric-pill">
+              <div class="metric-pill-label">🎰 勝負・宝くじ指数</div>
+              <div class="metric-pill-val" id="dispGamblePct">--%</div>
+            </div>
+            <div class="metric-pill">
+              <div class="metric-pill-label">🔢 ラッキーナンバー</div>
+              <div class="metric-pill-val" id="dispLuckyNum">-</div>
+            </div>
+            <div class="metric-pill">
+              <div class="metric-pill-label">🧭 本日の吉方位</div>
+              <div class="metric-pill-val" id="dispLuckyDir">-</div>
+            </div>
+          </div>
+
+          <div class="sub-tabs">
+            <button type="button" class="sub-tab-btn active" id="subBtnMain" onclick="switchResultSubTab('main')">📊 運勢・行動</button>
+            <button type="button" class="sub-tab-btn" id="subBtnTime" onclick="switchResultSubTab('time')">⏰ 時間割</button>
+            <button type="button" class="sub-tab-btn" id="subBtnEnv" onclick="switchResultSubTab('env')">🌤️ 天気・地域</button>
+            <button type="button" class="sub-tab-btn" id="subBtnDetail" onclick="switchResultSubTab('detail')">📖 取説・五格</button>
+          </div>
+
+          <div id="subViewMain"><div id="allLuckContainer">AIが鑑定中...</div></div>
+          <div id="subViewTime" style="display:none;"><div id="timeScheduleContainer">最適スケジュールを構築中...</div></div>
+          <div id="subViewEnv" style="display:none;">
+            <div id="envDataContainer"></div>
+            <div id="envSynchroBox" style="margin-top:10px;"></div>
+          </div>
+          <div id="subViewDetail" style="display:none;">
+            <div class="result-item" style="background:#0f172a; padding:10px; border-radius:8px; margin-bottom:10px;">
+              <strong>☯️ 周易（六十四卦）：</strong><span id="resIChingName" style="color:#38bdf8; font-weight:bold;"></span>
+              <div style="font-size:12px; color:#cbd5e1; margin-top:4px;" id="resIChingMeaning"></div>
+            </div>
+            <div id="torisetsuContainer"></div>
+            <div id="coreProfileContainer"></div>
+            <div id="staticResults"></div>
+          </div>
         </div>
       </div>
 
-      <div id="karte-detail-panel" class="karte-panel is-collapsed">
-        <div class="row">
+      <!-- 運勢バイオリズム -->
+      <div class="card">
+        <div class="section-title">📈 運勢バイオリズム（恋愛・仕事・金運の波）</div>
+        <div class="bio-controls">
           <div>
-            <label for="karte-name">お名前（漢字・スペース区切り）</label>
-            <input type="text" id="karte-name" placeholder="例：嘉数 久史">
+            <button type="button" class="btn-sub active-mode" id="bioModeDay" onclick="setBioMode('day')">日毎</button>
+            <button type="button" class="btn-sub" id="bioModeMonth" onclick="setBioMode('month')">月間</button>
+            <button type="button" class="btn-sub" id="bioModeYear" onclick="setBioMode('year')">年間</button>
           </div>
-          <div>
-            <label for="karte-birth">生年月日</label>
-            <input type="date" id="karte-birth" value="1981-03-21">
+          <span id="bioRangeLabel" style="font-size:11px; color:#fbbf24; font-weight:bold;"></span>
+        </div>
+        <canvas id="bioCanvas" width="540" height="210"></canvas>
+        <div class="legend">
+          <span style="color:#ec4899;">● 恋愛運</span>
+          <span style="color:#3b82f6;">● 仕事運</span>
+          <span style="color:#eab308;">● 金運</span>
+          <span style="color:#f97316;">━ 総合波動</span>
+        </div>
+        <div class="bio-nav">
+          <button type="button" onclick="shiftBio(-1)">◀ 過去</button>
+          <button type="button" onclick="resetBioOffset(); updateBioChart();">基準日</button>
+          <button type="button" onclick="shiftBio(1)">未来 ▶</button>
+        </div>
+        <div class="best-days-box" id="bestDaysBox">
+          <div class="best-days-title">🏆 今月の最強開運日ベスト3</div>
+          <div id="bestDaysList">算出中...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- タブ2：相性占い -->
+    <div id="viewCompat" style="display:none;">
+      <div class="card">
+        <div class="section-title">💕 全占術クロス相性占い</div>
+        <div class="compat-karte-box">
+          <div class="row">
+            <div>
+              <label for="compat-my-karte">👤 自分のカルテ</label>
+              <select id="compat-my-karte"><option value="">-- 現在の入力値 --</option></select>
+            </div>
+            <div>
+              <label for="compat-partner-karte">💞 お相手のカルテ</label>
+              <select id="compat-partner-karte"><option value="">-- 手入力 --</option></select>
+            </div>
           </div>
         </div>
+        <label>お相手の名前（漢字・スペース区切り）</label>
+        <input type="text" id="partnerName" placeholder="例：山田 花子" oninput="saveProfile()">
         <div class="row">
           <div>
-            <label for="karte-blood">血液型</label>
-            <select id="karte-blood">
+            <label>お相手の生年月日</label>
+            <input type="date" id="partnerBirthday" value="1985-05-15" onchange="saveProfile()">
+          </div>
+          <div>
+            <label>お相手の血液型</label>
+            <select id="partnerBlood" onchange="saveProfile()">
               <option value="A">A型</option>
               <option value="B">B型</option>
               <option value="O">O型</option>
               <option value="AB">AB型</option>
             </select>
           </div>
-          <div>
-            <label for="karte-gender">性別</label>
-            <select id="karte-gender">
-              <option value="male">男性</option>
-              <option value="female">女性</option>
-              <option value="other">その他</option>
-            </select>
-          </div>
         </div>
-        <div class="row">
-          <div>
-            <label for="karte-love-status">現在の恋愛・パートナー状況</label>
-            <select id="karte-love-status">
-              <option value="single_seeking">独身（出会い・良縁募集中）</option>
-              <option value="single_free">独身（今は仕事・趣味優先）</option>
-              <option value="crush">片思い中・気になる人がいる</option>
-              <option value="dating">交際中</option>
-              <option value="married">既婚</option>
-              <option value="complicated">複雑な恋愛・復縁希望</option>
-            </select>
-          </div>
-          <div>
-            <label for="karte-job-type">現在の仕事・働き方</label>
-            <select id="karte-job-type">
-              <option value="employee">会社員・公務員</option>
-              <option value="freelance">自営業・フリーランス・業務委託</option>
-              <option value="sidejob">本業＋副業・複業</option>
-              <option value="jobhunting">転職活動中・求職中</option>
-              <option value="student_other">学生・主婦(夫)・その他</option>
-            </select>
-          </div>
-        </div>
-        <label for="karte-job-detail">現在の仕事内容・業務状況</label>
-        <input type="text" id="karte-job-detail" placeholder="例：平日はデータ入力、休日はAIアプリ開発・仮想通貨運用など">
-        <label>叶えたい願望・テーマ</label>
-        <div class="karte-checkbox-group" id="karte-wishes">
-          <label class="karte-chip"><input type="checkbox" value="lottery"> 💰 宝くじ・臨時収入</label>
-          <label class="karte-chip"><input type="checkbox" value="career"> 💼 仕事・独立</label>
-          <label class="karte-chip"><input type="checkbox" value="love"> 💕 恋愛・良縁</label>
-          <label class="karte-chip"><input type="checkbox" value="health"> 🌿 健康・ダイエット</label>
-          <label class="karte-chip"><input type="checkbox" value="trouble"> 🛡️ 厄除け・停滞打破</label>
-          <label class="karte-chip"><input type="checkbox" value="direction"> 🧭 吉方位・移動</label>
-        </div>
-        <label for="karte-free-memo">フリー相談スペース</label>
-        <textarea id="karte-free-memo" rows="2" placeholder="現在の悩み・具体的な目標など"></textarea>
-        <div class="karte-footer">
-          <span id="karte-status-msg" class="karte-status"></span>
-          <div class="karte-footer-btns">
-            <button type="button" id="btn-karte-delete" class="karte-btn karte-btn-danger">削除</button>
-            <button type="button" id="btn-karte-save" class="karte-btn karte-btn-primary">☁️ カルテ保存</button>
-          </div>
-        </div>
+        <label>占いたい関係性</label>
+        <select id="relationType">
+          <option value="恋愛・結婚パートナー">💖 恋愛・結婚パートナー</option>
+          <option value="仕事・ビジネスパートナー">💼 仕事・ビジネスパートナー</option>
+          <option value="友人・人間関係">🤝 友人・人間関係</option>
+        </select>
+        <button class="btn-compat" onclick="executeCompatibility()">2人の相性を精密鑑定</button>
       </div>
-    </section>
-
-    <!-- コンパクト日次フィードバックバー（デフォルト折りたたみ） -->
-    <section id="feedback-section" class="fb-container">
-      <div class="fb-header">
-        <div class="fb-title">
-          <span>🎯 昨日の的中学習</span>
-          <span id="fb-avg-badge" class="fb-badge-avg">同期中...</span>
+      <div id="compatResultArea" class="card" style="display:none;">
+        <div class="section-title">💘 相性鑑定レポート</div>
+        <div class="score-banner">
+          <div style="font-size:12px; color:#fbcfe8;">全占術統合・相性シンクロ率</div>
+          <div class="score-num" id="compatScore">--%</div>
+          <div style="font-size:11px; color:#e2e8f0; margin-top:6px;" id="compatPairInfo"></div>
         </div>
-        <button type="button" id="btn-fb-toggle" class="karte-btn karte-btn-sub">記録する ▼</button>
+        <div id="compatLuckContainer">AIが分析中...</div>
       </div>
-
-      <div id="fb-detail-panel" class="fb-panel is-collapsed">
-        <div id="fb-prev-advice-box" class="fb-prev-quote" style="display:none;"></div>
-        <label for="fb-target-date">振り返り対象日</label>
-        <input type="date" id="fb-target-date" onchange="updatePrevAdvicePreview()">
-        <label>総合的中度</label>
-        <div class="fb-stars" id="fb-star-group">
-          <button type="button" class="fb-star-btn" data-val="1">★1<br>外れ</button>
-          <button type="button" class="fb-star-btn" data-val="2">★2<br>微妙</button>
-          <button type="button" class="fb-star-btn active" data-val="3">★3<br>普通</button>
-          <button type="button" class="fb-star-btn" data-val="4">★4<br>的中</button>
-          <button type="button" class="fb-star-btn" data-val="5">★5<br>大的中</button>
-        </div>
-        <div class="fb-tags" id="fb-tags-group">
-          <label class="fb-tag-chip"><input type="checkbox" value="仕事・作業効率"> 💼 仕事</label>
-          <label class="fb-tag-chip"><input type="checkbox" value="金運・勝負運"> 💰 金運</label>
-          <label class="fb-tag-chip"><input type="checkbox" value="対人・恋愛"> 💕 恋愛</label>
-          <label class="fb-tag-chip"><input type="checkbox" value="吉方位・移動"> 🧭 吉方位</label>
-          <label class="fb-tag-chip"><input type="checkbox" value="体調・バイオリズム"> 🌿 体調</label>
-        </div>
-        <input type="text" id="fb-actual-event" placeholder="実際の出来事メモ（1行でOK）">
-        <div class="karte-footer">
-          <span id="fb-status-msg" class="karte-status"></span>
-          <button type="button" id="btn-fb-save" class="karte-btn karte-btn-primary" style="background:linear-gradient(135deg,#10b981,#059669);">🧠 記録して学習</button>
-        </div>
-        <div class="fb-history-list" id="fb-history-list" style="display:none;"></div>
-      </div>
-    </section>
-
-    <!-- 鑑定実行パネル -->
-    <div class="card">
-      <div class="section-title">🔮 鑑定条件の設定</div>
-      <span class="gps-badge" id="gpsStatus">📍 現在地の天気・地域ニュース連携：位置情報取得中...</span>
-      <input type="hidden" id="name">
-      <input type="hidden" id="birthday" value="1981-03-21">
-      <input type="hidden" id="blood" value="A">
-      <div class="row">
-        <div>
-          <label>占う期間</label>
-          <select id="allPeriod">
-            <option value="指定日（今日）の運勢">📅 指定日（今日）の運勢</option>
-            <option value="週間占い（今後7日間）">🗓️ 週間占い（7日間）</option>
-            <option value="1か月占い（今後30日間）">🌙 1か月占い（30日間）</option>
-            <option value="年間占い（今後1年間）">🎍 年間占い（年運）</option>
-          </select>
-        </div>
-        <div>
-          <label>基準日（未来日はニュース除外）</label>
-          <input type="date" id="targetDate" onchange="resetBioOffset(); updateBioChart();">
-        </div>
-      </div>
-      <input type="hidden" id="targetTime">
-      <button class="btn-main" onclick="executeAllFortune()">✨ 五角形チャート＆全占術でAI統合鑑定</button>
     </div>
 
-    <!-- 鑑定結果ダッシュボード（五角形レーダーチャート＋4サブタブ） -->
-    <div id="allResultArea" style="display:none;">
+    <!-- タブ3：過去ログ学習AI「未来の道しるべ」 -->
+    <div id="viewRoadmap" style="display:none;">
       <div class="card">
-        <div class="section-title">🌟 現在の運命バランス（<span id="dispDateTime"></span>）</div>
-
-        <!-- 上段：総合スコア ＋ 五角形レーダーチャート -->
-        <div class="dashboard-grid">
-          <div class="rank-banner" id="rankBannerBox">
-            <div style="font-size:11px; color:#cbd5e1;">総合運命スコア</div>
-            <div class="rank-score" id="dispOverallScore">--点</div>
-            <div class="rank-label" id="dispOverallRank">算出中...</div>
-          </div>
-          <div class="radar-wrap">
-            <div style="font-size:11px; color:#38bdf8; font-weight:bold; margin-bottom:2px;">⬠ 5大運勢バランス（五角形）</div>
-            <canvas id="radarCanvas" width="260" height="240"></canvas>
-          </div>
-        </div>
-
-        <!-- クイック指標（勝負運・ラッキーナンバー・吉方位） -->
-        <div class="quick-metrics">
-          <div class="metric-pill">
-            <div class="metric-pill-label">🎰 勝負・宝くじ指数</div>
-            <div class="metric-pill-val" id="dispGamblePct">--%</div>
-          </div>
-          <div class="metric-pill">
-            <div class="metric-pill-label">🔢 ラッキーナンバー</div>
-            <div class="metric-pill-val" id="dispLuckyNum">-</div>
-          </div>
-          <div class="metric-pill">
-            <div class="metric-pill-label">🧭 本日の吉方位</div>
-            <div class="metric-pill-val" id="dispLuckyDir">-</div>
-          </div>
-        </div>
-
-        <!-- 4つの見やすいサブタブ -->
-        <div class="sub-tabs">
-          <button type="button" class="sub-tab-btn active" id="subBtnMain" onclick="switchResultSubTab('main')">📊 運勢・行動</button>
-          <button type="button" class="sub-tab-btn" id="subBtnTime" onclick="switchResultSubTab('time')">⏰ 時間割</button>
-          <button type="button" class="sub-tab-btn" id="subBtnEnv" onclick="switchResultSubTab('env')">🌤️ 天気・地域</button>
-          <button type="button" class="sub-tab-btn" id="subBtnDetail" onclick="switchResultSubTab('detail')">📖 取説・五格</button>
-        </div>
-
-        <!-- サブタブ1：運勢・GOサイン -->
-        <div id="subViewMain">
-          <div id="allLuckContainer">AIが鑑定中...</div>
-        </div>
-
-        <!-- サブタブ2：タイムスケジュール -->
-        <div id="subViewTime" style="display:none;">
-          <div id="timeScheduleContainer">最適スケジュールを構築中...</div>
-        </div>
-
-        <!-- サブタブ3：天気・地域限定ニュース -->
-        <div id="subViewEnv" style="display:none;">
-          <div id="envDataContainer"></div>
-          <div id="envSynchroBox" style="margin-top:10px;"></div>
-        </div>
-
-        <!-- サブタブ4：取扱説明書・姓名五格・周易 -->
-        <div id="subViewDetail" style="display:none;">
-          <div class="result-item" style="background:#0f172a; padding:10px; border-radius:8px; margin-bottom:10px;">
-            <strong>☯️ 周易（六十四卦）：</strong><span id="resIChingName" style="color:#38bdf8; font-weight:bold;"></span>
-            <div style="font-size:12px; color:#cbd5e1; margin-top:4px;" id="resIChingMeaning"></div>
-          </div>
-          <div id="torisetsuContainer"></div>
-          <div id="coreProfileContainer"></div>
-          <div id="staticResults"></div>
-        </div>
+        <div class="section-title">🧭 過去ログ学習AI × 未来への道しるべ</div>
+        <p style="font-size:12px; color:#cbd5e1; line-height:1.6; margin:0 0 10px 0;">
+          蓄積された<strong>過去の的中データ・行動メモ</strong>と<strong>個人カルテ</strong>をAIが分析し、勝ちパターンと30日間の行動ロードマップを導き出します。
+        </p>
+        <label for="roadmapFocus">今もっとも相談したい未来テーマ（任意）</label>
+        <textarea id="roadmapFocus" rows="2" placeholder="例：独立のタイミングを見極めたい／良縁を引き寄せる行動"></textarea>
+        <button class="btn-roadmap" onclick="executeFutureRoadmap()">🧠 過去ログ×カルテから未来の道しるべを生成</button>
       </div>
-    </div>
-
-    <!-- 運勢バイオリズム -->
-    <div class="card">
-      <div class="section-title">📈 運勢バイオリズム（恋愛・仕事・金運の波）</div>
-      <div class="bio-controls">
-        <div>
-          <button type="button" class="btn-sub active-mode" id="bioModeDay" onclick="setBioMode('day')">日毎</button>
-          <button type="button" class="btn-sub" id="bioModeMonth" onclick="setBioMode('month')">月間</button>
-          <button type="button" class="btn-sub" id="bioModeYear" onclick="setBioMode('year')">年間</button>
-        </div>
-        <span id="bioRangeLabel" style="font-size:11px; color:#fbbf24; font-weight:bold;"></span>
+      <div id="roadmapResultArea" class="card" style="display:none;">
+        <div class="section-title">🌟 AI未来戦略レポート（学習ログ <span id="roadmapLogCount">0</span>件反映）</div>
+        <div id="roadmapContainer">分析中...</div>
       </div>
-      <canvas id="bioCanvas" width="540" height="210"></canvas>
-      <div class="legend">
-        <span style="color:#ec4899;">● 恋愛運</span>
-        <span style="color:#3b82f6;">● 仕事運</span>
-        <span style="color:#eab308;">● 金運</span>
-        <span style="color:#f97316;">━ 総合波動</span>
-      </div>
-      <div class="bio-nav">
-        <button type="button" onclick="shiftBio(-1)">◀ 過去</button>
-        <button type="button" onclick="resetBioOffset(); updateBioChart();">基準日</button>
-        <button type="button" onclick="shiftBio(1)">未来 ▶</button>
-      </div>
-      <div class="best-days-box" id="bestDaysBox">
-        <div class="best-days-title">🏆 今月の最強開運日ベスト3</div>
-        <div id="bestDaysList">算出中...</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- タブ2：相性占い -->
-  <div id="viewCompat" style="display:none;">
-    <div class="card">
-      <div class="section-title">💕 全占術クロス相性占い</div>
-      <div class="compat-karte-box">
-        <div class="row">
-          <div>
-            <label for="compat-my-karte">👤 自分のカルテ</label>
-            <select id="compat-my-karte"><option value="">-- 現在の入力値 --</option></select>
-          </div>
-          <div>
-            <label for="compat-partner-karte">💞 お相手のカルテ</label>
-            <select id="compat-partner-karte"><option value="">-- 手入力 --</option></select>
-          </div>
-        </div>
-      </div>
-      <label>お相手の名前（漢字・スペース区切り）</label>
-      <input type="text" id="partnerName" placeholder="例：山田 花子" oninput="saveProfile()">
-      <div class="row">
-        <div>
-          <label>お相手の生年月日</label>
-          <input type="date" id="partnerBirthday" value="1985-05-15" onchange="saveProfile()">
-        </div>
-        <div>
-          <label>お相手の血液型</label>
-          <select id="partnerBlood" onchange="saveProfile()">
-            <option value="A">A型</option>
-            <option value="B">B型</option>
-            <option value="O">O型</option>
-            <option value="AB">AB型</option>
-          </select>
-        </div>
-      </div>
-      <label>占いたい関係性</label>
-      <select id="relationType">
-        <option value="恋愛・結婚パートナー">💖 恋愛・結婚パートナー</option>
-        <option value="仕事・ビジネスパートナー">💼 仕事・ビジネスパートナー</option>
-        <option value="友人・人間関係">🤝 友人・人間関係</option>
-      </select>
-      <button class="btn-compat" onclick="executeCompatibility()">2人の相性を精密鑑定</button>
-    </div>
-    <div id="compatResultArea" class="card" style="display:none;">
-      <div class="section-title">💘 相性鑑定レポート</div>
-      <div class="score-banner">
-        <div style="font-size:12px; color:#fbcfe8;">全占術統合・相性シンクロ率</div>
-        <div class="score-num" id="compatScore">--%</div>
-        <div style="font-size:11px; color:#e2e8f0; margin-top:6px;" id="compatPairInfo"></div>
-      </div>
-      <div id="compatLuckContainer">AIが分析中...</div>
-    </div>
-  </div>
-
-  <!-- タブ3：過去ログ学習AI「未来の道しるべ」 -->
-  <div id="viewRoadmap" style="display:none;">
-    <div class="card">
-      <div class="section-title">🧭 過去ログ学習AI × 未来への道しるべ</div>
-      <p style="font-size:12px; color:#cbd5e1; line-height:1.6; margin:0 0 10px 0;">
-        蓄積された<strong>過去の的中データ・行動メモ</strong>と<strong>個人カルテ</strong>をAIが分析し、勝ちパターンと30日間の行動ロードマップを導き出します。
-      </p>
-      <label for="roadmapFocus">今もっとも相談したい未来テーマ（任意）</label>
-      <textarea id="roadmapFocus" rows="2" placeholder="例：独立のタイミングを見極めたい／良縁を引き寄せる行動"></textarea>
-      <button class="btn-roadmap" onclick="executeFutureRoadmap()">🧠 過去ログ×カルテから未来の道しるべを生成</button>
-    </div>
-    <div id="roadmapResultArea" class="card" style="display:none;">
-      <div class="section-title">🌟 AI未来戦略レポート（学習ログ <span id="roadmapLogCount">0</span>件反映）</div>
-      <div id="roadmapContainer">分析中...</div>
     </div>
   </div>
 
   <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxomGWbmbWLXcPBz_WlqlLAg-zb5zbaxYhaDURf_emy-PJefMXchGOHIh0-PO-9fxRE8A/exec";
-    let userLat = null, userLon = null, bioMode = 'day', bioShift = 0;
+    const PASSCODE_STORAGE_KEY = "uranai_passcode_v1";
+    let userLat = null, userLon = null, bioMode = 'day', bioShift = 0, appInitialized = false;
+
+    // ▼▼ セキュリティ認証モジュール ▼▼
+    function getSavedPasscode() {
+      return localStorage.getItem(PASSCODE_STORAGE_KEY) || "";
+    }
+
+    async function postToGas(bodyObj) {
+      const payload = Object.assign({}, bodyObj, { passcode: getSavedPasscode() });
+      const res = await fetch(GAS_WEB_APP_URL, { method: "POST", body: JSON.stringify(payload) });
+      const json = await res.json();
+      if (json && json.status === "unauthorized") {
+        lockApp("パスコードが無効です。再入力してください。");
+        throw new Error("UNAUTHORIZED");
+      }
+      return json;
+    }
+
+    async function verifyAndUnlock(autoCode = null) {
+      const inputEl = document.getElementById("authPassInput");
+      const errEl = document.getElementById("authErrMsg");
+      const btnEl = document.getElementById("btnAuthUnlock");
+      const code = (autoCode !== null ? autoCode : inputEl.value).trim();
+      if (!code) { errEl.innerText = "パスコードを入力してください"; return; }
+
+      btnEl.disabled = true;
+      btnEl.innerText = "認証中...";
+      errEl.innerText = "";
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "verifyAuth", passcode: code })
+        });
+        const json = await res.json();
+        if (json && json.status === "ok") {
+          localStorage.setItem(PASSCODE_STORAGE_KEY, code);
+          document.getElementById("authLockScreen").style.display = "none";
+          document.getElementById("appMainWrapper").style.display = "block";
+          if (!appInitialized) {
+            appInitialized = true;
+            await initAppAfterAuth();
+          }
+        } else {
+          localStorage.removeItem(PASSCODE_STORAGE_KEY);
+          errEl.innerText = "❌ パスコードが違います";
+        }
+      } catch (e) {
+        errEl.innerText = "⚠️ 通信エラー。GASのデプロイを確認してください";
+      } finally {
+        btnEl.disabled = false;
+        btnEl.innerText = "🔓 ロック解除して起動";
+      }
+    }
+
+    function lockApp(msg = "") {
+      localStorage.removeItem(PASSCODE_STORAGE_KEY);
+      document.getElementById("authPassInput").value = "";
+      document.getElementById("authErrMsg").innerText = msg;
+      document.getElementById("appMainWrapper").style.display = "none";
+      document.getElementById("authLockScreen").style.display = "flex";
+    }
+
+    // ▼▼ J.A.R.V.I.S. 音声収集・活力解析・音声応答モジュール ▼▼
+    let jarvisVoiceContext = { transcript: "", energyScore: null, conditionLabel: "未計測", capturedAt: null };
+
+    function jarvisSpeak(text) {
+      document.getElementById("jarvisMessage").innerText = text;
+      if (document.getElementById("jarvisVoiceMute")?.checked) return;
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const uttr = new SpeechSynthesisUtterance(text);
+      uttr.lang = "ja-JP";
+      uttr.rate = 1.05;
+      uttr.pitch = 0.85;
+      window.speechSynthesis.speak(uttr);
+    }
+
+    async function startJarvisVoiceScan() {
+      const btn = document.getElementById("btnJarvisStart");
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        jarvisSpeak("お使いのブラウザは音声認識に未対応です。通常の鑑定ボタンをご利用ください。");
+        return;
+      }
+
+      const userName = (document.getElementById("name").value || "マスター").split(/\s+/)[0];
+      btn.classList.add("listening");
+      btn.innerText = "🔴 音声スキャン中... お話しください";
+      document.getElementById("jarvisMessage").innerText = `[SCANNING] ${userName}様、今の気分やこれからの予定をお話しください...`;
+
+      let audioStream = null, audioCtx = null, energySamples = [], meterTimer = null;
+      try {
+        audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(audioStream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        meterTimer = setInterval(() => {
+          analyser.getByteFrequencyData(dataArray);
+          const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+          if (avg > 5) energySamples.push(avg);
+        }, 100);
+      } catch (e) {}
+
+      const rec = new SpeechRec();
+      rec.lang = "ja-JP";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      const stopAudioMeter = () => {
+        if (meterTimer) clearInterval(meterTimer);
+        if (audioStream) audioStream.getTracks().forEach(t => t.stop());
+        if (audioCtx) audioCtx.close();
+        btn.classList.remove("listening");
+        btn.innerText = "🔵 J.A.R.V.I.S. 起動（音声スキャン）";
+      };
+
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const avgVol = energySamples.length > 0
+          ? energySamples.reduce((a, b) => a + b, 0) / energySamples.length : 30;
+        const energyScore = Math.min(100, Math.max(10, Math.round(avgVol * 2.2)));
+        const conditionLabel = energyScore >= 65 ? "高活性・攻め向き"
+                             : energyScore >= 35 ? "安定・通常モード"
+                             : "低エネルギー・休息推奨";
+
+        jarvisVoiceContext = { transcript, energyScore, conditionLabel, capturedAt: new Date().toLocaleTimeString("ja-JP") };
+        document.getElementById("jarvisVoiceText").innerText = `🎙️「${transcript}」`;
+        document.getElementById("jarvisEnergyVal").innerText = `⚡ 活力：${energyScore} (${conditionLabel})`;
+        stopAudioMeter();
+
+        jarvisSpeak(`了解しました、${userName}様。声の活力は${energyScore}点、${conditionLabel}と判定しました。今の状況を反映して統合鑑定を実行します。`);
+        executeAllFortune();
+      };
+
+      rec.onerror = () => {
+        stopAudioMeter();
+        jarvisSpeak("音声をうまく聞き取れませんでした。もう一度ボタンを押してお話しください。");
+      };
+
+      rec.start();
+    }
 
     // ▼▼ 五角形レーダーチャート描画関数 ▼▼
     function drawPentagonRadar(scores) {
@@ -493,14 +710,12 @@
       ];
       const count = 5;
 
-      // 背景の五角形グリッド（20, 40, 60, 80, 100%）
       for (let level = 1; level <= 5; level++) {
         const r = (radius / 5) * level;
         ctx.beginPath();
         for (let i = 0; i < count; i++) {
           const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
-          const x = cx + r * Math.cos(angle);
-          const y = cy + r * Math.sin(angle);
+          const x = cx + r * Math.cos(angle), y = cy + r * Math.sin(angle);
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.closePath();
@@ -509,51 +724,34 @@
         ctx.stroke();
       }
 
-      // 中心からの放射軸線
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
+        ctx.beginPath(); ctx.moveTo(cx, cy);
         ctx.lineTo(cx + radius * Math.cos(angle), cy + radius * Math.sin(angle));
-        ctx.strokeStyle = "#334155";
-        ctx.stroke();
+        ctx.strokeStyle = "#334155"; ctx.stroke();
       }
 
-      // 運勢スコアの五角形ポリゴン描画
       ctx.beginPath();
       const pts = [];
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
         const ratio = Math.min(100, Math.max(10, labels[i].val)) / 100;
-        const x = cx + radius * ratio * Math.cos(angle);
-        const y = cy + radius * ratio * Math.sin(angle);
+        const x = cx + radius * ratio * Math.cos(angle), y = cy + radius * ratio * Math.sin(angle);
         pts.push({ x, y });
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.closePath();
-      ctx.fillStyle = "rgba(56, 189, 248, 0.28)";
-      ctx.fill();
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.28)"; ctx.fill();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5; ctx.stroke();
 
-      // 頂点ドット＆ラベル＋点数テキスト
-      ctx.font = "bold 11px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       for (let i = 0; i < count; i++) {
-        ctx.beginPath();
-        ctx.arc(pts[i].x, pts[i].y, 4, 0, Math.PI * 2);
-        ctx.fillStyle = "#fbbf24";
-        ctx.fill();
-
+        ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = "#fbbf24"; ctx.fill();
         const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
-        const lx = cx + (radius + 24) * Math.cos(angle);
-        const ly = cy + (radius + 20) * Math.sin(angle);
-        ctx.fillStyle = "#f8fafc";
-        ctx.fillText(`${labels[i].text}`, lx, ly - 6);
-        ctx.fillStyle = "#fbbf24";
-        ctx.fillText(`${labels[i].val}`, lx, ly + 7);
+        const lx = cx + (radius + 24) * Math.cos(angle), ly = cy + (radius + 20) * Math.sin(angle);
+        ctx.fillStyle = "#f8fafc"; ctx.fillText(`${labels[i].text}`, lx, ly - 6);
+        ctx.fillStyle = "#fbbf24"; ctx.fillText(`${labels[i].val}`, lx, ly + 7);
       }
     }
 
@@ -574,9 +772,7 @@
         const request = indexedDB.open(KARTE_DB_NAME, KARTE_DB_VERSION);
         request.onupgradeneeded = (e) => {
           const db = e.target.result;
-          if (!db.objectStoreNames.contains(KARTE_STORE_NAME)) {
-            db.createObjectStore(KARTE_STORE_NAME, { keyPath: "id" });
-          }
+          if (!db.objectStoreNames.contains(KARTE_STORE_NAME)) db.createObjectStore(KARTE_STORE_NAME, { keyPath: "id" });
         };
         request.onsuccess = (e) => { karteDbInstance = e.target.result; resolve(karteDbInstance); };
         request.onerror = (e) => reject(e.target.error);
@@ -586,8 +782,7 @@
     async function getLocalKartes() {
       const db = await openKarteDB();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(KARTE_STORE_NAME, "readonly");
-        const req = tx.objectStore(KARTE_STORE_NAME).getAll();
+        const req = db.transaction(KARTE_STORE_NAME, "readonly").objectStore(KARTE_STORE_NAME).getAll();
         req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
         req.onerror = () => reject(req.error);
       });
@@ -598,38 +793,31 @@
       return new Promise((resolve, reject) => {
         const tx = db.transaction(KARTE_STORE_NAME, "readwrite");
         const store = tx.objectStore(KARTE_STORE_NAME);
-        store.clear();
-        list.forEach(item => store.put(item));
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
+        store.clear(); list.forEach(item => store.put(item));
+        tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
       });
     }
 
     async function saveLocalKarte(record) {
       const db = await openKarteDB();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(KARTE_STORE_NAME, "readwrite");
-        const req = tx.objectStore(KARTE_STORE_NAME).put(record);
-        req.onsuccess = () => resolve(record);
-        req.onerror = () => reject(req.error);
+        const req = db.transaction(KARTE_STORE_NAME, "readwrite").objectStore(KARTE_STORE_NAME).put(record);
+        req.onsuccess = () => resolve(record); req.onerror = () => reject(req.error);
       });
     }
 
     async function deleteLocalKarte(id) {
       const db = await openKarteDB();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(KARTE_STORE_NAME, "readwrite");
-        const req = tx.objectStore(KARTE_STORE_NAME).delete(id);
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
+        const req = db.transaction(KARTE_STORE_NAME, "readwrite").objectStore(KARTE_STORE_NAME).delete(id);
+        req.onsuccess = () => resolve(); req.onerror = () => reject(req.error);
       });
     }
 
     async function syncKartesWithCloud(selectIdAfter = null) {
       let list = await getLocalKartes();
       try {
-        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", body: JSON.stringify({ action: "getKartes" }) });
-        const json = await res.json();
+        const json = await postToGas({ action: "getKartes" });
         if (json && Array.isArray(json.kartes) && json.kartes.length > 0) {
           list = json.kartes;
           await replaceLocalKartes(list);
@@ -651,17 +839,14 @@
         const text = `👤 ${item.name || "名称未設定"}${item.birth ? ` (${item.birth})` : ""}`;
         [selector, compatMySel, compatPartnerSel].forEach(sel => {
           const opt = document.createElement("option");
-          opt.value = item.id;
-          opt.textContent = text;
-          sel.appendChild(opt);
+          opt.value = item.id; opt.textContent = text; sel.appendChild(opt);
         });
       });
 
       const targetId = selectIdAfter || localStorage.getItem(ACTIVE_KARTE_KEY);
       const found = list.find(k => k.id === targetId) || list[0];
       if (found) {
-        selector.value = found.id;
-        compatMySel.value = found.id;
+        selector.value = found.id; compatMySel.value = found.id;
         applyKarteToForm(found);
       }
     }
@@ -700,8 +885,7 @@
         if (karte.name) document.getElementById("name").value = karte.name;
         if (karte.birth) document.getElementById("birthday").value = karte.birth;
         if (karte.blood) document.getElementById("blood").value = karte.blood;
-        saveProfile();
-        updateBioChart();
+        saveProfile(); updateBioChart();
       }
       window.dispatchEvent(new CustomEvent("karteChanged", { detail: karte }));
     }
@@ -716,8 +900,7 @@
 
     function initKarteEvents() {
       document.getElementById("karte-selector").addEventListener("change", (e) => {
-        const target = cachedKarteList.find(k => k.id === e.target.value);
-        applyKarteToForm(target || null);
+        applyKarteToForm(cachedKarteList.find(k => k.id === e.target.value) || null);
       });
       document.getElementById("compat-my-karte").addEventListener("change", (e) => {
         const target = cachedKarteList.find(k => k.id === e.target.value);
@@ -752,23 +935,21 @@
         showKarteStatus("☁️ 保存中...");
         await saveLocalKarte(data);
         try {
-          const res = await fetch(GAS_WEB_APP_URL, { method: "POST", body: JSON.stringify({ action: "saveKarte", karte: data }) });
-          const json = await res.json();
+          const json = await postToGas({ action: "saveKarte", karte: data });
           if (json && Array.isArray(json.kartes)) {
             cachedKarteList = json.kartes;
             await replaceLocalKartes(json.kartes);
             renderKarteDropdowns(json.kartes, data.id);
             showKarteStatus("✅ 保存完了");
           }
-        } catch (e) {}
+        } catch (e) { showKarteStatus("⚠️ ローカルのみ保存"); }
       });
       document.getElementById("btn-karte-delete").addEventListener("click", async () => {
         if (!currentKarteId || !confirm("削除しますか？")) return;
         const targetId = currentKarteId;
         await deleteLocalKarte(targetId);
         try {
-          const res = await fetch(GAS_WEB_APP_URL, { method: "POST", body: JSON.stringify({ action: "deleteKarte", id: targetId }) });
-          const json = await res.json();
+          const json = await postToGas({ action: "deleteKarte", id: targetId });
           if (json && Array.isArray(json.kartes)) {
             cachedKarteList = json.kartes;
             await replaceLocalKartes(json.kartes);
@@ -783,8 +964,7 @@
     const PREV_ADVICE_STORAGE_KEY = "uranai_last_advice_cache_v1";
 
     function initFeedbackModule() {
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
       document.getElementById("fb-target-date").value = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
 
       document.getElementById("btn-fb-toggle").addEventListener("click", (e) => {
@@ -806,20 +986,15 @@
         if (!targetDate) return alert("対象日を選択してください");
 
         const fbPayload = {
-          id: "fb_" + Date.now(),
-          karteId: activeKarte.id || "default",
+          id: "fb_" + Date.now(), karteId: activeKarte.id || "default",
           userName: activeKarte.name || document.getElementById("name").value || "",
-          targetDate: targetDate,
-          accuracyScore: selectedAccuracyScore,
-          tags: tags,
-          actualEvent: actualEvent,
+          targetDate, accuracyScore: selectedAccuracyScore, tags, actualEvent,
           aiPrevAdvice: getCachedPrevAdvice(targetDate) || ""
         };
         const statusEl = document.getElementById("fb-status-msg");
         statusEl.textContent = "☁️ 保存中...";
         try {
-          const res = await fetch(GAS_WEB_APP_URL, { method: "POST", body: JSON.stringify({ action: "saveDailyFeedback", feedback: fbPayload }) });
-          const json = await res.json();
+          const json = await postToGas({ action: "saveDailyFeedback", feedback: fbPayload });
           if (json && Array.isArray(json.feedbacks)) {
             renderFeedbackHistory(json.feedbacks);
             statusEl.textContent = "✅ 学習完了";
@@ -837,8 +1012,7 @@
     async function loadDailyFeedbacks(karteId) {
       const badge = document.getElementById("fb-avg-badge");
       try {
-        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", body: JSON.stringify({ action: "getDailyFeedbacks", karteId: karteId || "default" }) });
-        const json = await res.json();
+        const json = await postToGas({ action: "getDailyFeedbacks", karteId: karteId || "default" });
         if (json && Array.isArray(json.feedbacks)) renderFeedbackHistory(json.feedbacks);
       } catch (e) { badge.textContent = "学習ログ 0件"; }
     }
@@ -882,8 +1056,7 @@
       if ("geolocation" in navigator) {
         navigator.geolocation.getCurrentPosition(
           pos => {
-            userLat = pos.coords.latitude;
-            userLon = pos.coords.longitude;
+            userLat = pos.coords.latitude; userLon = pos.coords.longitude;
             document.getElementById('gpsStatus').innerText = `📍 現在地GPS連動：ON（緯度:${userLat.toFixed(2)}, 経度:${userLon.toFixed(2)}）`;
           },
           () => { document.getElementById('gpsStatus').innerText = "📍 位置情報未許可（全国基準で鑑定します）"; },
@@ -921,11 +1094,10 @@
       const now = new Date();
       document.getElementById('targetDate').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       document.getElementById('targetTime').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      resetBioOffset();
-      updateBioChart();
+      resetBioOffset(); updateBioChart();
     }
 
-    window.onload = async function() {
+    async function initAppAfterAuth() {
       setNowDateTime();
       loadProfile();
       initGeolocation();
@@ -937,6 +1109,13 @@
       await openKarteDB();
       await syncKartesWithCloud();
       await loadDailyFeedbacks(currentKarteId || "default");
+    }
+
+    window.onload = async function() {
+      const savedPass = getSavedPasscode();
+      if (savedPass) {
+        await verifyAndUnlock(savedPass);
+      }
     };
 
     function switchTab(mode) {
@@ -1010,8 +1189,7 @@
       updateMonthlyBestDays(birthDate, bioMode === 'month' ? new Date(baseDate.getFullYear(), baseDate.getMonth() + bioShift, 1) : baseDate);
 
       if (bioMode === 'day') {
-        const centerDate = new Date(baseDate);
-        centerDate.setDate(centerDate.getDate() + (bioShift * 3));
+        const centerDate = new Date(baseDate); centerDate.setDate(centerDate.getDate() + (bioShift * 3));
         rangeTitle = `${centerDate.getMonth()+1}/${centerDate.getDate()} 周辺`;
         for (let offset = -3; offset <= 3; offset++) {
           const d = new Date(centerDate); d.setDate(d.getDate() + offset);
@@ -1142,10 +1320,9 @@
     }
 
     function callBackend(action, payloadObj, onSuccess) {
-      fetch(GAS_WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: action, data: payloadObj }) })
-        .then(r => r.json())
+      postToGas({ action: action, data: payloadObj })
         .then(onSuccess)
-        .catch(err => alert('通信エラー: ' + err));
+        .catch(err => { if (err.message !== "UNAUTHORIZED") alert('通信エラー: ' + err); });
     }
 
     function executeAllFortune() {
@@ -1158,16 +1335,20 @@
         periodLabel: document.getElementById('allPeriod').value,
         targetDate: document.getElementById('targetDate').value,
         targetTime: document.getElementById('targetTime').value,
-        lat: userLat, lon: userLon, karte: activeKarte
+        lat: userLat, lon: userLon, karte: activeKarte,
+        voiceContext: jarvisVoiceContext
       };
       if (!data.name || !data.birthday || !data.targetDate) return alert('カルテからお名前・生年月日を設定してください');
 
+      const btn = document.getElementById('btnRunAll');
+      btn.disabled = true;
       document.getElementById('allResultArea').style.display = 'block';
       document.getElementById('dispOverallScore').innerText = '演算中';
-      document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">AIが五角形バランス・過去ログ学習・地域ニュースを統合分析中...</div>';
+      document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">AIが五角形バランス・音声コンディション・地域ニュースを統合分析中...</div>';
       switchResultSubTab('main');
 
       callBackend('all', data, res => {
+        btn.disabled = false;
         if (res.status === 'error') return alert('サーバーエラー: ' + res.message);
         const cat = res.aiCategories || {};
         const sc = cat.scores || { total: 80, love: 75, work: 80, money: 80, health: 80 };
@@ -1179,9 +1360,7 @@
         document.getElementById('dispLuckyNum').innerText = cat.luckyNumbers || '-';
         document.getElementById('dispLuckyDir').innerText = res.directionAndFengShui?.luckyDirs || '-';
 
-        // 五角形レーダーチャートを描画
         drawPentagonRadar(sc);
-
         document.getElementById('allLuckContainer').innerHTML = renderAllLuckCards(cat);
         if (cat.bestAction) cacheDailyAdviceForFeedback(data.targetDate, cat.bestAction);
 
@@ -1199,6 +1378,11 @@
         document.getElementById('resIChingMeaning').innerText = res.iching.meaning;
         document.getElementById('torisetsuContainer').innerHTML = renderTorisetsuCard(res);
         document.getElementById('coreProfileContainer').innerHTML = renderCoreProfileCards(res);
+
+        // J.A.R.V.I.S. 音声ブリーフィング
+        const score = cat.overallScore || sc.total || 80;
+        const bestAct = (cat.bestAction || "").replace(/<[^>]+>/g, "");
+        jarvisSpeak(`鑑定が完了しました。本日の総合スコアは${score}点、${cat.overallRank || ""}です。最優先アクションをお伝えします。${bestAct}`);
       });
     }
 
