@@ -69,6 +69,7 @@
     .jarvis-core-btn.listening { background: linear-gradient(135deg, #e11d48, #be123c); border-color: #fda4af; }
     .jarvis-mini-btn { background: rgba(15, 23, 42, 0.9); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 6px; padding: 6px 8px; font-size: 11px; cursor: pointer; font-weight: bold; }
     .jarvis-mini-btn.guide-btn { border-color: rgba(251, 191, 36, 0.65); color: #fde047; }
+    .jarvis-mini-btn.kn-btn { border-color: rgba(168, 85, 247, 0.7); color: #d8b4fe; }
     .voice-wave { display: flex; align-items: center; gap: 3px; height: 14px; margin-top: 6px; }
     .voice-wave span { display: block; width: 3px; height: 4px; background: #38bdf8; border-radius: 2px; transition: height 0.1s; }
     .voice-wave.active span { animation: waveAnim 0.6s infinite ease-in-out; background: #fb7185; }
@@ -219,6 +220,7 @@
             <button type="button" class="jarvis-mini-btn" onclick="replayJarvisVoice()">🔊 読み上げ</button>
             <button type="button" class="jarvis-mini-btn" onclick="stopJarvisVoice()">⏹️ 停止</button>
             <button type="button" class="jarvis-mini-btn guide-btn" onclick="toggleUsageGuide()">💡 使い方</button>
+            <button type="button" id="btnAutoKnowledge" class="jarvis-mini-btn kn-btn" onclick="executeAutoAddKnowledge()">📚 知識AI追加</button>
           </div>
           <div class="voice-wave" id="voiceWave">
             <span></span><span></span><span></span><span></span><span></span>
@@ -241,7 +243,7 @@
         2️⃣ <strong>マイクを使うコツ：</strong>音声認識は <strong>GitHub PagesのURL</strong> をChromeで開くと最も安定して動きます。<br>
         3️⃣ <strong>未来戦略のコツ：</strong>「🧭 未来戦略」タブでは今の質問項目を選ぶことで、カルテに引っ張られないリアルな戦略が出ます。<br>
         4️⃣ <strong>的中学習ループ：</strong>翌朝「🎯 昨日の的中学習」に★評価と1行メモを残すと、AIがあなたの勝ちパターンを学習します。<br>
-        5️⃣ <strong>知識DBの育て方：</strong>スプレッドシートの「知識DB」シートに好きな心理学・法律・作法・雑学を書き足すと、日々の鑑定アドバイスに自動反映されます。
+        5️⃣ <strong>知識DBの育て方：</strong>「📚 知識AI追加」ボタンを押すだけで、手入力なしでAIが新しい心理学・法律・作法・雑学を3件ずつスプレッドシートへ自動追記します。
       </div>
     </section>
 
@@ -750,7 +752,6 @@
           ambientDetail = lowRatio > 0.55 ? "低周波ノイズ多め" : "中高音ノイズ多め";
         } else if (ambientNoise >= 28) {
           environmentLabel = lowRatio > 0.52 ? "屋内（空調・生活音あり）" : "カフェ・職場（会話音あり）";
-          ambientDetail = lowRatio > 0.52 ? "やや低音ベース" : "周囲";
           ambientDetail = lowRatio > 0.52 ? "やや低音ベース" : "周囲の話し声・作業音あり";
         }
 
@@ -1393,6 +1394,28 @@
         document.getElementById('roadmapContainer').innerHTML = `<div class="rank-banner" style="padding:12px; margin-bottom:10px;"><div style="font-size:11px; color:#38bdf8; margin-bottom:4px;">🧭 未来への核心メッセージ</div><div style="font-size:14px; font-weight:bold; color:#fff; line-height:1.6;">${escapeHtml(r.powerMessage || '-')}</div></div><div class="luck-box cover-box"><div class="luck-title">🏆 あなたの勝ちパターン</div><div class="luck-text">${escapeHtml(r.winPattern || '-')}</div></div><div class="luck-box" style="border-left-color:#f43f5e;"><div class="luck-title">⚠️ 注意すべき落とし穴</div><div class="luck-text">${escapeHtml(r.cautionPattern || '-')}</div></div><div class="luck-box env"><div class="luck-title">📅 今後7日間の最優先アクション</div><div class="luck-text">${escapeHtml(r.next7DaysGuide || '-')}</div></div><div class="luck-box total"><div class="luck-title">🚀 今後1〜3か月のロードマップ</div><div class="luck-text">${escapeHtml(r.next30DaysRoadmap || '-')}</div></div><div class="luck-box gap-box"><div class="luck-title">💡 願望・悩みへの突破口</div><div class="luck-text">${escapeHtml(r.wishBreakthrough || '-')}</div></div>`;
         if (r.powerMessage) jarvisSpeak(`未来戦略レポートが完成しました。${r.powerMessage}`);
       }, () => { btn.disabled = false; });
+    }
+
+    async function executeAutoAddKnowledge() {
+      const btn = document.getElementById("btnAutoKnowledge");
+      btn.disabled = true;
+      btn.innerText = "🤖 生成中...";
+      document.getElementById("jarvisMessage").innerText = "[J.A.R.V.I.S.] 新しい教養・作法データを生成し、知識DBへ格納しています...";
+
+      try {
+        const json = await postToGas({ action: "generateKnowledge", topic: "" });
+        if (json && json.status === "ok") {
+          const titles = (json.added || []).map(x => `「${x.title}」`).join("、");
+          jarvisSpeak(`知識データベースを更新しました。${titles}など、新たに${json.addedCount}件を格納。現在の総登録数は${json.totalCount}件です。`);
+        } else {
+          alert("エラー: " + (json?.message || "生成に失敗しました"));
+        }
+      } catch (e) {
+        if (e.message !== "UNAUTHORIZED") alert("通信エラー: " + e);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "📚 知識AI追加";
+      }
     }
   </script>
 </body>
