@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Rear-Guard & Gemini Sonar v2.5</title>
+  <title>AI Rear-Guard & Gemini Sonar v2.6 [BEPPAN MODE]</title>
   <style>
     :root {
       --bg: #060b10;
@@ -15,6 +15,8 @@
       --recede: #ffb800;
       --text: #d8e8f5;
       --muted: #6c859c;
+      --nogi: #4fc3f7;
+      --f-color: #ff5252;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -122,7 +124,7 @@
       gap: 8px;
     }
     h1 {
-      font-size: 0.90rem;
+      font-size: 0.88rem;
       letter-spacing: 0.03em;
       color: var(--accent);
       white-space: nowrap;
@@ -187,6 +189,112 @@
       border: 1px solid rgba(0, 255, 157, 0.35);
       color: var(--approach);
       flex-shrink: 0;
+    }
+    /* 別班（乃木＆F）人格無線パネル */
+    .beppan-comms {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #060d14;
+      border: 1px solid #1b3146;
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .persona-bubble {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      border-left: 3px solid transparent;
+    }
+    .persona-bubble.nogi {
+      background: rgba(79, 195, 247, 0.08);
+      border-left-color: var(--nogi);
+    }
+    .persona-bubble.f-persona {
+      background: rgba(255, 82, 82, 0.10);
+      border-left-color: var(--f-color);
+    }
+    .persona-avatar {
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 3px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      letter-spacing: 0.04em;
+    }
+    .persona-bubble.nogi .persona-avatar {
+      background: rgba(79, 195, 247, 0.2);
+      color: var(--nogi);
+      border: 1px solid rgba(79, 195, 247, 0.45);
+    }
+    .persona-bubble.f-persona .persona-avatar {
+      background: rgba(255, 82, 82, 0.22);
+      color: #ff8a80;
+      border: 1px solid rgba(255, 82, 82, 0.5);
+    }
+    .persona-text {
+      flex: 1;
+      color: #e6f2fa;
+      font-weight: 600;
+    }
+    /* ライブ映像解析＆被害予測パネル */
+    .vision-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #04080c;
+      border: 1px solid #1b3146;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    video#liveCamera {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .vision-hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      box-shadow: inset 0 0 24px rgba(0, 240, 255, 0.12);
+    }
+    .vision-hud-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(4, 8, 12, 0.78);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      color: var(--accent);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .vision-placeholder {
+      position: absolute;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 10px;
+    }
+    .vision-risk-box {
+      background: #081018;
+      border: 1px solid #1b3146;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.73rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
     /* 警察署防犯情報＆GPS距離連動バナー */
     .police-banner {
@@ -799,11 +907,50 @@
 
   <div class="container">
     <header>
-      <h1>AI REAR-GUARD SONAR v2.5</h1>
+      <h1>AI REAR-GUARD SONAR v2.6 [別班]</h1>
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
-    <!-- ① 最上段：後方死角特化＆GPS防犯連動ソナー -->
+    <!-- ★新設：別班（乃木憂助 ＆ F）デュアル人格 ＆ ライブ映像被害予測カード -->
+    <div class="card">
+      <div class="section-title">
+        <span>🕵️ 別班デュアル人格 無線＆ライブ映像 被害予測</span>
+        <span class="lock-pill" id="beppanStatusPill">待機中</span>
+      </div>
+
+      <div class="beppan-comms">
+        <div class="persona-bubble nogi">
+          <span class="persona-avatar">乃木 (焦り)</span>
+          <span class="persona-text" id="nogiText">えっ、何かあったらどうしよう…！背後や周囲、しっかり確認しましょうね！</span>
+        </div>
+        <div class="persona-bubble f-persona">
+          <span class="persona-avatar">F (冷静)</span>
+          <span class="persona-text" id="fText">落ち着け、乃木。カメラとソナーが周囲を監視している。異常が出たら俺が即座に被害予測を出す。</span>
+        </div>
+      </div>
+
+      <div class="vision-wrap">
+        <video id="liveCamera" autoplay playsinline muted></video>
+        <div class="vision-hud">
+          <span class="vision-hud-badge" id="visionHudBadge">📷 LIVE VISION: OFF</span>
+        </div>
+        <div class="vision-placeholder" id="visionPlaceholder">
+          「カメラ起動」または「ソナー＆AI起動」で<br>ライブ映像の被害予測を開始します
+        </div>
+      </div>
+
+      <div class="vision-risk-box">
+        <span style="color: var(--accent); font-weight:700;" id="visionRiskLevel">被害予測ステータス：未解析</span>
+        <span style="color: var(--muted);" id="visionRiskDetail">異常検知時・または「即時映像スキャン」押下時に、音声＋映像をGAS経由でGeminiへ送信して被害リスクを精密予測します</span>
+      </div>
+
+      <div class="btn-group">
+        <button type="button" id="toggleCamBtn" class="sub-btn">📷 カメラ起動 / 切替</button>
+        <button type="button" id="analyzeVisionBtn" class="sub-btn">🔍 即時映像スキャン</button>
+      </div>
+    </div>
+
+    <!-- ① 後方死角特化＆GPS防犯連動ソナー -->
     <div class="card">
       <div class="section-title">
         <span>🛡️ 後方死角特化＆GPS防犯連動ソナー</span>
@@ -846,10 +993,10 @@
       <!-- Gemini 二次精密判定ステータスカード -->
       <div class="gemini-box" id="geminiBox">
         <div class="gemini-header">
-          <span style="color: var(--accent);">✨ Gemini AI 二次精密判定（誤報フィルタ）</span>
+          <span style="color: var(--accent);">✨ Gemini AI 二次精密判定（誤報フィルタ＋映像）</span>
           <span id="geminiBadge" style="color: var(--muted);">GAS未設定</span>
         </div>
-        <div class="gemini-body" id="geminiVerdictText">異常検知時に3.5秒の音声を自動送信して精密分析します</div>
+        <div class="gemini-body" id="geminiVerdictText">異常検知時に3.5秒の音声＋ライブ映像を自動送信して精密分析します</div>
         <div class="gemini-reason" id="geminiReasonText">風切り音・環境ノイズは誤報として自動除外されます</div>
       </div>
 
@@ -906,6 +1053,16 @@
       </div>
 
       <label class="toggle-row highlight">
+        <span>🕵️ 別班モード：乃木（焦り）とF（冷静）のデュアル人格音声を有効化</span>
+        <input type="checkbox" id="beppanModeCheck" checked />
+      </label>
+
+      <label class="toggle-row highlight">
+        <span>📷 異常検知時にライブ映像フレームもGAS経由でGeminiへ送信して被害予測</span>
+        <input type="checkbox" id="visionAttachCheck" checked />
+      </label>
+
+      <label class="toggle-row">
         <span>📍 GPS連動：周辺15km以内の防犯情報を絞り込み＆500m接近警報</span>
         <input type="checkbox" id="policeSyncCheck" checked />
       </label>
@@ -921,7 +1078,7 @@
       </label>
 
       <div class="btn-group">
-        <button type="button" id="testGasBtn" class="sub-btn">📤 録音＆Gemini判定テスト</button>
+        <button type="button" id="testGasBtn" class="sub-btn">📤 音声＆映像テスト送信</button>
         <button type="button" id="stopAlarmBtn" class="alarm-stop-btn">🔇 警報を止める</button>
       </div>
     </div>
@@ -1149,6 +1306,20 @@
     const stopAlarmBtn = document.getElementById('stopAlarmBtn');
     const flashOverlay = document.getElementById('flashOverlay');
 
+    // 別班（乃木＆F）＆ライブ映像DOM
+    const beppanStatusPill = document.getElementById('beppanStatusPill');
+    const beppanModeCheck = document.getElementById('beppanModeCheck');
+    const visionAttachCheck = document.getElementById('visionAttachCheck');
+    const nogiText = document.getElementById('nogiText');
+    const fText = document.getElementById('fText');
+    const liveCamera = document.getElementById('liveCamera');
+    const visionHudBadge = document.getElementById('visionHudBadge');
+    const visionPlaceholder = document.getElementById('visionPlaceholder');
+    const visionRiskLevel = document.getElementById('visionRiskLevel');
+    const visionRiskDetail = document.getElementById('visionRiskDetail');
+    const toggleCamBtn = document.getElementById('toggleCamBtn');
+    const analyzeVisionBtn = document.getElementById('analyzeVisionBtn');
+
     // 警察防犯情報＆GPSバナーDOM
     const policeBanner = document.getElementById('policeBanner');
     const gpsDistBadge = document.getElementById('gpsDistBadge');
@@ -1237,6 +1408,8 @@
     let scriptNode = null;
     let muteGain = null;
     let micStream = null;
+    let cameraStream = null;
+    let facingMode = 'environment'; // 背面カメラ優先
     let animId = null;
     let wakeLock = null;
     let audioClassifier = null;
@@ -1294,6 +1467,112 @@
     let lastTtcVoiceTime = 0;
     let lastWallCollisionWarnTime = 0;
     let lastHumanCollisionWarnTime = 0;
+
+    // =========================
+    // 別班（乃木憂助 ＆ F）デュアル人格 音声・UI演出
+    // =========================
+    function updateBeppanDialogue(nogiMsg, fMsg, speakBoth = false) {
+      nogiText.textContent = nogiMsg;
+      fText.textContent = fMsg;
+      if (!beppanModeCheck.checked || !speakBoth || !('speechSynthesis' in window)) return;
+
+      try {
+        window.speechSynthesis.cancel();
+        if (loudVoiceCheck.checked) playLoudAttentionChime();
+
+        // 乃木（焦り・高めのトーン・早口）
+        const nogiUtter = new SpeechSynthesisUtterance(nogiMsg);
+        nogiUtter.lang = 'ja-JP';
+        nogiUtter.pitch = 1.28;
+        nogiUtter.rate = 1.18;
+        nogiUtter.volume = 1.0;
+
+        // F（冷静・低めのトーン・落ち着き）
+        const fUtter = new SpeechSynthesisUtterance(fMsg);
+        fUtter.lang = 'ja-JP';
+        fUtter.pitch = 0.78;
+        fUtter.rate = 0.94;
+        fUtter.volume = 1.0;
+
+        window.speechSynthesis.speak(nogiUtter);
+        window.speechSynthesis.speak(fUtter);
+      } catch (e) {}
+    }
+
+    // =========================
+    // ライブカメラ映像起動＆フレームキャプチャ
+    // =========================
+    async function startLiveCamera(switchFacing = false) {
+      if (switchFacing) {
+        facingMode = facingMode === 'environment' ? 'user' : 'environment';
+      }
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingMode, width: { ideal: 640 }, height: { ideal: 360 } },
+          audio: false
+        });
+        liveCamera.srcObject = cameraStream;
+        visionPlaceholder.style.display = 'none';
+        visionHudBadge.textContent = facingMode === 'environment' ? '📷 LIVE VISION: 背面監視中' : '📷 LIVE VISION: 前面監視中';
+        beppanStatusPill.textContent = '別班監視中';
+        beppanStatusPill.style.color = 'var(--approach)';
+        addLog(`📷 ライブ映像解析カメラ起動 (${facingMode === 'environment' ? '背面' : '前面'})`);
+      } catch (err) {
+        visionHudBadge.textContent = '📷 CAMERA ERROR';
+        addLog(`❌ カメラ起動エラー: ${err.message}`);
+      }
+    }
+
+    function stopLiveCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      liveCamera.srcObject = null;
+      visionPlaceholder.style.display = 'block';
+      visionHudBadge.textContent = '📷 LIVE VISION: OFF';
+      beppanStatusPill.textContent = '待機中';
+      beppanStatusPill.style.color = 'var(--muted)';
+    }
+
+    function captureCameraFrameBase64() {
+      if (!cameraStream || !liveCamera.videoWidth) return null;
+      const c = document.createElement('canvas');
+      const w = 480;
+      const h = Math.round((liveCamera.videoHeight / liveCamera.videoWidth) * w) || 270;
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(liveCamera, 0, 0, w, h);
+      const dataUrl = c.toDataURL('image/jpeg', 0.65);
+      return dataUrl.split(',')[1];
+    }
+
+    toggleCamBtn.addEventListener('click', () => {
+      if (!cameraStream) {
+        startLiveCamera(false);
+      } else {
+        startLiveCamera(true);
+      }
+    });
+
+    analyzeVisionBtn.addEventListener('click', () => {
+      if (!getSavedGasUrl()) {
+        addLog('⚠️ 先にGAS WebアプリのURLを入力して「保存」を押してください');
+        return;
+      }
+      captureAndVerifyWithGemini({
+        firstAiLabel: '手動ライブ映像・被害予測スキャン',
+        firstAiScore: 95,
+        direction: getDirectionJpText(lockedDirection),
+        ttcSeconds: null,
+        isTest: true
+      });
+    });
 
     // =========================
     // GPS距離計算（ハバーサイン公式）＆リアルタイム監視
@@ -1406,7 +1685,11 @@
         if (!notifiedGeofenceIds.has(topAlert.id)) {
           notifiedGeofenceIds.add(topAlert.id);
           if ('vibrate' in navigator) navigator.vibrate([300, 150, 300]);
-          speakDirectMessage(`警戒エリア接近。現在地から${Math.round(topAlert.distKm * 1000)}メートル付近で、${topAlert.incidentType}の情報があります。特に後ろに注意してください。`, true);
+          updateBeppanDialogue(
+            `大変だ！${Math.round(topAlert.distKm * 1000)}メートル先で${topAlert.incidentType}の情報が出ていますよ！`,
+            `慌てるな。ここは警戒エリア内だ。歩幅を広げて周囲の死角を警戒しろ。`,
+            true
+          );
           addLog(`🚨 GPS警戒エリア接近: ${topAlert.location} (${Math.round(topAlert.distKm * 1000)}m)`);
         }
         return;
@@ -1463,7 +1746,7 @@
     });
 
     // =========================
-    // リングバッファ録音＆GAS/Gemini送信制御
+    // リングバッファ録音＆GAS/Gemini送信制御（音声＋映像）
     // =========================
     const RING_BUFFER_SECONDS = 4;
     let ringBuffer = null;
@@ -1607,16 +1890,18 @@
       isSendingToGas = true;
 
       geminiBox.className = 'gemini-box analyzing';
-      geminiBadge.textContent = '🎙️ 音声切出中...';
+      geminiBadge.textContent = '🎙️ 音声＋映像取得中...';
       geminiBadge.style.color = 'var(--accent)';
-      geminiVerdictText.textContent = `「${firstAiLabel}」の前後3.5秒の音声を収集中...`;
-      geminiReasonText.textContent = 'Gemini APIへ送信して精密判定を行います';
+      geminiVerdictText.textContent = `「${firstAiLabel}」の音声とライブ映像を収集中...`;
+      geminiReasonText.textContent = 'Gemini APIへ送信して被害予測・精密判定を行います';
+      visionRiskLevel.textContent = '被害予測ステータス：Gemini解析中...';
       addLog(`☁️ GAS経由でGemini精密判定を開始 (${firstAiLabel})`);
 
-      await new Promise(r => setTimeout(r, 1800));
+      await new Promise(r => setTimeout(r, 1200));
 
       try {
         const audioBase64 = exportRecentAudioAsWavBase64(3.5);
+        const imageBase64 = visionAttachCheck.checked ? captureCameraFrameBase64() : null;
         const coords = await getCurrentCoords();
 
         const nearbyCrimeSummary = nearbyCrimeAlerts.length > 0
@@ -1631,6 +1916,8 @@
         const payload = {
           audioBase64: audioBase64,
           mimeType: 'audio/wav',
+          imageBase64: imageBase64,
+          imageMimeType: imageBase64 ? 'image/jpeg' : null,
           firstAiLabel: firstAiLabel,
           firstAiScore: firstAiScore,
           direction: direction,
@@ -1660,18 +1947,32 @@
           geminiBadge.style.color = 'var(--warn)';
           geminiVerdictText.textContent = `【危険確定】${v.sound_category} → ${v.action}`;
           geminiReasonText.textContent = `理由: ${v.reason}（緊急メール送信済）`;
+          visionRiskLevel.textContent = `🚨 被害予測レベル：高リスク（${v.sound_category}）`;
+          visionRiskLevel.style.color = 'var(--warn)';
+          visionRiskDetail.textContent = `${v.reason} / 推奨行動: ${v.action}`;
           addLog(`🚨 Gemini危険確定: ${v.sound_category} (${v.reason})`);
 
-          if (loudVoiceCheck.checked) {
-            speakDirectMessage(`Gemini判定。危険な音です。${v.sound_category}。${v.action}`, true);
-          }
+          updateBeppanDialogue(
+            `まずいです！Geminiの解析で${v.sound_category}と出ました！どうしましょう！`,
+            `落ち着け、俺に任せろ。${v.action}。それで被害は最小限に抑えられる。`,
+            true
+          );
         } else {
           geminiBox.className = 'gemini-box false-alarm';
           geminiBadge.textContent = `✅ 誤報カット (${v.confidence}%)`;
           geminiBadge.style.color = 'var(--approach)';
           geminiVerdictText.textContent = `【誤報判定】正体: ${v.sound_category}`;
           geminiReasonText.textContent = `除外理由: ${v.reason}（メール通報スキップ）`;
+          visionRiskLevel.textContent = `✅ 被害予測レベル：安全・低リスク`;
+          visionRiskLevel.style.color = 'var(--approach)';
+          visionRiskDetail.textContent = `正体: ${v.sound_category}（${v.reason}）`;
           addLog(`✅ Gemini誤報カット: ${v.sound_category} (${v.reason})`);
+
+          updateBeppanDialogue(
+            `ふう…ビックリしましたね。${v.sound_category}でしたか…`,
+            `問題ない。誤報は切り捨てた。警戒は継続するぞ。`,
+            false
+          );
         }
       } catch (err) {
         geminiBox.className = 'gemini-box';
@@ -1679,6 +1980,7 @@
         geminiBadge.style.color = 'var(--recede)';
         geminiVerdictText.textContent = 'GAS / Gemini連携でエラーが発生しました';
         geminiReasonText.textContent = err.message;
+        visionRiskLevel.textContent = '被害予測ステータス：解析エラー';
         addLog(`❌ GAS送信エラー: ${err.message}`);
       } finally {
         isSendingToGas = false;
@@ -1691,7 +1993,7 @@
         return;
       }
       captureAndVerifyWithGemini({
-        firstAiLabel: 'テスト送信（後方監視確認）',
+        firstAiLabel: 'テスト送信（音声＋映像確認）',
         firstAiScore: 99,
         direction: getDirectionJpText(lockedDirection),
         ttcSeconds: null,
@@ -1805,7 +2107,6 @@
       return '後方';
     }
 
-    // ランダムブレを廃止し、確定した方位の中心角度にピタッと描画する
     function getRadarAngleForDirection(dir) {
       if (dir === 'front') return -Math.PI / 2;
       if (dir === 'back') return Math.PI / 2;
@@ -1899,15 +2200,10 @@
       addLog(`出力モードを手動切替しました: ${isEarphoneConnected ? '🎧 イヤホン' : '🔊 本体スピーカー'}`);
     });
 
-    /**
-     * 後方特化・方位スムージング＆2.5秒ロック推定
-     * ステレオ上下マイク差 ＋ 頭部遮蔽（高周波減衰）の時間平均で位置ブレを防止
-     */
     function updateSmoothedSoundDirection(dataArray, sampleRate) {
       let instantDir = rearFocusCheck.checked ? 'back' : 'front';
       let weight = 0.25;
 
-      // 1. ステレオ2chマイクのレベル差（縦持ち時は上下＝前後）
       if (isStereoInput && (ch0Rms > 0.003 || ch1Rms > 0.003)) {
         const diffRatio = (ch1Rms - ch0Rms) / (ch0Rms + ch1Rms + 1e-6);
         if (Math.abs(diffRatio) > 0.14) {
@@ -1919,7 +2215,6 @@
           weight = Math.min(1.5, Math.abs(diffRatio) * 3.0);
         }
       } else if (dataArray && sampleRate) {
-        // 2. 1chマイク時：後ろからの音は頭や体に遮られて高音（3kHz以上）が減衰する特性を利用
         const binW = sampleRate / (dataArray.length * 2);
         let lowSum = 0, lowCnt = 0;
         let highSum = 0, highCnt = 0;
@@ -1937,19 +2232,16 @@
         }
       }
 
-      // 後方優先ブーストON時は後方のスコアに重み付け
       if (rearFocusCheck.checked && instantDir === 'back') {
         weight *= 1.35;
       }
 
-      // 過去フレームの蓄積スコアを減衰させつつ加算（約1.5秒間のスムージング）
       dirScores.front *= 0.90;
       dirScores.back *= 0.90;
       dirScores.left *= 0.90;
       dirScores.right *= 0.90;
       dirScores[instantDir] += weight;
 
-      // 最もスコアが高い方位を算出
       let bestDir = 'back';
       let bestVal = -1;
       for (const k of ['front', 'back', 'left', 'right']) {
@@ -1962,9 +2254,8 @@
       const now = Date.now();
       if (now >= directionLockUntil) {
         lockedDirection = bestDir;
-        directionLockUntil = now + 2200; // 2.2秒間方位をロックしてブレを止める
+        directionLockUntil = now + 2200;
       } else if (bestDir === 'back' && lockedDirection !== 'back' && dirScores.back > dirScores[lockedDirection] * 1.35) {
-        // 後方からの急激な接近が検出された場合はロックを即座に解除して「後方」へ切り替え
         lockedDirection = 'back';
         directionLockUntil = now + 2500;
       }
@@ -1981,7 +2272,6 @@
 
       for (const cat of categories) {
         const lower = cat.categoryName.toLowerCase();
-        // 後方警戒ブーストON時、または防犯エリア接近時は「走る音・足音（Run/Footsteps）」も監視対象にする
         const isFootstepSound = lower.includes('footsteps') || lower.includes('walk') || lower.includes('run');
         const allowFootsteps = (isRear && lower.includes('run')) || isInGeofenceDanger || highestCrimeLevel >= 2;
 
@@ -2006,10 +2296,6 @@
       return { type: 'none', icon: '📡', title: '特定対象なし', detail: '背後・周囲クリア', score: 0, raw: '' };
     }
 
-    /**
-     * 車両接近予測（TTC）の算出：
-     * 10秒前から回避行動がとれるよう、立ち上がり検知感度（slope > 1.3）を最適化
-     */
     function estimateVehicleArrivalSeconds(vehicleScore) {
       const now = Date.now();
       ambientRmsHistory.push({ t: now, db: currentRmsDb });
@@ -2060,7 +2346,6 @@
 
     function spawnSubmarineBlip(distRatio, color, entityType, ttcSec = null, dir = 'back') {
       const targetAngle = getRadarAngleForDirection(dir);
-      // 同じ方位・同じ対象の古いブリップを更新して位置が滑らかに近づくようにする
       const existing = blips.find(b => b.entity === entityType && Math.abs(b.angle - targetAngle) < 0.1);
       if (existing) {
         existing.dist = existing.dist * 0.65 + Math.max(0.18, Math.min(0.86, distRatio)) * 0.35;
@@ -2102,7 +2387,6 @@
       if (res.type === 'vehicle') {
         const ttc = estimateVehicleArrivalSeconds(res.score);
         estimatedVehicleTtc = ttc;
-        // 10秒前から赤警報（回避猶予の確保）
         const dangerLimitSec = isRear && rearFocusCheck.checked ? 11 : 10;
         updateDirectionChips(detectedDirection, ttc !== null && ttc <= dangerLimitSec);
 
@@ -2115,11 +2399,12 @@
               message: `${dirText}から車が接近！あと約${ttc}秒（端へ退避）`,
               ttcSeconds: ttc
             });
-            if (ttcVoiceCheck.checked && now - lastTtcVoiceTime > 2600) {
-              const voiceMsg = isRear
-                ? `背後注意！後ろから車が近づいています。あと約${ttc}秒。`
-                : `危険！${dirText}から車が近づいています。あと約${ttc}秒。`;
-              speakDirectMessage(voiceMsg, true);
+            if (ttcVoiceCheck.checked && now - lastTtcVoiceTime > 3800) {
+              updateBeppanDialogue(
+                `大変だ！${dirText}から車が来ますよ！あと${ttc}秒です！`,
+                `慌てるな。端へ2歩寄れ。通過まであと${ttc}秒、俺が見ている。`,
+                true
+              );
               lastTtcVoiceTime = now;
             }
             if (!isAlarmPlaying) {
@@ -2138,8 +2423,12 @@
               message: `${dirText}から${getShortJpLabel(res.raw)}が接近中（あと約${ttc}秒）`,
               ttcSeconds: ttc
             });
-            if (ttcVoiceCheck.checked && now - lastTtcVoiceTime > 4500) {
-              speakDirectMessage(`${isRear ? '後ろ' : dirText}から車両接近。あと約${ttc}秒。`, false);
+            if (ttcVoiceCheck.checked && now - lastTtcVoiceTime > 5000) {
+              updateBeppanDialogue(
+                `${isRear ? '後ろ' : dirText}から車が近づいている気がします…！`,
+                `接近予測は約${ttc}秒。念のため路肩を確認しろ。`,
+                false
+              );
               lastTtcVoiceTime = now;
             }
           }
@@ -2154,7 +2443,6 @@
       } else {
         estimatedVehicleTtc = null;
 
-        // 後方優先ブーストON時は背後からの人の気配をより早い段階（dBが低めでも）で警告する
         const rearDbOffset = isRear && rearFocusCheck.checked ? 6 : 0;
         const crimeOffset = isInGeofenceDanger ? 7 : (highestCrimeLevel >= 2 ? 4 : 0);
         const humanDbLimit = (pocketModeCheck.checked ? -14 : -22) - rearDbOffset - crimeOffset;
@@ -2170,11 +2458,12 @@
               : `${dirText}のすぐ近くに人がいます`,
             ttcSeconds: null
           });
-          if (now - lastHumanCollisionWarnTime > 4500) {
-            const humanVoice = isRear
-              ? '背後注意。後ろに人が近づいています。振り返って確認してください。'
-              : `注意。${dirText}のすぐ近くに人がいます。`;
-            speakDirectMessage(humanVoice, isRear || isInGeofenceDanger);
+          if (now - lastHumanCollisionWarnTime > 5500) {
+            updateBeppanDialogue(
+              `えっ！${dirText}に誰かいませんか！？近づいてきていますよ！`,
+              `落ち着け。自然な仕草で振り返り、距離を取って歩け。`,
+              isRear || isInGeofenceDanger
+            );
             if ('vibrate' in navigator) navigator.vibrate([300, 120, 300]);
             lastHumanCollisionWarnTime = now;
           }
@@ -2194,7 +2483,6 @@
       if (res.type !== 'none') {
         if (now - lastAiBlipTime > 450) {
           const colorMap = { human: '#ff3b5c', animal: '#ffb800', vehicle: '#00f0ff' };
-          // 距離はAI確率ではなく、実測音量（dB: -45dB=遠方0.85 〜 -8dB=至近0.20）で滑らかに算出
           const dbNorm = Math.max(0.20, Math.min(0.85, (-currentRmsDb - 8) / 38));
           let distRatio = dbNorm;
           if (res.type === 'vehicle' && estimatedVehicleTtc !== null) {
@@ -2361,7 +2649,7 @@
       const mb = totalBytes / (1024 * 1024);
       const gb = totalBytes / (1024 * 1024 * 1024);
       dataUsageVal.textContent = mb >= 100 ? `${gb.toFixed(3)} GB` : `${mb.toFixed(2)} MB`;
-      dataDetailVal.textContent = audioClassifier ? 'AI読込済 (異常時のみ約0.1MB送信)' : 'AI未読込';
+      dataDetailVal.textContent = audioClassifier ? 'AI読込済 (異常時のみ約0.15MB送信)' : 'AI未読込';
     }
 
     async function initBatteryMonitor() {
@@ -2407,6 +2695,7 @@
         estMw = 450;
         estMw += 380;
         estMw += 120;
+        if (cameraStream) estMw += 650;
         if (isOscillatorRunning) estMw += 220;
         if (isEarphoneConnected) estMw += 60;
         if (isAlarmPlaying) estMw += 850;
@@ -2504,7 +2793,13 @@
         navigator.vibrate([600, 200, 600, 200, 1000, 300, 600, 200, 1000]);
       }
 
-      if (earphoneModeCheck.checked || loudVoiceCheck.checked) {
+      if (beppanModeCheck.checked) {
+        updateBeppanDialogue(
+          `うわぁっ！${shortSoundName}ですよ！危険です！`,
+          `静まれ。音声と映像は確保した。即座に周囲を確認して回避しろ。`,
+          true
+        );
+      } else if (earphoneModeCheck.checked || loudVoiceCheck.checked) {
         speakEarphoneAlert(shortSoundName);
       }
 
@@ -2785,6 +3080,7 @@
         stateBadge.className = 'badge active';
         updatePowerTelemetry();
 
+        startLiveCamera(false);
         startGpsTracking();
         fetchPoliceCrimeAlerts(true);
 
@@ -2799,6 +3095,7 @@
       isRunning = false;
       stopDangerAlarm();
       stopGpsTracking();
+      stopLiveCamera();
       if (animId) cancelAnimationFrame(animId);
       if (oscillator) { try { oscillator.stop(); } catch (e) {} oscillator.disconnect(); oscillator = null; }
       if (gainNode) { gainNode.disconnect(); gainNode = null; }
@@ -2912,7 +3209,11 @@
 
             const now = Date.now();
             if (now - lastWallCollisionWarnTime > 5000) {
-              speakDirectMessage('注意。すぐ前に壁または障害物があります。', false);
+              updateBeppanDialogue(
+                'あっ！すぐ目の前に壁がありますよ！ぶつかります！',
+                '足元を止めろ。前方30センチに障害物だ。',
+                true
+              );
               if ('vibrate' in navigator) navigator.vibrate([300, 100, 300]);
               addLog(`⚠️障害物衝突警告: 前方約30cm以内に壁・物体 (+${currentWallDelta.toFixed(0)}dB)`);
               lastWallCollisionWarnTime = now;
@@ -3039,12 +3340,10 @@
       rCtx.fillStyle = 'rgba(4, 12, 16, 0.22)';
       rCtx.fillRect(0, 0, w, h);
 
-      // 後方（死角）120度警戒扇形ゾーンの常時表示
       if (rearFocusCheck.checked) {
         rCtx.save();
         rCtx.beginPath();
         rCtx.moveTo(cx, cy);
-        // 下方向（Math.PI/2）を中心に左右60度ずつ（合計120度）
         rCtx.arc(cx, cy, radius, Math.PI / 6, (Math.PI * 5) / 6);
         rCtx.closePath();
         rCtx.fillStyle = 'rgba(255, 59, 92, 0.12)';
