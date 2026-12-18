@@ -62,7 +62,7 @@
     .arc-reactor.listening .arc-ring-outer { border-color: #f43f5e; animation-duration: 1.5s; box-shadow: 0 0 18px #f43f5e; }
     .arc-reactor.listening .arc-core { background: radial-gradient(circle, #fff 10%, #fb7185 60%, #e11d48 100%); box-shadow: 0 0 20px #f43f5e; }
     @keyframes spinRight { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes spinLeft { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes spinLeft { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .jarvis-controls { flex: 1; min-width: 0; }
     .jarvis-status-tag { font-size: 10px; color: #38bdf8; font-weight: bold; letter-spacing: 1.2px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .jarvis-btn-row { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -73,7 +73,7 @@
     .jarvis-mini-btn.guide-btn { border-color: rgba(251, 191, 36, 0.65); color: #fde047; }
     .jarvis-mini-btn.kn-btn { border-color: rgba(168, 85, 247, 0.7); color: #d8b4fe; }
     .wave-canvas-wrap { margin-top: 8px; background: rgba(2, 10, 22, 0.92); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 6px; padding: 4px 6px; }
-    #audioWaveCanvas { width: 100%; height: 40px; display: block; }
+    #audioWaveCanvas { width: 100%; height: 34px; display: block; }
     .jarvis-log { margin-top: 8px; background: rgba(2, 12, 27, 0.88); border-left: 3px solid #38bdf8; padding: 8px 10px; border-radius: 4px; font-size: 12px; color: #e0f2fe; line-height: 1.55; }
     .jarvis-usage { border-left-color: #fbbf24; background: rgba(15, 23, 42, 0.94); font-size: 12px; line-height: 1.65; }
     .jarvis-meta { display: flex; justify-content: space-between; font-size: 11px; color: #7dd3fc; margin-top: 6px; flex-wrap: wrap; gap: 4px; }
@@ -89,6 +89,7 @@
     @media (max-width: 480px) { .beppan-grid { grid-template-columns: 1fr; } }
     .nogi-card { background: linear-gradient(145deg, rgba(12, 42, 56, 0.92), rgba(6, 22, 36, 0.95)); border: 1px solid rgba(56, 189, 248, 0.5); border-left: 4px solid #38bdf8; border-radius: 8px; padding: 10px 12px; }
     .f-card { background: linear-gradient(145deg, rgba(50, 12, 28, 0.92), rgba(18, 8, 20, 0.95)); border: 1px solid rgba(244, 63, 94, 0.55); border-left: 4px solid #f43f5e; border-radius: 8px; padding: 10px 12px; }
+    .mini-speak-btn { background: rgba(15, 23, 42, 0.85); color: #e0f2fe; border: 1px solid rgba(125, 211, 252, 0.5); border-radius: 999px; padding: 2px 8px; font-size: 10px; cursor: pointer; }
 
     /* ライブカメラHUD */
     .cam-viewport { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #020813; border: 1px solid #38bdf8; border-radius: 8px; overflow: hidden; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; }
@@ -219,7 +220,7 @@
     <!-- J.A.R.V.I.S. HUD パネル -->
     <section class="jarvis-hud">
       <div class="jarvis-header-row">
-        <div class="arc-reactor" id="arcReactor" onclick="toggleJarvisVoiceScan()" title="タップして音声・環境音スキャン開始／停止">
+        <div class="arc-reactor" id="arcReactor" onclick="toggleJarvisVoiceScan()" title="タップして音声スキャン開始／停止">
           <div class="arc-ring-outer"></div>
           <div class="arc-ring-inner"></div>
           <div class="arc-core"></div>
@@ -242,25 +243,24 @@
         </div>
       </div>
 
-      <!-- リアルタイム音声波形モニター -->
       <div class="wave-canvas-wrap">
-        <canvas id="audioWaveCanvas" width="540" height="40"></canvas>
+        <canvas id="audioWaveCanvas" width="540" height="34"></canvas>
       </div>
 
       <div id="jarvisMessage" class="jarvis-log">
-        [J.A.R.V.I.S.] 起動しました。「🎙️ 音声スキャン」を押すと、まず2秒間周囲の音を波形で解析し、続けて音声を聞き取ります。
+        [J.A.R.V.I.S.] 起動しました。「🎙️ 音声スキャン」を押してそのままお話しください。鑑定時はJ.A.R.V.I.S.＋乃木憂助＋Fの声で報告します。
       </div>
       <div class="jarvis-meta">
         <span id="jarvisVoiceText">🎙️ 収集音声：未取得</span>
-        <span id="jarvisEnergyVal">⚡ 活力：-- ｜ 🌐 環境：未計測</span>
+        <span id="jarvisEnergyVal">⚡ 状態：待機中</span>
       </div>
 
       <div id="jarvisUsageGuide" class="jarvis-log jarvis-usage" style="display:none;">
         <strong>💡 J.A.R.V.I.S. 上手な使い方ガイド</strong><br>
-        1️⃣ <strong>音声＆波形スキャン：</strong>「🎙️ 音声スキャン」を押すと、まず2秒間だけ周囲の音をリアルタイム波形で計測し、続けて言葉を聞き取ります（スマホのマイク競合を回避）。<br>
-        2️⃣ <strong>予定表連動：</strong>「📅 予定表」に今日や未来日の予定を登録してから鑑定すると、その予定を成功させるための運勢と知識DBアドバイスが出ます。<br>
-        3️⃣ <strong>ライブカメラ＆別班分析：</strong>「📷 カメラ」タブで手相・人相・風景を映してスキャンすると、J.A.R.V.I.S.＋乃木憂助＆Fの視点で分析します。<br>
-        4️⃣ <strong>知識DBの自動成長：</strong>金運うんちく・モテアプローチ・スパイ雑学・心理学・法律・作法が自動でスプレッドシートへ蓄積されます。
+        1️⃣ <strong>音声スキャン：</strong>「🎙️ 音声スキャン」を押したら、そのままハッキリ一言お話しください（GitHub PagesのURLをChromeで開くと最も安定します）。<br>
+        2️⃣ <strong>乃木＆Fボイス再生：</strong>鑑定完了時にJ.A.R.V.I.S.→乃木憂助→Fの順で自動読み上げします。各カードの「🔊」ボタンで個別再生も可能です。<br>
+        3️⃣ <strong>予定表連動：</strong>「📅 基準日の予定表」に予定を登録してから鑑定すると、その予定を成功させる運勢と知識DBアドバイスが出ます。<br>
+        4️⃣ <strong>ライブカメラ鑑定：</strong>「📷 カメラ」タブで手相・人相・風景を映してスキャンすると、乃木＆Fの別班分析付きで鑑定します。
       </div>
     </section>
 
@@ -273,7 +273,6 @@
 
     <!-- タブ1：総合鑑定 -->
     <div id="viewAll">
-      <!-- 個人カルテ -->
       <section id="karte-section" class="karte-container">
         <div class="karte-toolbar">
           <div class="karte-select-wrap">
@@ -347,7 +346,6 @@
         </div>
       </section>
 
-      <!-- 昨日の的中学習 -->
       <section id="feedback-section" class="fb-container">
         <div class="fb-header">
           <div class="fb-title"><span>🎯 昨日の的中学習</span><span id="fb-avg-badge" class="fb-badge-avg">同期中...</span></div>
@@ -381,7 +379,6 @@
         </div>
       </section>
 
-      <!-- 鑑定条件 ＆ 予定表 -->
       <div class="card">
         <div class="section-title">🔮 TARGET PARAMETERS // 鑑定条件</div>
         <span class="gps-badge" id="gpsStatus">📍 GPS連動：位置情報取得中...</span>
@@ -405,7 +402,6 @@
         </div>
         <input type="hidden" id="targetTime">
 
-        <!-- 基準日の予定表セクション -->
         <div class="sched-container">
           <div class="fb-header">
             <div class="fb-title" style="color:#38bdf8;">
@@ -433,7 +429,6 @@
         <button class="btn-main" id="btnRunAll" onclick="executeAllFortune()">⚡ 全占術×予定表×知識DB×別班分析を実行</button>
       </div>
 
-      <!-- 鑑定結果 -->
       <div id="allResultArea" style="display:none;">
         <div class="card">
           <div class="section-title">🌟 STATUS MONITOR（<span id="dispDateTime"></span>）</div>
@@ -476,7 +471,6 @@
         </div>
       </div>
 
-      <!-- バイオリズム -->
       <div class="card">
         <div class="section-title">📈 BIORHYTHM WAVE // 運勢波動</div>
         <div class="bio-controls">
@@ -506,7 +500,7 @@
       </div>
     </div>
 
-    <!-- タブ2：ライブカメラ鑑定（手相・人相・ライブ風景＋乃木＆F分析） -->
+    <!-- タブ2：ライブカメラ鑑定 -->
     <div id="viewVision" style="display:none;">
       <div class="card">
         <div class="section-title">📷 VISUAL SCANNER // ライブ映像＆別班分析</div>
@@ -592,7 +586,7 @@
       <div class="card">
         <div class="section-title">🧭 STRATEGY AI // 未来への道しるべ</div>
         <p style="font-size:12px; color:#cbd5e1; line-height:1.6; margin:0 0 10px 0;">
-          カルテに引っ張られないよう、<strong>今のリアルな状況（質問項目）</strong>と<strong>昨日の的中ログ</strong>・<strong>周囲の環境音</strong>を優先して分析します。
+          カルテに引っ張られないよう、<strong>今のリアルな状況（質問項目）</strong>と<strong>昨日の的中ログ</strong>を優先して分析します。
         </p>
         <div class="row">
           <div>
@@ -636,7 +630,7 @@
         </div>
         <label for="roadmapFocus">⑤ 今もっとも相談したい具体テーマ（任意）</label>
         <textarea id="roadmapFocus" rows="2" placeholder="例：今週中に終わらせたいこと／迷っている選択肢など"></textarea>
-        <button class="btn-roadmap" id="btnRunRoadmap" onclick="executeFutureRoadmap()">🧠 質問×的中ログ×環境音×カルテから未来戦略を生成</button>
+        <button class="btn-roadmap" id="btnRunRoadmap" onclick="executeFutureRoadmap()">🧠 質問×的中ログ×カルテから未来戦略を生成</button>
       </div>
       <div id="roadmapResultArea" class="card" style="display:none;">
         <div class="section-title">🌟 AI未来戦略レポート（学習ログ <span id="roadmapLogCount">0</span>件反映）</div>
@@ -649,11 +643,12 @@
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbynhr-mYks0F5HlGPN54KdH-fVSmW6VW1Y-RddjWou7uWlDbOsP9b1BDTm-rU6uKc-3/exec";
     const PASSCODE_STORAGE_KEY = "uranai_passcode_v1";
     let userLat = null, userLon = null, bioMode = 'day', bioShift = 0, appInitialized = false;
-    let lastJarvisSpeech = "システムは正常に稼働しています。音声スキャンまたは鑑定ボタンを押してください。";
+    let lastSpeechQueue = [{ role: "jarvis", text: "システムは正常に稼働しています。音声スキャンまたは鑑定ボタンを押してください。" }];
+    let lastNogiText = "", lastFText = "";
     let cachedVoices = [];
 
     // 音声集音・波形コントロール用
-    let activeSpeechRec = null, activeAudioStream = null, activeAudioCtx = null, waveAnimId = null, isListeningMic = false, scanAbortFlag = false;
+    let activeSpeechRec = null, isListeningMic = false, waveAnimId = null;
     // ライブカメラコントロール用
     let visionStream = null, visionFacingMode = "environment", selectedFileBase64 = null;
 
@@ -675,18 +670,34 @@
       window.speechSynthesis.onvoiceschanged = () => { cachedVoices = window.speechSynthesis.getVoices(); };
     }
 
-    // 波形キャンバスの初期ライン描画
+    // 波形アニメーション（集音中・再生中にリアルタイム描画）
     function drawIdleWave() {
-      const canvas = document.getElementById("audioWaveCanvas");
-      if (!canvas) return;
+      if (waveAnimId) { cancelAnimationFrame(waveAnimId); waveAnimId = null; }
+      const canvas = document.getElementById("audioWaveCanvas"); if (!canvas) return;
       const ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(0, canvas.height / 2);
-      ctx.lineTo(canvas.width, canvas.height / 2);
-      ctx.stroke();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.4)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2); ctx.stroke();
+    }
+
+    function startActiveWave(color = "#38bdf8") {
+      if (waveAnimId) cancelAnimationFrame(waveAnimId);
+      const canvas = document.getElementById("audioWaveCanvas"); if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let phase = 0;
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+        for (let x = 0; x < canvas.width; x += 4) {
+          const amp = (Math.sin(x * 0.03 + phase) * Math.cos(x * 0.015 - phase * 0.7)) * 12;
+          const y = canvas.height / 2 + amp;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        phase += 0.22;
+        waveAnimId = requestAnimationFrame(loop);
+      }
+      loop();
     }
 
     // セキュリティ認証
@@ -736,8 +747,10 @@
       document.getElementById("authLockScreen").style.display = "flex";
     }
 
-    // J.A.R.V.I.S. 音声出力＆2段階スキャン（波形表示＋スマホ競合解消）
-    let jarvisVoiceContext = { transcript: "", energyScore: null, conditionLabel: "未計測", ambientNoise: null, environmentLabel: "未計測", ambientDetail: "", capturedAt: null };
+    // ==========================================
+    // J.A.R.V.I.S. / 乃木憂助 / F キャラクター別音声読み上げ
+    // ==========================================
+    let jarvisVoiceContext = { transcript: "", energyScore: null, conditionLabel: "未計測", environmentLabel: "未計測", capturedAt: null };
 
     function getJapaneseMaleVoice() {
       const voices = (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
@@ -756,45 +769,82 @@
       el.style.display = (el.style.display === "none") ? "block" : "none";
     }
 
-    function jarvisSpeak(text) {
-      lastJarvisSpeech = text;
-      document.getElementById("jarvisMessage").innerText = `[J.A.R.V.I.S.] ${text}`;
+    // 複数キャラクター（J.A.R.V.I.S. → 乃木憂助 → F）の連続読み上げ
+    function speakSequence(items) {
+      if (!Array.isArray(items) || items.length === 0) return;
+      lastSpeechQueue = items;
+      const first = items[0];
+      document.getElementById("jarvisMessage").innerText = `[${first.label || "J.A.R.V.I.S."}] ${first.text}`;
       if (document.getElementById("jarvisVoiceMute")?.checked) return;
       if (!("speechSynthesis" in window)) return;
+
       window.speechSynthesis.cancel();
-      const uttr = new SpeechSynthesisUtterance(text);
-      uttr.lang = "ja-JP";
       const maleVoice = getJapaneseMaleVoice();
-      if (maleVoice) uttr.voice = maleVoice;
-      uttr.rate = 1.02; uttr.pitch = 0.78;
-      uttr.onstart = () => { document.getElementById("jarvisSysState").innerText = "SYS: SPEAKING..."; };
-      uttr.onend = () => { document.getElementById("jarvisSysState").innerText = "SYS: ONLINE // STANDBY"; };
-      window.speechSynthesis.speak(uttr);
+
+      const playIdx = (idx) => {
+        if (idx >= items.length) {
+          document.getElementById("jarvisSysState").innerText = "SYS: ONLINE // STANDBY";
+          drawIdleWave();
+          return;
+        }
+        const item = items[idx];
+        if (!item.text || item.text === "-") return playIdx(idx + 1);
+
+        const uttr = new SpeechSynthesisUtterance(item.text);
+        uttr.lang = "ja-JP";
+        if (maleVoice) uttr.voice = maleVoice;
+
+        // キャラクターごとに声のトーンと速度を演出
+        if (item.role === "nogi") {
+          uttr.rate = 0.98; uttr.pitch = 0.96; // 乃木：温厚・丁寧
+        } else if (item.role === "f") {
+          uttr.rate = 1.08; uttr.pitch = 0.65; // F：低音・冷徹
+        } else {
+          uttr.rate = 1.02; uttr.pitch = 0.78; // J.A.R.V.I.S.：落ち着いた執事
+        }
+
+        uttr.onstart = () => {
+          const roleTag = item.role === "nogi" ? "NOGI SPEAKING..." : item.role === "f" ? "F (BEPPAN) SPEAKING..." : "J.A.R.V.I.S. SPEAKING...";
+          document.getElementById("jarvisSysState").innerText = `SYS: ${roleTag}`;
+          document.getElementById("jarvisMessage").innerText = `[${item.label || "J.A.R.V.I.S."}] ${item.text}`;
+          startActiveWave(item.role === "f" ? "#f43f5e" : "#38bdf8");
+        };
+        uttr.onend = () => playIdx(idx + 1);
+        uttr.onerror = () => playIdx(idx + 1);
+        window.speechSynthesis.speak(uttr);
+      };
+      playIdx(0);
     }
 
-    function replayJarvisVoice() { jarvisSpeak(lastJarvisSpeech); }
+    function jarvisSpeak(text) {
+      speakSequence([{ role: "jarvis", label: "J.A.R.V.I.S.", text }]);
+    }
+
+    function speakNogiOnly() {
+      if (lastNogiText) speakSequence([{ role: "nogi", label: "乃木憂助", text: `乃木です。${lastNogiText}` }]);
+    }
+
+    function speakFOnly() {
+      if (lastFText) speakSequence([{ role: "f", label: "F（別班）", text: `エフだ。${lastFText}` }]);
+    }
+
+    function replayJarvisVoice() { speakSequence(lastSpeechQueue); }
     function stopJarvisVoice() {
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       document.getElementById("jarvisSysState").innerText = "SYS: ONLINE // STANDBY";
+      drawIdleWave();
     }
 
+    // 音声認識（待機なしで即座起動＋エラー詳細表示）
     function toggleJarvisVoiceScan() {
       if (isListeningMic) stopJarvisVoiceScan(true);
       else startJarvisVoiceScan();
     }
 
-    function releaseMicHardware() {
-      if (waveAnimId) { cancelAnimationFrame(waveAnimId); waveAnimId = null; }
-      if (activeAudioStream) { activeAudioStream.getTracks().forEach(t => t.stop()); activeAudioStream = null; }
-      if (activeAudioCtx) { try { activeAudioCtx.close(); } catch (e) {} activeAudioCtx = null; }
-      drawIdleWave();
-    }
-
     function stopJarvisVoiceScan(notifyUser = false) {
-      scanAbortFlag = true;
       isListeningMic = false;
       if (activeSpeechRec) { try { activeSpeechRec.abort(); } catch (e) {} activeSpeechRec = null; }
-      releaseMicHardware();
+      drawIdleWave();
       const btn = document.getElementById("btnJarvisStart"), stopBtn = document.getElementById("btnStopMic");
       if (btn) { btn.classList.remove("listening"); btn.innerText = "🎙️ 音声スキャン"; }
       if (stopBtn) stopBtn.style.display = "none";
@@ -803,146 +853,76 @@
       if (notifyUser) document.getElementById("jarvisMessage").innerText = "[J.A.R.V.I.S.] 集音を停止しました。";
     }
 
-    // Step 1: 周囲の音と波形を2秒間計測してマイクを解放する（競合防止）
-    async function measureAmbientWithWaveform(durationMs = 2000) {
-      let ambientSamples = [], lowFreqSum = 0, highFreqSum = 0;
-      const canvas = document.getElementById("audioWaveCanvas");
-      const ctx = canvas.getContext("2d");
-
-      try {
-        activeAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        activeAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const source = activeAudioCtx.createMediaStreamSource(activeAudioStream);
-        const analyser = activeAudioCtx.createAnalyser();
-        analyser.fftSize = 256;
-        source.connect(analyser);
-
-        const timeData = new Uint8Array(analyser.fftSize);
-        const freqData = new Uint8Array(analyser.frequencyBinCount);
-        const startTime = Date.now();
-
-        await new Promise((resolve) => {
-          function drawLoop() {
-            if (scanAbortFlag || (Date.now() - startTime >= durationMs)) {
-              resolve();
-              return;
-            }
-            analyser.getByteTimeDomainData(timeData);
-            analyser.getByteFrequencyData(freqData);
-
-            const avg = freqData.reduce((a, b) => a + b, 0) / freqData.length;
-            ambientSamples.push(avg);
-            for (let i = 0; i < 12; i++) lowFreqSum += freqData[i];
-            for (let i = 12; i < 60; i++) highFreqSum += freqData[i];
-
-            // リアルタイム波形描画
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.strokeStyle = "#38bdf8";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            const sliceW = canvas.width / timeData.length;
-            let x = 0;
-            for (let i = 0; i < timeData.length; i++) {
-              const v = timeData[i] / 128.0;
-              const y = (v * canvas.height) / 2;
-              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-              x += sliceW;
-            }
-            ctx.stroke();
-            waveAnimId = requestAnimationFrame(drawLoop);
-          }
-          drawLoop();
-        });
-      } catch (e) {
-        return null;
-      } finally {
-        releaseMicHardware();
-      }
-
-      const ambAvg = ambientSamples.length > 0 ? ambientSamples.reduce((a, b) => a + b, 0) / ambientSamples.length : 12;
-      const ambientNoise = Math.min(100, Math.max(5, Math.round(ambAvg * 2.1)));
-      const energyScore = Math.min(100, Math.max(15, Math.round(ambAvg * 2.4)));
-      const lowRatio = (lowFreqSum + highFreqSum) > 0 ? lowFreqSum / (lowFreqSum + highFreqSum) : 0.5;
-
-      let environmentLabel = "静かな室内・自宅集中モード";
-      let ambientDetail = "環境ノイズが少なく集中しやすい状態";
-      if (ambientNoise >= 55) {
-        environmentLabel = lowRatio > 0.55 ? "移動中・屋外（走行音あり）" : "騒がしい環境（外出先・店舗など）";
-        ambientDetail = lowRatio > 0.55 ? "低周波ノイズ多め" : "中高音ノイズ多め";
-      } else if (ambientNoise >= 28) {
-        environmentLabel = lowRatio > 0.52 ? "屋内（空調・生活音あり）" : "カフェ・職場（会話音あり）";
-        ambientDetail = lowRatio > 0.52 ? "やや低音ベース" : "周囲の話し声・作業音あり";
-      }
-      const conditionLabel = energyScore >= 65 ? "高活性・攻め向き" : energyScore >= 35 ? "安定・通常モード" : "低エネルギー・休息推奨";
-      return { ambientNoise, energyScore, environmentLabel, ambientDetail, conditionLabel };
-    }
-
-    async function startJarvisVoiceScan() {
+    function startJarvisVoiceScan() {
       if (isListeningMic) return;
-      stopJarvisVoice();
-      scanAbortFlag = false;
-      isListeningMic = true;
-
-      const userName = (document.getElementById("name").value || "マスター").split(/[\s ]+/)[0];
-      const btn = document.getElementById("btnJarvisStart"), stopBtn = document.getElementById("btnStopMic");
-      btn.classList.add("listening"); btn.innerText = "🔴 環境スキャン中...";
-      stopBtn.style.display = "inline-block";
-      document.getElementById("arcReactor").classList.add("listening");
-      document.getElementById("jarvisSysState").innerText = "SYS: SCANNING AMBIENT WAVE...";
-      document.getElementById("jarvisMessage").innerText = `[STEP 1/2] 周囲の音と波形をスキャン中（2秒）...`;
-
-      // ① まず2秒間、周囲の音とリアルタイム波形を計測してマイクを解放
-      const amb = await measureAmbientWithWaveform(2000);
-      if (scanAbortFlag) return;
-
-      if (amb) {
-        jarvisVoiceContext = Object.assign({}, jarvisVoiceContext, amb, { capturedAt: new Date().toLocaleTimeString("ja-JP") });
-        document.getElementById("jarvisEnergyVal").innerText = `⚡ 活力:${amb.energyScore} ｜ 🌐 ${amb.environmentLabel}`;
-      }
-
-      // ② マイク解放後、音声認識を起動（スマホ競合なし）
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        stopJarvisVoiceScan(false);
-        jarvisSpeak(`周囲の環境を「${jarvisVoiceContext.environmentLabel}」と判定しました。このまま鑑定を実行します。`);
-        executeAllFortune();
+        document.getElementById("jarvisMessage").innerText = "[ERROR] このブラウザは音声認識に未対応です。ChromeでGitHub PagesのURLを開いてください。";
         return;
       }
 
-      btn.innerText = "🔴 お話しください...";
+      stopJarvisVoice();
+      isListeningMic = true;
+      const userName = (document.getElementById("name").value || "マスター").split(/[\s ]+/)[0];
+      const btn = document.getElementById("btnJarvisStart"), stopBtn = document.getElementById("btnStopMic");
+      btn.classList.add("listening"); btn.innerText = "🔴 お話しください...";
+      stopBtn.style.display = "inline-block";
+      document.getElementById("arcReactor").classList.add("listening");
       document.getElementById("jarvisSysState").innerText = "SYS: LISTENING SPEECH...";
-      document.getElementById("jarvisMessage").innerText = `[STEP 2/2] ${userName}様、今の気分や予定を一言お話しください...（無言でも環境音のみで鑑定可）`;
+      document.getElementById("jarvisMessage").innerText = `[LISTENING] ${userName}様、そのままハッキリお話しください...`;
+      startActiveWave("#fb7185");
 
       const rec = new SpeechRec();
       activeSpeechRec = rec;
-      rec.lang = "ja-JP"; rec.interimResults = false; rec.maxAlternatives = 1;
+      rec.lang = "ja-JP";
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      let finalTranscript = "";
 
       rec.onresult = (event) => {
         if (!isListeningMic) return;
-        const transcript = event.results[0][0].transcript;
-        jarvisVoiceContext.transcript = transcript;
-        document.getElementById("jarvisVoiceText").innerText = `🎙️「${transcript}」`;
-        stopJarvisVoiceScan(false);
-        jarvisSpeak(`了解しました、${userName}様。周囲の状況は「${jarvisVoiceContext.environmentLabel}」と判定しました。統合鑑定を実行します。`);
-        executeAllFortune();
-      };
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript;
+          else interim += event.results[i][0].transcript;
+        }
+        const currentText = finalTranscript || interim;
+        document.getElementById("jarvisVoiceText").innerText = `🎙️「${currentText}」`;
 
-      rec.onerror = (e) => {
-        if (!isListeningMic) return;
-        stopJarvisVoiceScan(false);
-        if (e.error !== "aborted") {
-          document.getElementById("jarvisVoiceText").innerText = "🎙️ 環境音のみ取得済み";
-          jarvisSpeak(`周囲の状況「${jarvisVoiceContext.environmentLabel}」を反映して鑑定を実行します。`);
+        if (finalTranscript) {
+          jarvisVoiceContext = {
+            transcript: finalTranscript, energyScore: 72,
+            conditionLabel: "音声入力OK", environmentLabel: "音声スキャン連動",
+            capturedAt: new Date().toLocaleTimeString("ja-JP")
+          };
+          document.getElementById("jarvisEnergyVal").innerText = "⚡ 音声取得完了";
+          stopJarvisVoiceScan(false);
+          jarvisSpeak(`了解しました、${userName}様。「${finalTranscript}」を反映して鑑定を実行します。`);
           executeAllFortune();
         }
       };
 
-      try { rec.start(); } catch (e) { stopJarvisVoiceScan(false); }
+      rec.onerror = (e) => {
+        stopJarvisVoiceScan(false);
+        document.getElementById("jarvisMessage").innerText = `[音声エラー: ${e.error}] GitHub PagesのURLをChromeで開いているか、他アプリがマイクを使用中でないか確認してください。`;
+      };
+
+      rec.onend = () => {
+        if (isListeningMic) {
+          stopJarvisVoiceScan(false);
+          if (!finalTranscript) {
+            document.getElementById("jarvisMessage").innerText = "[J.A.R.V.I.S.] 声が聞き取れませんでした。もう一度ボタンを押してお話しください。";
+          }
+        }
+      };
+
+      try { rec.start(); } catch (e) {
+        stopJarvisVoiceScan(false);
+        document.getElementById("jarvisMessage").innerText = `[起動エラー] ${e.message}`;
+      }
     }
 
-    // ==========================================
-    // 予定表モジュール（ScheduleDB連動）
-    // ==========================================
+    // 予定表モジュール
     function toggleSchedulePanel() {
       const c = document.getElementById("sched-panel").classList.toggle("is-collapsed");
       document.getElementById("btn-sched-toggle").textContent = c ? "予定を追加 ▼" : "閉じる ▲";
@@ -959,9 +939,8 @@
     }
 
     function renderScheduleList(list) {
-      const badge = document.getElementById("sched-count-badge");
+      document.getElementById("sched-count-badge").textContent = `${list.length}件`;
       const container = document.getElementById("schedListContainer");
-      badge.textContent = `${list.length}件`;
       if (!list || list.length === 0) {
         container.innerHTML = '<div style="font-size:11px; color:#94a3b8; margin-top:4px;">この日の予定はまだありません（追加すると鑑定に反映されます）</div>';
         return;
@@ -980,10 +959,7 @@
       const title = document.getElementById("schedTitle").value.trim();
       if (!title) return alert("予定内容を入力してください");
       try {
-        const json = await postToGas({
-          action: "saveSchedule",
-          schedule: { id: "sc_" + Date.now(), karteId: currentKarteId || "default", date, time, title }
-        });
+        const json = await postToGas({ action: "saveSchedule", schedule: { id: "sc_" + Date.now(), karteId: currentKarteId || "default", date, time, title } });
         document.getElementById("schedTitle").value = "";
         if (json && Array.isArray(json.schedules)) renderScheduleList(json.schedules);
       } catch (e) { alert("予定の保存に失敗しました"); }
@@ -997,19 +973,14 @@
       } catch (e) {}
     }
 
-    // ==========================================
-    // ライブカメラ＆写真スキャン鑑定（乃木＆F分析付き）
-    // ==========================================
+    // ライブカメラ鑑定（乃木＆F音声読み上げ付き）
     async function startVisionCamera() {
       stopVisionCamera();
       selectedFileBase64 = null;
       document.getElementById("visionPreviewImg").style.display = "none";
       const video = document.getElementById("visionVideo"), ph = document.getElementById("camPlaceholder");
       try {
-        visionStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: visionFacingMode, width: { ideal: 640 }, height: { ideal: 480 } },
-          audio: false
-        });
+        visionStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: visionFacingMode, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
         video.srcObject = visionStream; video.style.display = "block"; ph.style.display = "none";
       } catch (e) {
         ph.style.display = "block";
@@ -1072,7 +1043,7 @@
       const btn = document.getElementById("btnRunVision");
       btn.disabled = true; btn.innerText = "🔍 別班＆J.A.R.V.I.S.解析中...";
       document.getElementById("visionResultArea").style.display = "block";
-      document.getElementById("visionResultContainer").innerHTML = '<div class="luck-box total">映像フレームと集音データを解析中...</div>';
+      document.getElementById("visionResultContainer").innerHTML = '<div class="luck-box total">映像フレームを解析中...</div>';
 
       callBackend("visionScan", {
         mode, memo, imageBase64: base64, mimeType: "image/jpeg",
@@ -1085,6 +1056,8 @@
           return;
         }
         const v = res.vision || {};
+        lastNogiText = v.nogiAnalysis || "";
+        lastFText = v.fAnalysis || "";
         const knBadge = res.knowledgeAdded ? `<div style="font-size:11px; color:#d8b4fe; margin-top:6px;">📚 関連する新知識を「知識DB」に自動学習しました</div>` : "";
         document.getElementById("visionResultContainer").innerHTML = `
           <div class="rank-banner" style="padding:12px; margin-bottom:10px;">
@@ -1094,15 +1067,26 @@
             ${knBadge}
           </div>
           <div class="beppan-grid">
-            <div class="nogi-card"><div class="luck-title" style="color:#7dd3fc;">🕊️ 乃木憂助（表の顔）</div><div class="luck-text">${escapeHtml(v.nogiAnalysis || '-')}</div></div>
-            <div class="f-card"><div class="luck-title" style="color:#fda4af;">🕶️ F（別班・裏の顔）</div><div class="luck-text">${escapeHtml(v.fAnalysis || '-')}</div></div>
+            <div class="nogi-card">
+              <div class="luck-title" style="color:#7dd3fc;"><span>🕊️ 乃木憂助</span><button type="button" class="mini-speak-btn" onclick="speakNogiOnly()">🔊</button></div>
+              <div class="luck-text">${escapeHtml(v.nogiAnalysis || '-')}</div>
+            </div>
+            <div class="f-card">
+              <div class="luck-title" style="color:#fda4af;"><span>🕶️ F（別班）</span><button type="button" class="mini-speak-btn" onclick="speakFOnly()">🔊</button></div>
+              <div class="luck-text">${escapeHtml(v.fAnalysis || '-')}</div>
+            </div>
           </div>
           <div class="luck-box env"><div class="luck-title">👁️ 映像からの観察結果</div><div class="luck-text">${escapeHtml(v.observation || '-')}</div></div>
           <div class="luck-box total"><div class="luck-title">🔮 運勢・気の流れの診断</div><div class="luck-text">${escapeHtml(v.fortune || '-')}</div></div>
           <div class="action-row action-best"><strong>✅ 開運アクション：</strong><br>${escapeHtml(v.action || '-')}</div>
           <div class="action-row action-ng"><strong>⚠️ 注意点：</strong><br>${escapeHtml(v.caution || '-')}</div>
         `;
-        if (v.jarvisSpeech) jarvisSpeak(v.jarvisSpeech);
+        // J.A.R.V.I.S. → 乃木憂助 → F の順で連続音声読み上げ
+        const queue = [];
+        if (v.jarvisSpeech) queue.push({ role: "jarvis", label: "J.A.R.V.I.S.", text: v.jarvisSpeech });
+        if (v.nogiAnalysis) queue.push({ role: "nogi", label: "乃木憂助", text: `乃木です。${v.nogiAnalysis}` });
+        if (v.fAnalysis) queue.push({ role: "f", label: "F（別班）", text: `エフだ。${v.fAnalysis}` });
+        speakSequence(queue);
       }, () => { btn.disabled = false; btn.innerText = "📸 映っている映像をスキャン（乃木＆F分析付き）"; });
     }
 
@@ -1489,8 +1473,14 @@
         : '';
       const beppanHtml = (cat.nogiAnalysis || cat.fAnalysis)
         ? `<div class="beppan-grid">
-             <div class="nogi-card"><div class="luck-title" style="color:#7dd3fc;">🕊️ 乃木憂助（表の顔）</div><div class="luck-text">${escapeHtml(cat.nogiAnalysis || '-')}</div></div>
-             <div class="f-card"><div class="luck-title" style="color:#fda4af;">🕶️ F（別班・裏の顔）</div><div class="luck-text">${escapeHtml(cat.fAnalysis || '-')}</div></div>
+             <div class="nogi-card">
+               <div class="luck-title" style="color:#7dd3fc;"><span>🕊️ 乃木憂助</span><button type="button" class="mini-speak-btn" onclick="speakNogiOnly()">🔊</button></div>
+               <div class="luck-text">${escapeHtml(cat.nogiAnalysis || '-')}</div>
+             </div>
+             <div class="f-card">
+               <div class="luck-title" style="color:#fda4af;"><span>🕶️ F（別班）</span><button type="button" class="mini-speak-btn" onclick="speakFOnly()">🔊</button></div>
+               <div class="luck-text">${escapeHtml(cat.fAnalysis || '-')}</div>
+             </div>
            </div>`
         : '';
       const knHtml = cat.knowledgeAdvice && cat.knowledgeAdvice !== '-'
@@ -1589,6 +1579,9 @@
         btn.disabled = false;
         if (res.status === 'error') return alert('サーバーエラー: ' + res.message);
         const cat = res.aiCategories || {}, sc = cat.scores || { total: 80, love: 75, work: 80, money: 80, health: 80 };
+        lastNogiText = cat.nogiAnalysis || "";
+        lastFText = cat.fAnalysis || "";
+
         document.getElementById('dispDateTime').innerText = res.targetDateStr;
         document.getElementById('dispOverallScore').innerText = `${cat.overallScore || sc.total || 80}点`;
         document.getElementById('dispOverallRank').innerText = cat.overallRank || 'Aランク：好機';
@@ -1609,9 +1602,15 @@
         document.getElementById('torisetsuContainer').innerHTML = renderTorisetsuCard(res);
         document.getElementById('coreProfileContainer').innerHTML = renderCoreProfileCards(res);
 
+        // J.A.R.V.I.S. → 乃木憂助 → F の順で連続音声読み上げ
         const score = cat.overallScore || sc.total || 80;
         const bestAct = String(cat.bestAction || "").replace(/<[^>]+>/g, "");
-        jarvisSpeak(`鑑定が完了しました。総合スコアは${score}点、${cat.overallRank || ""}です。最優先アクションをお伝えします。${bestAct}`);
+        const queue = [
+          { role: "jarvis", label: "J.A.R.V.I.S.", text: `鑑定が完了しました。総合スコアは${score}点、${cat.overallRank || ""}です。最優先アクションをお伝えします。${bestAct}` }
+        ];
+        if (cat.nogiAnalysis) queue.push({ role: "nogi", label: "乃木憂助", text: `乃木です。${cat.nogiAnalysis}` });
+        if (cat.fAnalysis) queue.push({ role: "f", label: "F（別班）", text: `エフだ。${cat.fAnalysis}` });
+        speakSequence(queue);
       }, () => { btn.disabled = false; document.getElementById('dispOverallScore').innerText = 'エラー'; });
     }
 
@@ -1651,7 +1650,7 @@
       if (!data.name) return alert('カルテからお名前を設定してください');
       const btn = document.getElementById('btnRunRoadmap'); btn.disabled = true;
       document.getElementById('roadmapResultArea').style.display = 'block';
-      document.getElementById('roadmapContainer').innerHTML = '<div class="luck-box total">質問回答・的中ログ・環境音・知識DBを分析中...</div>';
+      document.getElementById('roadmapContainer').innerHTML = '<div class="luck-box total">質問回答・的中ログ・知識DBを分析中...</div>';
       callBackend('roadmap', data, res => {
         btn.disabled = false;
         if (res.status === 'error') return alert('エラー: ' + res.message);
