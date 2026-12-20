@@ -98,6 +98,7 @@
       border-radius: 8px;
       padding: 8px 10px;
     }
+    .hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -197,7 +198,7 @@
     <div class="status" id="mealStatus"></div>
   </div>
 
-  <!-- 歩数・トレーニング記録（細分化・回数対応版） -->
+  <!-- 歩数・トレーニング記録（回数・時間・距離ハイブリッド対応） -->
   <div class="card">
     <h2>🏃 歩数・トレーニングを記録</h2>
     <div style="margin-bottom: 12px;">
@@ -205,34 +206,45 @@
       <input type="number" id="steps" value="5000" step="100" oninput="saveStepsAndUpdate()" />
     </div>
 
-    <div class="grid-2">
+    <div style="margin-bottom: 10px;">
+      <label>トレーニング種目</label>
+      <select id="trainingType">
+        <optgroup label="筋トレ（回数・時間どちらもOK）">
+          <option value="pushup" data-rep="0.4" data-mets="5.0" data-dist="0">腕立て伏せ</option>
+          <option value="situp" data-rep="0.3" data-mets="4.5" data-dist="0">腹筋（クランチ）</option>
+          <option value="backext" data-rep="0.3" data-mets="4.0" data-dist="0">背筋</option>
+          <option value="squat" data-rep="0.5" data-mets="5.5" data-dist="0">スクワット</option>
+          <option value="lunge" data-rep="0.45" data-mets="5.0" data-dist="0">ランジ</option>
+          <option value="pullup" data-rep="1.0" data-mets="6.0" data-dist="0">懸垂（チンニング）</option>
+          <option value="burpee" data-rep="1.2" data-mets="8.0" data-dist="0">バーピー</option>
+        </optgroup>
+        <optgroup label="体幹・有酸素（時間・距離どちらもOK）">
+          <option value="plank" data-rep="0" data-mets="3.8" data-dist="0">プランク</option>
+          <option value="walk" data-rep="0" data-mets="3.5" data-dist="0.6">ウォーキング</option>
+          <option value="jog" data-rep="0" data-mets="7.0" data-dist="1.0">ジョギング</option>
+          <option value="run" data-rep="0" data-mets="8.5" data-dist="1.0">ランニング・HIIT</option>
+          <option value="cycle" data-rep="0" data-mets="4.5" data-dist="0.35">サイクリング</option>
+          <option value="yoga" data-rep="0" data-mets="2.5" data-dist="0">ストレッチ・ヨガ</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <div class="grid-3">
       <div>
-        <label>トレーニング種目</label>
-        <select id="trainingType" onchange="updateUnitLabel()">
-          <optgroup label="筋トレ（回数）">
-            <option value="pushup" data-unit="回" data-rate="0.4">腕立て伏せ</option>
-            <option value="situp" data-unit="回" data-rate="0.3">腹筋（クランチ）</option>
-            <option value="backext" data-unit="回" data-rate="0.3">背筋</option>
-            <option value="squat" data-unit="回" data-rate="0.5">スクワット</option>
-            <option value="lunge" data-unit="回" data-rate="0.45">ランジ</option>
-            <option value="pullup" data-unit="回" data-rate="1.0">懸垂（チンニング）</option>
-            <option value="burpee" data-unit="回" data-rate="1.2">バーピー</option>
-          </optgroup>
-          <optgroup label="体幹・有酸素（時間）">
-            <option value="plank" data-unit="分" data-rate="3.8">プランク</option>
-            <option value="walk" data-unit="分" data-rate="3.5">ウォーキング</option>
-            <option value="jog" data-unit="分" data-rate="7.0">ジョギング</option>
-            <option value="run" data-unit="分" data-rate="8.0">ランニング・HIIT</option>
-            <option value="cycle" data-unit="分" data-rate="4.0">サイクリング</option>
-            <option value="yoga" data-unit="分" data-rate="2.5">ストレッチ・ヨガ</option>
-          </optgroup>
-        </select>
+        <label>回数 (回)</label>
+        <input type="number" id="trainingReps" placeholder="例: 20" min="0" />
       </div>
       <div>
-        <label id="amountLabel">回数 (回)</label>
-        <input type="number" id="trainingAmount" value="20" min="1" />
+        <label>時間 (分)</label>
+        <input type="number" id="trainingMin" placeholder="例: 3" min="0" step="0.5" />
+      </div>
+      <div>
+        <label>距離 (km)</label>
+        <input type="number" id="trainingDist" placeholder="例: 5" min="0" step="0.1" />
       </div>
     </div>
+    <div class="hint">※使わない欄は空欄でOK（距離 ＞ 時間 ＞ 回数の順で自動計算）</div>
+
     <button class="btn-green" onclick="addTraining()">＋ トレーニングを追加</button>
 
     <!-- 追加済みトレーニングリスト -->
@@ -257,7 +269,6 @@
       loadSettings();
       const savedSteps = localStorage.getItem("diet_steps_" + TODAY);
       if (savedSteps !== null) document.getElementById("steps").value = savedSteps;
-      updateUnitLabel();
       renderTrainings();
       renderLogs();
       updateDashboard();
@@ -269,14 +280,6 @@
 
     function toggleManual() {
       document.getElementById("manualArea").classList.toggle("hidden");
-    }
-
-    function updateUnitLabel() {
-      const sel = document.getElementById("trainingType");
-      const opt = sel.options[sel.selectedIndex];
-      const unit = opt.dataset.unit;
-      document.getElementById("amountLabel").textContent = unit === "回" ? "回数 (回)" : "時間 (分)";
-      document.getElementById("trainingAmount").value = unit === "回" ? 20 : 10;
     }
 
     function saveSettings() {
@@ -332,24 +335,50 @@
       const sel = document.getElementById("trainingType");
       const opt = sel.options[sel.selectedIndex];
       const name = opt.text;
-      const unit = opt.dataset.unit;
-      const rate = Number(opt.dataset.rate);
-      const amount = Number(document.getElementById("trainingAmount").value) || 0;
-      if (amount <= 0) return alert("回数または時間を入力してください");
+      const repRate = Number(opt.dataset.rep) || 0;
+      const mets = Number(opt.dataset.mets) || 4.0;
+      const distRate = Number(opt.dataset.dist) || 0;
+
+      const reps = Number(document.getElementById("trainingReps").value) || 0;
+      const min = Number(document.getElementById("trainingMin").value) || 0;
+      const dist = Number(document.getElementById("trainingDist").value) || 0;
+
+      if (reps <= 0 && min <= 0 && dist <= 0) {
+        return alert("回数・時間・距離のいずれかを入力してください");
+      }
 
       const weight = Number(document.getElementById("weight").value) || 70;
       let kcal = 0;
-      if (unit === "回") {
-        // 体重70kg基準の1回あたり消費カロリーを体重で補正
-        kcal = Math.max(1, Math.round(rate * (weight / 70) * amount));
-      } else {
-        // METs × 体重(kg) × 時間(h) × 1.05
-        kcal = Math.max(1, Math.round(rate * weight * (amount / 60) * 1.05));
+
+      // 優先順位：距離(対応種目) ＞ 時間 ＞ 回数
+      if (dist > 0 && distRate > 0) {
+        kcal = Math.max(1, Math.round(weight * dist * distRate));
+      } else if (min > 0) {
+        kcal = Math.max(1, Math.round(mets * weight * (min / 60) * 1.05));
+      } else if (reps > 0) {
+        const effectiveRepRate = repRate > 0 ? repRate : 0.35;
+        kcal = Math.max(1, Math.round(effectiveRepRate * (weight / 70) * reps));
+      } else if (dist > 0) {
+        // 距離非対応種目に距離だけ入れた場合のフォールバック
+        kcal = Math.max(1, Math.round(weight * dist * 0.8));
       }
 
+      // 表示用ラベルを組み立て
+      const details = [];
+      if (reps > 0) details.push(`${reps}回`);
+      if (min > 0) details.push(`${min}分`);
+      if (dist > 0) details.push(`${dist}km`);
+      const detailStr = details.join(" / ");
+
       const list = getTodayTrainings();
-      list.push({ name, amount, unit, kcal });
+      list.push({ name, detailStr, kcal });
       localStorage.setItem("diet_trainings_" + TODAY, JSON.stringify(list));
+
+      // 入力欄をクリア
+      document.getElementById("trainingReps").value = "";
+      document.getElementById("trainingMin").value = "";
+      document.getElementById("trainingDist").value = "";
+
       renderTrainings();
       updateDashboard();
     }
@@ -373,7 +402,7 @@
       box.classList.remove("hidden");
       container.innerHTML = list.map((t, i) => `
         <div class="log-item">
-          <div><strong>${t.name}</strong> ${t.amount}${t.unit}</div>
+          <div><strong>${t.name}</strong> ${t.detailStr || (t.amount + t.unit)}</div>
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="color:#22c55e;font-weight:bold;">-${t.kcal} kcal</span>
             <button class="btn-del" onclick="removeTraining(${i})">×</button>
@@ -402,7 +431,7 @@
       const list = getTodayTrainings();
       const trainingKcal = list.reduce((sum, t) => sum + t.kcal, 0);
       const trainingText = list.length > 0
-        ? list.map(t => `${t.name} ${t.amount}${t.unit}`).join(" / ")
+        ? list.map(t => `${t.name}(${t.detailStr || (t.amount + t.unit)})`).join(" / ")
         : "なし";
 
       return { steps, stepsKcal, trainingKcal, trainingText };
