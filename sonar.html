@@ -190,7 +190,6 @@
       color: var(--approach);
       flex-shrink: 0;
     }
-    /* 別班（乃木＆F）人格無線パネル */
     .beppan-comms {
       display: flex;
       flex-direction: column;
@@ -241,7 +240,6 @@
       color: #e6f2fa;
       font-weight: 600;
     }
-    /* ライブ映像解析＆被害予測パネル */
     .vision-wrap {
       position: relative;
       width: 100%;
@@ -296,7 +294,6 @@
       flex-direction: column;
       gap: 3px;
     }
-    /* 警察署防犯情報＆GPS距離連動バナー */
     .police-banner {
       width: 100%;
       background: #081018;
@@ -351,7 +348,6 @@
       color: var(--muted);
       line-height: 1.35;
     }
-    /* Gemini二次判定カード */
     .gemini-box {
       width: 100%;
       background: #081018;
@@ -392,7 +388,6 @@
       color: var(--muted);
       line-height: 1.35;
     }
-    /* 方位インジケーター（後方強調レイアウト） */
     .direction-bar {
       width: 100%;
       display: grid;
@@ -426,7 +421,6 @@
       background: rgba(255, 59, 92, 0.34);
       box-shadow: 0 0 14px rgba(255, 59, 92, 0.45);
     }
-    /* 衝突警告＆乗り物接近カウントダウンバナー */
     .collision-banner {
       width: 100%;
       min-width: 0;
@@ -879,7 +873,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 10px;
-      height: 95px;
+      height: 110px;
       overflow-y: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.7rem;
@@ -911,7 +905,7 @@
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
-    <!-- ★新設：別班（乃木憂助 ＆ F）デュアル人格 ＆ ライブ映像被害予測カード -->
+    <!-- ★別班（乃木憂助 ＆ F）デュアル人格 ＆ ライブ映像被害予測カード -->
     <div class="card">
       <div class="section-title">
         <span>🕵️ 別班デュアル人格 無線＆ライブ映像 被害予測</span>
@@ -935,13 +929,13 @@
           <span class="vision-hud-badge" id="visionHudBadge">📷 LIVE VISION: OFF</span>
         </div>
         <div class="vision-placeholder" id="visionPlaceholder">
-          「カメラ起動」または「ソナー＆AI起動」で<br>ライブ映像の被害予測を開始します
+          カメラON時は映像＋音声で被害予測、<br>カメラOFF時は音声のみで省電力監視します
         </div>
       </div>
 
       <div class="vision-risk-box">
         <span style="color: var(--accent); font-weight:700;" id="visionRiskLevel">被害予測ステータス：未解析</span>
-        <span style="color: var(--muted);" id="visionRiskDetail">異常検知時・または「即時映像スキャン」押下時に、音声＋映像をGAS経由でGeminiへ送信して被害リスクを精密予測します</span>
+        <span style="color: var(--muted);" id="visionRiskDetail">異常検知時・または「即時映像スキャン」押下時に、音声（＋カメラON時は映像）をGAS経由でGeminiへ送信します</span>
       </div>
 
       <div class="btn-group">
@@ -957,7 +951,6 @@
         <span id="micChannelBadge" style="color: var(--muted); font-weight: normal; flex-shrink: 0;">CH: 待機中</span>
       </div>
 
-      <!-- 最寄り警察署（安心ゆいメール等）＋GPS距離連動バナー -->
       <div class="police-banner" id="policeBanner">
         <div class="police-top">
           <span style="color: var(--accent);">🚓 最寄り警察署 防犯情報（GPS連動）</span>
@@ -970,7 +963,6 @@
         <div class="police-sub" id="policeSubText">半径15km以内の事案を優先表示し、500m以内接近で警戒アラートが作動します</div>
       </div>
 
-      <!-- 4方位インジケーター（後方を最優先ハイライト） -->
       <div class="direction-bar">
         <div class="dir-chip" id="dirFront">⬆️ 前方</div>
         <div class="dir-chip rear-priority" id="dirBack">⬇️ 後方(死角)</div>
@@ -978,7 +970,6 @@
         <div class="dir-chip" id="dirRight">➡️ 右側</div>
       </div>
 
-      <!-- 衝突警告 ＆ 乗り物接近まであと何秒カウントダウンバナー -->
       <div class="collision-banner" id="collisionBanner">
         <div class="collision-left">
           <span class="collision-label" id="collisionLabel">🛡️ 後方・周囲 衝突警戒ステータス</span>
@@ -990,17 +981,15 @@
         </div>
       </div>
 
-      <!-- Gemini 二次精密判定ステータスカード -->
       <div class="gemini-box" id="geminiBox">
         <div class="gemini-header">
           <span style="color: var(--accent);">✨ Gemini AI 二次精密判定（誤報フィルタ＋映像）</span>
           <span id="geminiBadge" style="color: var(--muted);">GAS未設定</span>
         </div>
-        <div class="gemini-body" id="geminiVerdictText">異常検知時に3.5秒の音声＋ライブ映像を自動送信して精密分析します</div>
+        <div class="gemini-body" id="geminiVerdictText">異常検知時に3.5秒の音声（＋カメラON時は映像）を自動送信して精密分析します</div>
         <div class="gemini-reason" id="geminiReasonText">風切り音・環境ノイズは誤報として自動除外されます</div>
       </div>
 
-      <!-- 人・動物・車アイコン ＆ 壁・障害物エコー表示 -->
       <div class="entity-echo-grid">
         <div class="entity-box" id="entityCard">
           <div class="entity-icon" id="entityIcon">📡</div>
@@ -1058,7 +1047,7 @@
       </label>
 
       <label class="toggle-row highlight">
-        <span>📷 異常検知時にライブ映像フレームもGAS経由でGeminiへ送信して被害予測</span>
+        <span>📷 カメラON（OFF時は音だけで判定・省電力モード）</span>
         <input type="checkbox" id="visionAttachCheck" checked />
       </label>
 
@@ -1245,9 +1234,7 @@
   <script type="module">
     import { AudioClassifier, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@0.10.14';
 
-    // =========================
-    // 0. 初回端末パスワード認証 (kakazudesu)
-    // =========================
+    // 0. 初回端末パスワード認証
     const AUTH_STORAGE_KEY = 'ai_sonar_device_unlocked_v1';
     const GAS_URL_STORAGE_KEY = 'ai_sonar_gas_webapp_url_v1';
     const PASSCODE = 'kakazudesu';
@@ -1284,9 +1271,7 @@
     authInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') attemptUnlock(); });
     checkDeviceAuth();
 
-    // =========================
     // DOM参照
-    // =========================
     const startBtn = document.getElementById('startBtn');
     const stopBtn = document.getElementById('stopBtn');
     const recalEchoBtn = document.getElementById('recalEchoBtn');
@@ -1306,7 +1291,6 @@
     const stopAlarmBtn = document.getElementById('stopAlarmBtn');
     const flashOverlay = document.getElementById('flashOverlay');
 
-    // 別班（乃木＆F）＆ライブ映像DOM
     const beppanStatusPill = document.getElementById('beppanStatusPill');
     const beppanModeCheck = document.getElementById('beppanModeCheck');
     const visionAttachCheck = document.getElementById('visionAttachCheck');
@@ -1320,7 +1304,6 @@
     const toggleCamBtn = document.getElementById('toggleCamBtn');
     const analyzeVisionBtn = document.getElementById('analyzeVisionBtn');
 
-    // 警察防犯情報＆GPSバナーDOM
     const policeBanner = document.getElementById('policeBanner');
     const gpsDistBadge = document.getElementById('gpsDistBadge');
     const refreshCrimeBtn = document.getElementById('refreshCrimeBtn');
@@ -1328,7 +1311,6 @@
     const policeSubText = document.getElementById('policeSubText');
     const policeSyncCheck = document.getElementById('policeSyncCheck');
 
-    // GAS & Gemini 関連DOM
     const gasUrlInput = document.getElementById('gasUrlInput');
     const saveGasUrlBtn = document.getElementById('saveGasUrlBtn');
     const gasConnPill = document.getElementById('gasConnPill');
@@ -1340,20 +1322,17 @@
     const geminiVerdictText = document.getElementById('geminiVerdictText');
     const geminiReasonText = document.getElementById('geminiReasonText');
 
-    // 4方位チップ
     const dirFront = document.getElementById('dirFront');
     const dirBack = document.getElementById('dirBack');
     const dirLeft = document.getElementById('dirLeft');
     const dirRight = document.getElementById('dirRight');
 
-    // 衝突警告＆TTCカウントダウンDOM
     const collisionBanner = document.getElementById('collisionBanner');
     const collisionLabel = document.getElementById('collisionLabel');
     const collisionMsg = document.getElementById('collisionMsg');
     const ttcNum = document.getElementById('ttcNum');
     const ttcUnit = document.getElementById('ttcUnit');
 
-    // 対象識別＆壁エコーDOM
     const entityCard = document.getElementById('entityCard');
     const entityIcon = document.getElementById('entityIcon');
     const entityTitle = document.getElementById('entityTitle');
@@ -1409,7 +1388,7 @@
     let muteGain = null;
     let micStream = null;
     let cameraStream = null;
-    let facingMode = 'environment'; // 背面カメラ優先
+    let facingMode = 'environment';
     let animId = null;
     let wakeLock = null;
     let audioClassifier = null;
@@ -1417,7 +1396,6 @@
     let isEarphoneConnected = false;
     let isPortraitHold = true;
 
-    // 警察防犯情報＆GPSリアルタイム追跡用
     let allCrimeAlerts = [];
     let nearbyCrimeAlerts = [];
     let highestCrimeLevel = 0;
@@ -1426,7 +1404,6 @@
     let gpsWatchId = null;
     const notifiedGeofenceIds = new Set();
 
-    // 警報制御用
     let isAlarmPlaying = false;
     let alarmOsc = null;
     let alarmGain = null;
@@ -1434,12 +1411,10 @@
     let alarmTimeout = null;
     let lastAlarmTriggerTime = 0;
 
-    // 電力・通信計測用
     let batteryManager = null;
     let cumulativeMah = 0;
     let telemetryTimer = null;
 
-    // ソナー・方位スムージング・壁エコー・TTC演算用
     let sweepAngle = 0;
     let baselineLeft = 0;
     let baselineRight = 0;
@@ -1451,7 +1426,6 @@
     let currentEntityType = 'none';
     let lastAiBlipTime = 0;
 
-    // 方位ブレ防止用（時間平均＋ロック）
     let detectedDirection = 'back';
     let lockedDirection = 'back';
     let directionLockUntil = 0;
@@ -1468,26 +1442,21 @@
     let lastWallCollisionWarnTime = 0;
     let lastHumanCollisionWarnTime = 0;
 
-    // =========================
-    // 別班（乃木憂助 ＆ F）デュアル人格 音声・UI演出
-    // =========================
+    // 別班（乃木憂助 ＆ F）デュアル人格
     function updateBeppanDialogue(nogiMsg, fMsg, speakBoth = false) {
       nogiText.textContent = nogiMsg;
       fText.textContent = fMsg;
       if (!beppanModeCheck.checked || !speakBoth || !('speechSynthesis' in window)) return;
-
       try {
         window.speechSynthesis.cancel();
         if (loudVoiceCheck.checked) playLoudAttentionChime();
 
-        // 乃木（焦り・高めのトーン・早口）
         const nogiUtter = new SpeechSynthesisUtterance(nogiMsg);
         nogiUtter.lang = 'ja-JP';
         nogiUtter.pitch = 1.28;
         nogiUtter.rate = 1.18;
         nogiUtter.volume = 1.0;
 
-        // F（冷静・低めのトーン・落ち着き）
         const fUtter = new SpeechSynthesisUtterance(fMsg);
         fUtter.lang = 'ja-JP';
         fUtter.pitch = 0.78;
@@ -1499,9 +1468,7 @@
       } catch (e) {}
     }
 
-    // =========================
-    // ライブカメラ映像起動＆フレームキャプチャ
-    // =========================
+    // ライブカメラ映像起動・停止・ON/OFFスイッチ連動
     async function startLiveCamera(switchFacing = false) {
       if (switchFacing) {
         facingMode = facingMode === 'environment' ? 'user' : 'environment';
@@ -1520,6 +1487,7 @@
         visionHudBadge.textContent = facingMode === 'environment' ? '📷 LIVE VISION: 背面監視中' : '📷 LIVE VISION: 前面監視中';
         beppanStatusPill.textContent = '別班監視中';
         beppanStatusPill.style.color = 'var(--approach)';
+        visionAttachCheck.checked = true;
         addLog(`📷 ライブ映像解析カメラ起動 (${facingMode === 'environment' ? '背面' : '前面'})`);
       } catch (err) {
         visionHudBadge.textContent = '📷 CAMERA ERROR';
@@ -1534,13 +1502,26 @@
       }
       liveCamera.srcObject = null;
       visionPlaceholder.style.display = 'block';
-      visionHudBadge.textContent = '📷 LIVE VISION: OFF';
-      beppanStatusPill.textContent = '待機中';
-      beppanStatusPill.style.color = 'var(--muted)';
+      visionHudBadge.textContent = '📷 LIVE VISION: OFF（音声のみ）';
+      beppanStatusPill.textContent = isRunning ? '音声監視中' : '待機中';
+      beppanStatusPill.style.color = isRunning ? 'var(--accent)' : 'var(--muted)';
     }
 
+    // チェックボックス変更でカメラを即時ON/OFF
+    visionAttachCheck.addEventListener('change', () => {
+      if (!visionAttachCheck.checked) {
+        stopLiveCamera();
+        addLog('📷 カメラOFF：音声のみで判定します（省電力・低通信）');
+      } else if (isRunning) {
+        startLiveCamera(false);
+      } else {
+        addLog('📷 カメラON：次回起動時・または「カメラ起動」で映像解析が有効になります');
+      }
+      updatePowerTelemetry();
+    });
+
     function captureCameraFrameBase64() {
-      if (!cameraStream || !liveCamera.videoWidth) return null;
+      if (!visionAttachCheck.checked || !cameraStream || !liveCamera.videoWidth) return null;
       const c = document.createElement('canvas');
       const w = 480;
       const h = Math.round((liveCamera.videoHeight / liveCamera.videoWidth) * w) || 270;
@@ -1566,7 +1547,7 @@
         return;
       }
       captureAndVerifyWithGemini({
-        firstAiLabel: '手動ライブ映像・被害予測スキャン',
+        firstAiLabel: visionAttachCheck.checked && cameraStream ? '手動ライブ映像・被害予測スキャン' : '手動音声のみスキャン',
         firstAiScore: 95,
         direction: getDirectionJpText(lockedDirection),
         ttcSeconds: null,
@@ -1574,9 +1555,7 @@
       });
     });
 
-    // =========================
-    // GPS距離計算（ハバーサイン公式）＆リアルタイム監視
-    // =========================
+    // GPS距離計算＆防犯情報
     function calcDistanceKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
       const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -1599,13 +1578,9 @@
         return;
       }
       if (gpsWatchId !== null) return;
-
       gpsWatchId = navigator.geolocation.watchPosition(
         (pos) => {
-          currentUserCoords = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude
-          };
+          currentUserCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           evaluateNearbyCrimeAlerts(false);
         },
         () => {
@@ -1695,11 +1670,8 @@
         return;
       }
 
-      if (highestCrimeLevel >= 3) {
-        policeBanner.classList.add('warn-level-3');
-      } else if (highestCrimeLevel >= 2) {
-        policeBanner.classList.add('warn-level-2');
-      }
+      if (highestCrimeLevel >= 3) policeBanner.classList.add('warn-level-3');
+      else if (highestCrimeLevel >= 2) policeBanner.classList.add('warn-level-2');
 
       const distPrefix = topAlert.distKm !== null ? `（約${formatDistanceText(topAlert.distKm)}先）` : '';
       policeMainText.textContent = `【${topAlert.location}】${topAlert.summary}${distPrefix}`;
@@ -1726,11 +1698,7 @@
         policeMainText.textContent = '警察署の防犯メール（Gmail）を照会中...';
         const res = await fetch(gasUrl, { method: 'GET' });
         const data = await res.json();
-
-        if (data.status !== 'ok') {
-          throw new Error(data.message || '防犯情報の取得に失敗しました');
-        }
-
+        if (data.status !== 'ok') throw new Error(data.message || '防犯情報の取得に失敗しました');
         allCrimeAlerts = data.alerts || [];
         addLog(`🚓 警察防犯情報取得: ${allCrimeAlerts.length}件`);
         evaluateNearbyCrimeAlerts(speakBriefing);
@@ -1745,9 +1713,7 @@
       fetchPoliceCrimeAlerts(true);
     });
 
-    // =========================
-    // リングバッファ録音＆GAS/Gemini送信制御（音声＋映像）
-    // =========================
+    // リングバッファ録音＆GAS/Gemini送信制御
     const RING_BUFFER_SECONDS = 4;
     let ringBuffer = null;
     let ringWritePos = 0;
@@ -1796,7 +1762,6 @@
       const dataBytes = resampled.length * 2;
       const buffer = new ArrayBuffer(44 + dataBytes);
       const view = new DataView(buffer);
-
       const writeStr = (offset, str) => {
         for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
       };
@@ -1889,19 +1854,22 @@
       lastGasSendTime = now;
       isSendingToGas = true;
 
+      const useVision = visionAttachCheck.checked && !!cameraStream;
       geminiBox.className = 'gemini-box analyzing';
-      geminiBadge.textContent = '🎙️ 音声＋映像取得中...';
+      geminiBadge.textContent = useVision ? '🎙️ 音声＋映像取得中...' : '🎙️ 音声取得中...';
       geminiBadge.style.color = 'var(--accent)';
-      geminiVerdictText.textContent = `「${firstAiLabel}」の音声とライブ映像を収集中...`;
+      geminiVerdictText.textContent = useVision
+        ? `「${firstAiLabel}」の音声とライブ映像を収集中...`
+        : `「${firstAiLabel}」の音声のみを収集中...`;
       geminiReasonText.textContent = 'Gemini APIへ送信して被害予測・精密判定を行います';
       visionRiskLevel.textContent = '被害予測ステータス：Gemini解析中...';
-      addLog(`☁️ GAS経由でGemini精密判定を開始 (${firstAiLabel})`);
+      addLog(`☁️ GAS経由でGemini精密判定を開始 (${firstAiLabel} / ${useVision ? '映像あり' : '音声のみ'})`);
 
       await new Promise(r => setTimeout(r, 1200));
 
       try {
         const audioBase64 = exportRecentAudioAsWavBase64(3.5);
-        const imageBase64 = visionAttachCheck.checked ? captureCameraFrameBase64() : null;
+        const imageBase64 = useVision ? captureCameraFrameBase64() : null;
         const coords = await getCurrentCoords();
 
         const nearbyCrimeSummary = nearbyCrimeAlerts.length > 0
@@ -1935,7 +1903,14 @@
           body: JSON.stringify(payload)
         });
 
-        const result = await response.json();
+        const rawText = await response.text();
+        let result;
+        try {
+          result = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error(`GAS応答がJSONではありません（URL・アクセス権限「全員」・再デプロイを確認してください）`);
+        }
+
         if (result.status !== 'ok' || !result.verdict) {
           throw new Error(result.message || 'GAS応答エラー');
         }
@@ -1962,11 +1937,11 @@
           geminiBadge.textContent = `✅ 誤報カット (${v.confidence}%)`;
           geminiBadge.style.color = 'var(--approach)';
           geminiVerdictText.textContent = `【誤報判定】正体: ${v.sound_category}`;
-          geminiReasonText.textContent = `除外理由: ${v.reason}（メール通報スキップ）`;
+          geminiReasonText.textContent = `除外理由: ${v.reason}（${isTest ? 'テストメール送信済' : 'メール通報スキップ'}）`;
           visionRiskLevel.textContent = `✅ 被害予測レベル：安全・低リスク`;
           visionRiskLevel.style.color = 'var(--approach)';
           visionRiskDetail.textContent = `正体: ${v.sound_category}（${v.reason}）`;
-          addLog(`✅ Gemini誤報カット: ${v.sound_category} (${v.reason})`);
+          addLog(`✅ Gemini判定完了: ${v.sound_category} (${v.reason})`);
 
           updateBeppanDialogue(
             `ふう…ビックリしましたね。${v.sound_category}でしたか…`,
@@ -1993,7 +1968,7 @@
         return;
       }
       captureAndVerifyWithGemini({
-        firstAiLabel: 'テスト送信（音声＋映像確認）',
+        firstAiLabel: visionAttachCheck.checked && cameraStream ? 'テスト送信（音声＋映像確認）' : 'テスト送信（音声のみ確認）',
         firstAiScore: 99,
         direction: getDirectionJpText(lockedDirection),
         ttcSeconds: null,
@@ -2001,9 +1976,7 @@
       });
     });
 
-    // =========================
-    // 音声辞書・後方特化方位スムージング・AI分類ロジック
-    // =========================
+    // 音声辞書・方位・AI分類
     const JP_LABELS = {
       'Speech': '話し声・会話',
       'Conversation': '会話',
@@ -2063,42 +2036,15 @@
       'Tire squeal': 'タイヤのスキール音'
     };
 
-    const HUMAN_KEYWORDS = [
-      'Speech', 'Conversation', 'Whispering', 'Screaming', 'Crying', 'Laughter',
-      'Footsteps', 'Walk', 'Run', 'Breathing', 'Pant', 'Gasp', 'Cough', 'Sneeze',
-      'Knock', 'Keys jangling', 'Human voice', 'Shout', 'Yell'
-    ];
-    const ANIMAL_KEYWORDS = [
-      'Dog', 'Bark', 'Growling', 'Whimper', 'Cat', 'Meow', 'Purr', 'Hiss',
-      'Bird', 'Chirp', 'Crow', 'Animal', 'Wildlife', 'Domestic animals', 'Rodent'
-    ];
-    const VEHICLE_KEYWORDS = [
-      'Vehicle', 'Car', 'Motor vehicle', 'Motorcycle', 'Truck', 'Bus',
-      'Engine', 'Traffic noise', 'Accelerating', 'Horn', 'Honking', 'Tire squeal', 'Siren'
-    ];
+    const HUMAN_KEYWORDS = ['Speech', 'Conversation', 'Whispering', 'Screaming', 'Crying', 'Laughter', 'Footsteps', 'Walk', 'Run', 'Breathing', 'Pant', 'Gasp', 'Cough', 'Sneeze', 'Knock', 'Keys jangling', 'Human voice', 'Shout', 'Yell'];
+    const ANIMAL_KEYWORDS = ['Dog', 'Bark', 'Growling', 'Whimper', 'Cat', 'Meow', 'Purr', 'Hiss', 'Bird', 'Chirp', 'Crow', 'Animal', 'Wildlife', 'Domestic animals', 'Rodent'];
+    const VEHICLE_KEYWORDS = ['Vehicle', 'Car', 'Motor vehicle', 'Motorcycle', 'Truck', 'Bus', 'Engine', 'Traffic noise', 'Accelerating', 'Horn', 'Honking', 'Tire squeal', 'Siren'];
+    const CRITICAL_ALARM_KEYWORDS = ['Glass', 'Shatter', 'Breaking', 'Alarm', 'Siren', 'Smoke detector', 'Fire alarm', 'Screaming', 'Tire squeal', 'Horn', 'Honking'];
+    const INDOOR_EXTRA_DANGER_KEYWORDS = ['Knock', 'Slam', 'Keys jangling', 'Creak'];
+    const OUTDOOR_IGNORE_NOISE = ['Breathing', 'Pant', 'Gasp', 'Snort', 'Rustle', 'Scratch', 'Wind', 'White noise', 'Silence', 'Music'];
 
-    const CRITICAL_ALARM_KEYWORDS = [
-      'Glass', 'Shatter', 'Breaking', 'Alarm', 'Siren',
-      'Smoke detector', 'Fire alarm', 'Screaming', 'Tire squeal', 'Horn', 'Honking'
-    ];
-
-    const INDOOR_EXTRA_DANGER_KEYWORDS = [
-      'Knock', 'Slam', 'Keys jangling', 'Creak'
-    ];
-
-    const OUTDOOR_IGNORE_NOISE = [
-      'Breathing', 'Pant', 'Gasp', 'Snort',
-      'Rustle', 'Scratch', 'Wind', 'White noise', 'Silence', 'Music'
-    ];
-
-    function formatLabel(rawName) {
-      return JP_LABELS[rawName] ? `${JP_LABELS[rawName]} (${rawName})` : rawName;
-    }
-
-    function getShortJpLabel(rawName) {
-      return JP_LABELS[rawName] || rawName;
-    }
-
+    function formatLabel(rawName) { return JP_LABELS[rawName] ? `${JP_LABELS[rawName]} (${rawName})` : rawName; }
+    function getShortJpLabel(rawName) { return JP_LABELS[rawName] || rawName; }
     function getDirectionJpText(dir) {
       if (dir === 'front') return '前方';
       if (dir === 'back') return '後方';
@@ -2106,7 +2052,6 @@
       if (dir === 'right') return '右側';
       return '後方';
     }
-
     function getRadarAngleForDirection(dir) {
       if (dir === 'front') return -Math.PI / 2;
       if (dir === 'back') return Math.PI / 2;
@@ -2120,11 +2065,8 @@
       dirBack.className = 'dir-chip rear-priority';
       dirLeft.className = 'dir-chip';
       dirRight.className = 'dir-chip';
-
       const map = { front: dirFront, back: dirBack, left: dirLeft, right: dirRight };
-      if (map[activeDir]) {
-        map[activeDir].classList.add(isDanger ? 'danger-dir' : 'active-dir');
-      }
+      if (map[activeDir]) map[activeDir].classList.add(isDanger ? 'danger-dir' : 'active-dir');
     }
 
     holdOrientationBtn.addEventListener('click', () => {
@@ -2136,36 +2078,20 @@
     function isGenuineExternalAudio(label) {
       const l = (label || '').toLowerCase();
       if (!l) return false;
-      if (l.includes('earpiece') || l.includes('speakerphone') || l.includes('built-in') || l.includes('internal')) {
-        return false;
-      }
-      return (
-        l.includes('bluetooth') ||
-        l.includes('a2dp') ||
-        l.includes('airpods') ||
-        l.includes('buds') ||
-        l.includes('wired headset') ||
-        l.includes('wired headphones') ||
-        l.includes('headphone') ||
-        l.includes('earbuds') ||
-        l.includes('usb audio') ||
-        l.includes('wireless')
-      );
+      if (l.includes('earpiece') || l.includes('speakerphone') || l.includes('built-in') || l.includes('internal')) return false;
+      return l.includes('bluetooth') || l.includes('a2dp') || l.includes('airpods') || l.includes('buds') || l.includes('wired headset') || l.includes('wired headphones') || l.includes('headphone') || l.includes('earbuds') || l.includes('usb audio') || l.includes('wireless');
     }
 
     function syncUltrasonicOscillatorState() {
       if (!audioCtx) return;
       const shouldEmit = isRunning && !isEarphoneConnected && !pocketModeCheck.checked && Number(volSlider.value) > 0;
-
       if (shouldEmit && !isOscillatorRunning) {
         try {
           oscillator = audioCtx.createOscillator();
           oscillator.type = 'sine';
           oscillator.frequency.setValueAtTime(Number(freqSlider.value), audioCtx.currentTime);
-
           gainNode = audioCtx.createGain();
           gainNode.gain.setValueAtTime(Number(volSlider.value) / 100, audioCtx.currentTime);
-
           oscillator.connect(gainNode);
           gainNode.connect(audioCtx.destination);
           oscillator.start();
@@ -2207,17 +2133,13 @@
       if (isStereoInput && (ch0Rms > 0.003 || ch1Rms > 0.003)) {
         const diffRatio = (ch1Rms - ch0Rms) / (ch0Rms + ch1Rms + 1e-6);
         if (Math.abs(diffRatio) > 0.14) {
-          if (isPortraitHold) {
-            instantDir = diffRatio < 0 ? 'front' : 'back';
-          } else {
-            instantDir = diffRatio > 0 ? 'right' : 'left';
-          }
+          if (isPortraitHold) instantDir = diffRatio < 0 ? 'front' : 'back';
+          else instantDir = diffRatio > 0 ? 'right' : 'left';
           weight = Math.min(1.5, Math.abs(diffRatio) * 3.0);
         }
       } else if (dataArray && sampleRate) {
         const binW = sampleRate / (dataArray.length * 2);
-        let lowSum = 0, lowCnt = 0;
-        let highSum = 0, highCnt = 0;
+        let lowSum = 0, lowCnt = 0, highSum = 0, highCnt = 0;
         for (let i = 0; i < dataArray.length; i++) {
           const freq = i * binW;
           if (freq >= 250 && freq <= 1000) { lowSum += dataArray[i]; lowCnt++; }
@@ -2232,9 +2154,7 @@
         }
       }
 
-      if (rearFocusCheck.checked && instantDir === 'back') {
-        weight *= 1.35;
-      }
+      if (rearFocusCheck.checked && instantDir === 'back') weight *= 1.35;
 
       dirScores.front *= 0.90;
       dirScores.back *= 0.90;
@@ -2242,13 +2162,9 @@
       dirScores.right *= 0.90;
       dirScores[instantDir] += weight;
 
-      let bestDir = 'back';
-      let bestVal = -1;
+      let bestDir = 'back', bestVal = -1;
       for (const k of ['front', 'back', 'left', 'right']) {
-        if (dirScores[k] > bestVal) {
-          bestVal = dirScores[k];
-          bestDir = k;
-        }
+        if (dirScores[k] > bestVal) { bestVal = dirScores[k]; bestDir = k; }
       }
 
       const now = Date.now();
@@ -2275,12 +2191,8 @@
         const isFootstepSound = lower.includes('footsteps') || lower.includes('walk') || lower.includes('run');
         const allowFootsteps = (isRear && lower.includes('run')) || isInGeofenceDanger || highestCrimeLevel >= 2;
 
-        if (isFootstepSound && !allowFootsteps && pocketModeCheck.checked) {
-          continue;
-        }
-        if (pocketModeCheck.checked && OUTDOOR_IGNORE_NOISE.some(s => lower.includes(s.toLowerCase()))) {
-          continue;
-        }
+        if (isFootstepSound && !allowFootsteps && pocketModeCheck.checked) continue;
+        if (pocketModeCheck.checked && OUTDOOR_IGNORE_NOISE.some(s => lower.includes(s.toLowerCase()))) continue;
         if (cat.score < minConf) continue;
 
         if (VEHICLE_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) {
@@ -2299,9 +2211,7 @@
     function estimateVehicleArrivalSeconds(vehicleScore) {
       const now = Date.now();
       ambientRmsHistory.push({ t: now, db: currentRmsDb });
-      while (ambientRmsHistory.length > 0 && now - ambientRmsHistory[0].t > 2200) {
-        ambientRmsHistory.shift();
-      }
+      while (ambientRmsHistory.length > 0 && now - ambientRmsHistory[0].t > 2200) ambientRmsHistory.shift();
       if (ambientRmsHistory.length < 4) return null;
 
       const oldest = ambientRmsHistory[0];
@@ -2310,16 +2220,10 @@
 
       const dDb = currentRmsDb - oldest.db;
       const slope = dDb / dt;
-
       const isRear = detectedDirection === 'back' && rearFocusCheck.checked;
-      const slopeThreshold = isRear ? 1.2 : 1.5;
-      const scoreThreshold = isRear ? 0.30 : 0.35;
-
-      if (slope > slopeThreshold && vehicleScore >= scoreThreshold) {
+      if (slope > (isRear ? 1.2 : 1.5) && vehicleScore >= (isRear ? 0.30 : 0.35)) {
         const remainingDb = Math.max(2, -6 - currentRmsDb);
-        let ttc = (remainingDb / slope) * (1.15 - vehicleScore * 0.25);
-        ttc = Math.max(2, Math.min(28, Math.round(ttc)));
-        return ttc;
+        return Math.max(2, Math.min(28, Math.round((remainingDb / slope) * (1.15 - vehicleScore * 0.25))));
       }
       return null;
     }
@@ -2328,7 +2232,6 @@
       collisionBanner.className = 'collision-banner';
       if (level === 'caution') collisionBanner.classList.add('caution');
       if (level === 'danger') collisionBanner.classList.add('danger');
-
       collisionLabel.textContent = label;
       collisionMsg.textContent = message;
 
@@ -2354,16 +2257,7 @@
         existing.ttc = ttcSec;
         return;
       }
-
-      blips.push({
-        angle: targetAngle,
-        dist: Math.max(0.18, Math.min(0.86, distRatio)),
-        alpha: 1.0,
-        ringRadius: 5,
-        color: color,
-        entity: entityType,
-        ttc: ttcSec
-      });
+      blips.push({ angle: targetAngle, dist: Math.max(0.18, Math.min(0.86, distRatio)), alpha: 1.0, ringRadius: 5, color: color, entity: entityType, ttc: ttcSec });
       if (blips.length > 16) blips.shift();
     }
 
@@ -2383,7 +2277,6 @@
       else if (res.type === 'vehicle') entityCard.classList.add('detected-vehicle');
 
       const now = Date.now();
-
       if (res.type === 'vehicle') {
         const ttc = estimateVehicleArrivalSeconds(res.score);
         estimatedVehicleTtc = ttc;
@@ -2393,56 +2286,27 @@
         if (ttc !== null) {
           if (ttc <= dangerLimitSec) {
             const prefix = isRear ? '🚨 【背後注意！】' : `🚨 【${dirText}】`;
-            updateCollisionStatusUI({
-              level: 'danger',
-              label: `${prefix}車両接近・回避警報（10秒前通知）`,
-              message: `${dirText}から車が接近！あと約${ttc}秒（端へ退避）`,
-              ttcSeconds: ttc
-            });
+            updateCollisionStatusUI({ level: 'danger', label: `${prefix}車両接近・回避警報（10秒前通知）`, message: `${dirText}から車が接近！あと約${ttc}秒（端へ退避）`, ttcSeconds: ttc });
             if (ttcVoiceCheck.checked && now - lastTtcVoiceTime > 3800) {
-              updateBeppanDialogue(
-                `大変だ！${dirText}から車が来ますよ！あと${ttc}秒です！`,
-                `慌てるな。端へ2歩寄れ。通過まであと${ttc}秒、俺が見ている。`,
-                true
-              );
+              updateBeppanDialogue(`大変だ！${dirText}から車が来ますよ！あと${ttc}秒です！`, `慌てるな。端へ2歩寄れ。通過まであと${ttc}秒、俺が見ている。`, true);
               lastTtcVoiceTime = now;
             }
             if (!isAlarmPlaying) {
               triggerDangerAlarm(`${dirText}から車両接近（あと約${ttc}秒）`, `${dirText}から接近まであと${ttc}秒の車`);
-              captureAndVerifyWithGemini({
-                firstAiLabel: `車両接近 (${getShortJpLabel(res.raw)})`,
-                firstAiScore: Math.round(res.score * 100),
-                direction: dirText,
-                ttcSeconds: ttc
-              });
+              captureAndVerifyWithGemini({ firstAiLabel: `車両接近 (${getShortJpLabel(res.raw)})`, firstAiScore: Math.round(res.score * 100), direction: dirText, ttcSeconds: ttc });
             }
           } else if (ttc <= 22) {
-            updateCollisionStatusUI({
-              level: 'caution',
-              label: `⚠️ 【${dirText}】乗り物接近中`,
-              message: `${dirText}から${getShortJpLabel(res.raw)}が接近中（あと約${ttc}秒）`,
-              ttcSeconds: ttc
-            });
+            updateCollisionStatusUI({ level: 'caution', label: `⚠️ 【${dirText}】乗り物接近中`, message: `${dirText}から${getShortJpLabel(res.raw)}が接近中（あと約${ttc}秒）`, ttcSeconds: ttc });
             if (ttcVoiceCheck.checked && now - lastTtcVoiceTime > 5000) {
-              updateBeppanDialogue(
-                `${isRear ? '後ろ' : dirText}から車が近づいている気がします…！`,
-                `接近予測は約${ttc}秒。念のため路肩を確認しろ。`,
-                false
-              );
+              updateBeppanDialogue(`${isRear ? '後ろ' : dirText}から車が近づいている気がします…！`, `接近予測は約${ttc}秒。念のため路肩を確認しろ。`, false);
               lastTtcVoiceTime = now;
             }
           }
         } else {
-          updateCollisionStatusUI({
-            level: 'safe',
-            label: `🚗 【${dirText}】遠くの車両音を検知`,
-            message: `${getShortJpLabel(res.raw)}（急接近なし）`,
-            ttcSeconds: null
-          });
+          updateCollisionStatusUI({ level: 'safe', label: `🚗 【${dirText}】遠くの車両音を検知`, message: `${getShortJpLabel(res.raw)}（急接近なし）`, ttcSeconds: null });
         }
       } else {
         estimatedVehicleTtc = null;
-
         const rearDbOffset = isRear && rearFocusCheck.checked ? 6 : 0;
         const crimeOffset = isInGeofenceDanger ? 7 : (highestCrimeLevel >= 2 ? 4 : 0);
         const humanDbLimit = (pocketModeCheck.checked ? -14 : -22) - rearDbOffset - crimeOffset;
@@ -2450,20 +2314,9 @@
 
         if (res.type === 'human' && (currentRmsDb > humanDbLimit && res.score >= humanScoreLimit)) {
           updateDirectionChips(detectedDirection, true);
-          updateCollisionStatusUI({
-            level: 'danger',
-            label: isRear ? '🚨 【背後死角】後ろから人が接近！' : `⚠️ 【${dirText}】人との接触注意`,
-            message: isRear
-              ? `後ろに人が近づいています（${getShortJpLabel(res.raw)}）`
-              : `${dirText}のすぐ近くに人がいます`,
-            ttcSeconds: null
-          });
+          updateCollisionStatusUI({ level: 'danger', label: isRear ? '🚨 【背後死角】後ろから人が接近！' : `⚠️ 【${dirText}】人との接触注意`, message: isRear ? `後ろに人が近づいています（${getShortJpLabel(res.raw)}）` : `${dirText}のすぐ近くに人がいます`, ttcSeconds: null });
           if (now - lastHumanCollisionWarnTime > 5500) {
-            updateBeppanDialogue(
-              `えっ！${dirText}に誰かいませんか！？近づいてきていますよ！`,
-              `落ち着け。自然な仕草で振り返り、距離を取って歩け。`,
-              isRear || isInGeofenceDanger
-            );
+            updateBeppanDialogue(`えっ！${dirText}に誰かいませんか！？近づいてきていますよ！`, `落ち着け。自然な仕草で振り返り、距離を取って歩け。`, isRear || isInGeofenceDanger);
             if ('vibrate' in navigator) navigator.vibrate([300, 120, 300]);
             lastHumanCollisionWarnTime = now;
           }
@@ -2471,40 +2324,25 @@
           updateDirectionChips(detectedDirection, false);
         } else if (currentWallDelta <= 18) {
           updateDirectionChips('none', false);
-          updateCollisionStatusUI({
-            level: 'safe',
-            label: '🛡️ 後方・周囲 衝突警戒ステータス',
-            message: '背後・周囲クリア（監視中）',
-            ttcSeconds: null
-          });
+          updateCollisionStatusUI({ level: 'safe', label: '🛡️ 後方・周囲 衝突警戒ステータス', message: '背後・周囲クリア（監視中）', ttcSeconds: null });
         }
       }
 
-      if (res.type !== 'none') {
-        if (now - lastAiBlipTime > 450) {
-          const colorMap = { human: '#ff3b5c', animal: '#ffb800', vehicle: '#00f0ff' };
-          const dbNorm = Math.max(0.20, Math.min(0.85, (-currentRmsDb - 8) / 38));
-          let distRatio = dbNorm;
-          if (res.type === 'vehicle' && estimatedVehicleTtc !== null) {
-            distRatio = Math.max(0.18, Math.min(0.86, estimatedVehicleTtc / 25));
-          }
-          spawnSubmarineBlip(distRatio, colorMap[res.type] || '#00ff9d', res.type, estimatedVehicleTtc, detectedDirection);
-          lastAiBlipTime = now;
-        }
+      if (res.type !== 'none' && now - lastAiBlipTime > 450) {
+        const colorMap = { human: '#ff3b5c', animal: '#ffb800', vehicle: '#00f0ff' };
+        const dbNorm = Math.max(0.20, Math.min(0.85, (-currentRmsDb - 8) / 38));
+        let distRatio = dbNorm;
+        if (res.type === 'vehicle' && estimatedVehicleTtc !== null) distRatio = Math.max(0.18, Math.min(0.86, estimatedVehicleTtc / 25));
+        spawnSubmarineBlip(distRatio, colorMap[res.type] || '#00ff9d', res.type, estimatedVehicleTtc, detectedDirection);
+        lastAiBlipTime = now;
       }
     }
 
     function isCriticalAlertSound(rawName) {
       const lower = rawName.toLowerCase();
-      if (OUTDOOR_IGNORE_NOISE.some(ig => lower.includes(ig.toLowerCase()))) {
-        return false;
-      }
-      if (CRITICAL_ALARM_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) {
-        return true;
-      }
-      if (!pocketModeCheck.checked && INDOOR_EXTRA_DANGER_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) {
-        return true;
-      }
+      if (OUTDOOR_IGNORE_NOISE.some(ig => lower.includes(ig.toLowerCase()))) return false;
+      if (CRITICAL_ALARM_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) return true;
+      if (!pocketModeCheck.checked && INDOOR_EXTRA_DANGER_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) return true;
       return false;
     }
 
@@ -2513,24 +2351,17 @@
       logBox.innerHTML = `[${time}] ${msg}<br>` + logBox.innerHTML;
     }
 
-    recalEchoBtn.addEventListener('click', () => {
-      resetCalibration();
-      addLog('空間基準（壁エコー・環境反響）を再計測します...');
-    });
+    recalEchoBtn.addEventListener('click', () => { resetCalibration(); addLog('空間基準（壁エコー・環境反響）を再計測します...'); });
 
     pocketModeCheck.addEventListener('change', () => {
       if (pocketModeCheck.checked) {
-        boostSlider.value = '1.0';
-        boostVal.textContent = '1.0倍';
-        sensSlider.value = '28';
-        sensVal.textContent = '28';
+        boostSlider.value = '1.0'; boostVal.textContent = '1.0倍';
+        sensSlider.value = '28'; sensVal.textContent = '28';
         if (micBoostGain && audioCtx) micBoostGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
         addLog('🌳 屋外・歩行モードON（車両10秒前警報・風切り音抑制）');
       } else {
-        boostSlider.value = '2.5';
-        boostVal.textContent = '2.5倍';
-        sensSlider.value = '16';
-        sensVal.textContent = '16';
+        boostSlider.value = '2.5'; boostVal.textContent = '2.5倍';
+        sensSlider.value = '16'; sensVal.textContent = '16';
         if (micBoostGain && audioCtx) micBoostGain.gain.setValueAtTime(2.5, audioCtx.currentTime);
         resetCalibration();
         addLog('🏠 屋内定点モードON（微小音ブースト2.5倍・壁エコー有効）');
@@ -2539,63 +2370,38 @@
       updatePowerTelemetry();
     });
 
-    // =========================
-    // 1. イヤホン接続検出＆内蔵マイク専用取得
-    // =========================
     async function detectAudioOutputRoute() {
       try {
         const devices = await navigator.mediaDevices.enumerateDevices();
-        const hasExternal = devices.some(d => isGenuineExternalAudio(d.label));
-        applyOutputRouteState(hasExternal);
-      } catch (e) {
-        applyOutputRouteState(false);
-      }
+        applyOutputRouteState(devices.some(d => isGenuineExternalAudio(d.label)));
+      } catch (e) { applyOutputRouteState(false); }
     }
 
     async function getBuiltInMicStream() {
-      const baseConstraints = {
-        echoCancellation: false,
-        noiseSuppression: false,
-        autoGainControl: false,
-        channelCount: { ideal: 2 }
-      };
-
+      const baseConstraints = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 } };
       const devices = await navigator.mediaDevices.enumerateDevices();
-      const audioInputs = devices.filter(d => d.kind === 'audioinput');
-      const builtInMic = audioInputs.find(d => d.label && !isGenuineExternalAudio(d.label));
-
+      const builtInMic = devices.filter(d => d.kind === 'audioinput').find(d => d.label && !isGenuineExternalAudio(d.label));
       if (builtInMic && builtInMic.deviceId) {
-        return await navigator.mediaDevices.getUserMedia({
-          audio: { ...baseConstraints, deviceId: { exact: builtInMic.deviceId } }
-        });
+        return await navigator.mediaDevices.getUserMedia({ audio: { ...baseConstraints, deviceId: { exact: builtInMic.deviceId } } });
       }
-
       const initialStream = await navigator.mediaDevices.getUserMedia({ audio: baseConstraints });
       const track = initialStream.getAudioTracks()[0];
-
       if (track && isGenuineExternalAudio(track.label)) {
         initialStream.getTracks().forEach(t => t.stop());
         const updatedDevices = await navigator.mediaDevices.enumerateDevices();
-        const internalDevice = updatedDevices.find(
-          d => d.kind === 'audioinput' && !isGenuineExternalAudio(d.label)
-        );
+        const internalDevice = updatedDevices.find(d => d.kind === 'audioinput' && !isGenuineExternalAudio(d.label));
         if (internalDevice && internalDevice.deviceId) {
-          return await navigator.mediaDevices.getUserMedia({
-            audio: { ...baseConstraints, deviceId: { exact: internalDevice.deviceId } }
-          });
+          return await navigator.mediaDevices.getUserMedia({ audio: { ...baseConstraints, deviceId: { exact: internalDevice.deviceId } } });
         }
         throw new Error('内蔵マイクを特定できませんでした。Bluetooth設定で該当イヤホンの「通話」をオフにしてください。');
       }
-
       return initialStream;
     }
 
     navigator.mediaDevices?.addEventListener('devicechange', async () => {
       const prevState = isEarphoneConnected;
       await detectAudioOutputRoute();
-      if (prevState !== isEarphoneConnected) {
-        addLog(isEarphoneConnected ? '🎧 外部イヤホン接続を検出（音楽同時再生モード）' : '🔊 本体スピーカー出力に切り替わりました');
-      }
+      if (prevState !== isEarphoneConnected) addLog(isEarphoneConnected ? '🎧 外部イヤホン接続を検出' : '🔊 本体スピーカー出力に切り替わりました');
       if (!isRunning || !micStream) return;
       const currentTrack = micStream.getAudioTracks()[0];
       if (!currentTrack || currentTrack.readyState === 'ended' || isGenuineExternalAudio(currentTrack.label)) {
@@ -2605,9 +2411,6 @@
       }
     });
 
-    // =========================
-    // 2. バッテリー残量＋消費電力から残り使用可能時間を算出
-    // =========================
     function updateNetworkInfo() {
       if (!navigator.onLine) {
         netStatusVal.textContent = 'オフライン (通信なし)';
@@ -2617,22 +2420,10 @@
       }
       const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       if (conn) {
-        const type = conn.type || 'unknown';
-        const eff = conn.effectiveType || '';
-        const dl = conn.downlink ? `${conn.downlink}Mbps` : '';
-        if (type === 'wifi') {
-          netStatusVal.textContent = '📶 Wi-Fi接続中';
-          netStatusVal.style.color = 'var(--approach)';
-          netDetailVal.textContent = `速度目安: ${eff.toUpperCase()} ${dl}`;
-        } else if (type === 'cellular') {
-          netStatusVal.textContent = '📱 モバイル通信 (ギガ消費)';
-          netStatusVal.style.color = 'var(--warn)';
-          netDetailVal.textContent = `回線: ${eff.toUpperCase()} ${dl}`;
-        } else {
-          netStatusVal.textContent = '🌐 オンライン (種別非公開)';
-          netStatusVal.style.color = 'var(--accent)';
-          netDetailVal.textContent = `品質: ${eff.toUpperCase()} ${dl}`;
-        }
+        const type = conn.type || 'unknown', eff = conn.effectiveType || '', dl = conn.downlink ? `${conn.downlink}Mbps` : '';
+        if (type === 'wifi') { netStatusVal.textContent = '📶 Wi-Fi接続中'; netStatusVal.style.color = 'var(--approach)'; netDetailVal.textContent = `速度目安: ${eff.toUpperCase()} ${dl}`; }
+        else if (type === 'cellular') { netStatusVal.textContent = '📱 モバイル通信 (ギガ消費)'; netStatusVal.style.color = 'var(--warn)'; netDetailVal.textContent = `回線: ${eff.toUpperCase()} ${dl}`; }
+        else { netStatusVal.textContent = '🌐 オンライン (種別非公開)'; netStatusVal.style.color = 'var(--accent)'; netDetailVal.textContent = `品質: ${eff.toUpperCase()} ${dl}`; }
       } else {
         netStatusVal.textContent = '🌐 オンライン';
         netDetailVal.textContent = '詳細API非対応ブラウザ';
@@ -2641,29 +2432,19 @@
 
     function updateDataUsage() {
       let totalBytes = 0;
-      const entries = performance.getEntriesByType('resource');
-      for (const e of entries) {
-        if (e.transferSize) totalBytes += e.transferSize;
-        else if (e.encodedBodySize) totalBytes += e.encodedBodySize;
-      }
+      for (const e of performance.getEntriesByType('resource')) totalBytes += (e.transferSize || e.encodedBodySize || 0);
       const mb = totalBytes / (1024 * 1024);
-      const gb = totalBytes / (1024 * 1024 * 1024);
-      dataUsageVal.textContent = mb >= 100 ? `${gb.toFixed(3)} GB` : `${mb.toFixed(2)} MB`;
+      dataUsageVal.textContent = mb >= 100 ? `${(mb / 1024).toFixed(3)} GB` : `${mb.toFixed(2)} MB`;
       dataDetailVal.textContent = audioClassifier ? 'AI読込済 (異常時のみ約0.15MB送信)' : 'AI未読込';
     }
 
     async function initBatteryMonitor() {
-      if (!('getBattery' in navigator)) {
-        batteryVal.textContent = 'API非対応';
-        remainingTimeVal.textContent = '残量取得非対応';
-        return;
-      }
+      if (!('getBattery' in navigator)) { batteryVal.textContent = 'API非対応'; remainingTimeVal.textContent = '残量取得非対応'; return; }
       try {
         batteryManager = await navigator.getBattery();
         const renderBatt = () => {
           const pct = Math.round(batteryManager.level * 100);
-          const charging = batteryManager.charging ? '⚡充電中' : '🔋放電中';
-          batteryVal.textContent = `${pct}% (${charging})`;
+          batteryVal.textContent = `${pct}% (${batteryManager.charging ? '⚡充電中' : '🔋放電中'})`;
           batteryVal.style.color = pct <= 20 && !batteryManager.charging ? 'var(--warn)' : 'var(--text)';
           batterySubVal.textContent = batteryManager.charging ? '電源接続中' : 'バッテリー駆動中';
           updatePowerTelemetry();
@@ -2671,50 +2452,34 @@
         renderBatt();
         batteryManager.addEventListener('levelchange', renderBatt);
         batteryManager.addEventListener('chargingchange', renderBatt);
-      } catch (e) {
-        batteryVal.textContent = '取得不可';
-      }
+      } catch (e) { batteryVal.textContent = '取得不可'; }
     }
 
     function formatDurationHours(hoursFloat) {
       if (!isFinite(hoursFloat) || hoursFloat <= 0) return '0分';
-      const totalMins = Math.round(hoursFloat * 60);
-      const h = Math.floor(totalMins / 60);
-      const m = totalMins % 60;
-      if (h >= 24) {
-        const d = Math.floor(h / 24);
-        const remH = h % 24;
-        return `約 ${d}日 ${remH}時間 ${m}分`;
-      }
+      const totalMins = Math.round(hoursFloat * 60), h = Math.floor(totalMins / 60), m = totalMins % 60;
+      if (h >= 24) return `約 ${Math.floor(h / 24)}日 ${h % 24}時間 ${m}分`;
       return h > 0 ? `約 ${h}時間 ${m}分` : `約 ${m}分`;
     }
 
     function updatePowerTelemetry() {
       let estMw = 140;
       if (isRunning) {
-        estMw = 450;
-        estMw += 380;
-        estMw += 120;
+        estMw = 950;
         if (cameraStream) estMw += 650;
         if (isOscillatorRunning) estMw += 220;
         if (isEarphoneConnected) estMw += 60;
         if (isAlarmPlaying) estMw += 850;
       }
-
       const ma = estMw / 3.85;
-      if (isRunning) {
-        cumulativeMah += ma / 3600;
-        powerVal.textContent = `約 ${(estMw / 1000).toFixed(2)} W (${Math.round(ma)}mA)`;
-      } else {
-        powerVal.textContent = `待機中 (${Math.round(ma)}mA)`;
-      }
+      if (isRunning) { cumulativeMah += ma / 3600; powerVal.textContent = `約 ${(estMw / 1000).toFixed(2)} W (${Math.round(ma)}mA)`; }
+      else powerVal.textContent = `待機中 (${Math.round(ma)}mA)`;
       powerCumVal.textContent = `累積消費: ${cumulativeMah.toFixed(2)} mAh`;
 
       if (batteryManager) {
         const capMah = Number(batteryCapSelect.value) || 4000;
         const remainingMah = capMah * batteryManager.level;
         const estHours = remainingMah / ma;
-
         if (batteryManager.charging) {
           remainingTimeVal.textContent = '連続稼働OK（充電中）';
           remainingTimeVal.style.color = 'var(--approach)';
@@ -2729,24 +2494,17 @@
 
     batteryCapSelect.addEventListener('change', updatePowerTelemetry);
 
-    // =========================
-    // 3. 大音量ブースト注意チャイム＋音声ガイド・警報
-    // =========================
     function playLoudAttentionChime() {
       if (!audioCtx || !loudVoiceCheck.checked) return;
       try {
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
+        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), g = audioCtx.createGain();
         osc.type = 'square';
         osc.frequency.setValueAtTime(2400, now);
         osc.frequency.setValueAtTime(3200, now + 0.08);
         g.gain.setValueAtTime(0.85, now);
         g.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-        osc.connect(g);
-        g.connect(masterCompressor || audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.19);
+        osc.connect(g); g.connect(masterCompressor || audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.19);
       } catch (e) {}
     }
 
@@ -2754,23 +2512,16 @@
       if (!('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
-        if (loudVoiceCheck.checked) {
-          playLoudAttentionChime();
-        }
-        const finalMessage = (loudVoiceCheck.checked && isUrgent) ? `${text} ${text}` : text;
-        const utter = new SpeechSynthesisUtterance(finalMessage);
-        utter.lang = 'ja-JP';
-        utter.rate = 1.08;
-        utter.pitch = 1.12;
-        utter.volume = 1.0;
+        if (loudVoiceCheck.checked) playLoudAttentionChime();
+        const utter = new SpeechSynthesisUtterance((loudVoiceCheck.checked && isUrgent) ? `${text} ${text}` : text);
+        utter.lang = 'ja-JP'; utter.rate = 1.08; utter.pitch = 1.12; utter.volume = 1.0;
         window.speechSynthesis.speak(utter);
       } catch (e) {}
     }
 
     function speakEarphoneAlert(shortSoundName) {
       const dirText = getDirectionJpText(detectedDirection);
-      const prefix = detectedDirection === 'back' ? '背後注意。' : '警告。';
-      speakDirectMessage(`${prefix}${dirText}で${shortSoundName}を検知しました。`, true);
+      speakDirectMessage(`${detectedDirection === 'back' ? '背後注意。' : '警告。'}${dirText}で${shortSoundName}を検知しました。`, true);
     }
 
     function triggerDangerAlarm(reasonText, shortSoundName = '異常音') {
@@ -2784,21 +2535,11 @@
       stateBadge.className = 'badge alarm';
       stopAlarmBtn.style.display = 'block';
       addLog(`🚨緊急警報発動: ${reasonText}`);
-
-      if (flashEnableCheck.checked) {
-        flashOverlay.style.display = 'block';
-      }
-
-      if (alarmEnableCheck.checked && 'vibrate' in navigator) {
-        navigator.vibrate([600, 200, 600, 200, 1000, 300, 600, 200, 1000]);
-      }
+      if (flashEnableCheck.checked) flashOverlay.style.display = 'block';
+      if (alarmEnableCheck.checked && 'vibrate' in navigator) navigator.vibrate([600, 200, 600, 200, 1000, 300, 600, 200, 1000]);
 
       if (beppanModeCheck.checked) {
-        updateBeppanDialogue(
-          `うわぁっ！${shortSoundName}ですよ！危険です！`,
-          `静まれ。音声と映像は確保した。即座に周囲を確認して回避しろ。`,
-          true
-        );
+        updateBeppanDialogue(`うわぁっ！${shortSoundName}ですよ！危険です！`, `静まれ。音声と記録は確保した。即座に周囲を確認して回避しろ。`, true);
       } else if (earphoneModeCheck.checked || loudVoiceCheck.checked) {
         speakEarphoneAlert(shortSoundName);
       }
@@ -2810,7 +2551,6 @@
           alarmGain = audioCtx.createGain();
           alarmOsc.type = isEarphoneConnected ? 'triangle' : 'sawtooth';
           alarmOsc.frequency.setValueAtTime(isEarphoneConnected ? 1800 : 2800, currentTime);
-
           const maxGain = isEarphoneConnected ? 0.85 : 1.0;
           if (softStartCheck.checked) {
             alarmGain.gain.setValueAtTime(0.08, currentTime);
@@ -2818,23 +2558,17 @@
           } else {
             alarmGain.gain.setValueAtTime(maxGain, currentTime);
           }
-
-          alarmOsc.connect(alarmGain);
-          alarmGain.connect(masterCompressor || audioCtx.destination);
+          alarmOsc.connect(alarmGain); alarmGain.connect(masterCompressor || audioCtx.destination);
           alarmOsc.start();
-
           let high = true;
           alarmInterval = setInterval(() => {
             if (!alarmOsc || !audioCtx) return;
             high = !high;
-            const f1 = isEarphoneConnected ? 2200 : 3500;
-            const f2 = isEarphoneConnected ? 1600 : 2600;
-            alarmOsc.frequency.setValueAtTime(high ? f1 : f2, audioCtx.currentTime);
+            alarmOsc.frequency.setValueAtTime(high ? (isEarphoneConnected ? 2200 : 3500) : (isEarphoneConnected ? 1600 : 2600), audioCtx.currentTime);
             if ('vibrate' in navigator) navigator.vibrate(400);
           }, 350);
         } catch (e) {}
       }
-
       alarmTimeout = setTimeout(() => stopDangerAlarm(), 4500);
     }
 
@@ -2845,121 +2579,62 @@
       if (alarmGain) { alarmGain.disconnect(); alarmGain = null; }
       if ('vibrate' in navigator) navigator.vibrate(0);
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-
       flashOverlay.style.display = 'none';
       isAlarmPlaying = false;
       stopAlarmBtn.style.display = 'none';
-
-      if (isRunning) {
-        stateBadge.textContent = 'ACTIVE';
-        stateBadge.className = 'badge active';
-      } else {
-        stateBadge.textContent = 'STANDBY';
-        stateBadge.className = 'badge';
-      }
+      stateBadge.textContent = isRunning ? 'ACTIVE' : 'STANDBY';
+      stateBadge.className = isRunning ? 'badge active' : 'badge';
     }
 
-    stopAlarmBtn.addEventListener('click', () => {
-      stopDangerAlarm();
-      addLog('警報を手動停止しました');
-    });
+    stopAlarmBtn.addEventListener('click', () => { stopDangerAlarm(); addLog('警報を手動停止しました'); });
 
     document.addEventListener('visibilitychange', async () => {
       if (document.visibilityState === 'visible' && isRunning) {
-        if (audioCtx && audioCtx.state === 'suspended') {
-          await audioCtx.resume();
-        }
-        if ('wakeLock' in navigator && !wakeLock) {
-          try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
-        }
+        if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
+        if ('wakeLock' in navigator && !wakeLock) { try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
       }
     });
 
-    // =========================
-    // 5. メイン起動・停止・解析ループ
-    // =========================
     boostSlider.addEventListener('input', () => {
-      const b = Number(boostSlider.value);
-      boostVal.textContent = `${b.toFixed(1)}倍`;
-      if (micBoostGain && audioCtx) {
-        micBoostGain.gain.setValueAtTime(b, audioCtx.currentTime);
-      }
+      const b = Number(boostSlider.value); boostVal.textContent = `${b.toFixed(1)}倍`;
+      if (micBoostGain && audioCtx) micBoostGain.gain.setValueAtTime(b, audioCtx.currentTime);
     });
-
     freqSlider.addEventListener('input', () => {
-      const f = Number(freqSlider.value);
-      freqVal.textContent = `${f} Hz`;
-      if (oscillator && audioCtx && isOscillatorRunning) {
-        oscillator.frequency.setValueAtTime(f, audioCtx.currentTime);
-        resetCalibration();
-      }
+      const f = Number(freqSlider.value); freqVal.textContent = `${f} Hz`;
+      if (oscillator && audioCtx && isOscillatorRunning) { oscillator.frequency.setValueAtTime(f, audioCtx.currentTime); resetCalibration(); }
     });
-
     sensSlider.addEventListener('input', () => { sensVal.textContent = sensSlider.value; });
-
     volSlider.addEventListener('input', () => {
-      const v = Number(volSlider.value);
-      volVal.textContent = `${v}%`;
-      syncUltrasonicOscillatorState();
-      resetCalibration();
+      const v = Number(volSlider.value); volVal.textContent = `${v}%`;
+      syncUltrasonicOscillatorState(); resetCalibration();
     });
 
     function resetCalibration() {
-      baselineLeft = 0;
-      baselineRight = 0;
-      baselineCarrierEcho = 0;
-      currentWallDelta = 0;
-      isCalibrated = false;
-      calibrationFrames = 0;
-      ambientRmsHistory = [];
-      estimatedVehicleTtc = null;
-      dirScores.front = 0;
-      dirScores.back = 0;
-      dirScores.left = 0;
-      dirScores.right = 0;
+      baselineLeft = 0; baselineRight = 0; baselineCarrierEcho = 0; currentWallDelta = 0;
+      isCalibrated = false; calibrationFrames = 0; ambientRmsHistory = []; estimatedVehicleTtc = null;
+      dirScores.front = 0; dirScores.back = 0; dirScores.left = 0; dirScores.right = 0;
     }
 
     async function initAudioClassifier() {
       if (audioClassifier) return;
-      aiModelStatus.textContent = 'AI読込中...';
-      aiModelStatus.style.color = 'var(--recede)';
+      aiModelStatus.textContent = 'AI読込中...'; aiModelStatus.style.color = 'var(--recede)';
       addLog('Google YAMNet AIモデルを読込中...');
-
-      const audioTasks = await FilesetResolver.forAudioTasks(
-        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@0.10.14/wasm'
-      );
+      const audioTasks = await FilesetResolver.forAudioTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@0.10.14/wasm');
       audioClassifier = await AudioClassifier.createFromOptions(audioTasks, {
-        baseOptions: {
-          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite'
-        },
-        maxResults: 3,
-        scoreThreshold: 0.16
+        baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite' },
+        maxResults: 3, scoreThreshold: 0.16
       });
-
-      aiModelStatus.textContent = 'AI稼働中';
-      aiModelStatus.style.color = 'var(--approach)';
+      aiModelStatus.textContent = 'AI稼働中'; aiModelStatus.style.color = 'var(--approach)';
       updateDataUsage();
     }
 
     function renderAiResults(categories) {
       if (!categories || categories.length === 0) return;
-
       updateEntityCard(categories);
-
       aiResultList.innerHTML = categories.map(cat => {
         const pct = Math.min(100, Math.round(cat.score * 100));
         const danger = isCriticalAlertSound(cat.categoryName) && pct >= 55;
-        return `
-          <div class="ai-item ${danger ? 'danger' : ''}">
-            <div class="ai-item-top">
-              <span>${danger ? '⚠️ ' : ''}${formatLabel(cat.categoryName)}</span>
-              <span>${pct}%</span>
-            </div>
-            <div class="ai-bar-bg">
-              <div class="ai-bar-fill" style="width: ${pct}%;"></div>
-            </div>
-          </div>
-        `;
+        return `<div class="ai-item ${danger ? 'danger' : ''}"><div class="ai-item-top"><span>${danger ? '⚠️ ' : ''}${formatLabel(cat.categoryName)}</span><span>${pct}%</span></div><div class="ai-bar-bg"><div class="ai-bar-fill" style="width: ${pct}%;"></div></div></div>`;
       }).join('');
 
       const detectedDanger = categories.slice(0, 2).find(c => isCriticalAlertSound(c.categoryName) && c.score >= 0.55);
@@ -2967,15 +2642,8 @@
         const dirText = getDirectionJpText(detectedDirection);
         const jpLabel = getShortJpLabel(detectedDanger.categoryName);
         const scorePct = Math.round(detectedDanger.score * 100);
-
         triggerDangerAlarm(`【${dirText}】${formatLabel(detectedDanger.categoryName)} [${scorePct}%]`, jpLabel);
-
-        captureAndVerifyWithGemini({
-          firstAiLabel: jpLabel,
-          firstAiScore: scorePct,
-          direction: dirText,
-          ttcSeconds: estimatedVehicleTtc
-        });
+        captureAndVerifyWithGemini({ firstAiLabel: jpLabel, firstAiScore: scorePct, direction: dirText, ttcSeconds: estimatedVehicleTtc });
       }
     }
 
@@ -2983,22 +2651,14 @@
       try {
         startBtn.disabled = true;
         await initAudioClassifier();
-
         micStream = await getBuiltInMicStream();
         await detectAudioOutputRoute();
-
         const activeTrack = micStream.getAudioTracks()[0];
-        if (activeTrack) {
-          activeMicLabel.textContent = activeTrack.label || '内蔵マイク';
-          addLog(`集音開始: ${activeTrack.label || '内蔵マイク'}（後方死角優先モード）`);
-        }
+        if (activeTrack) { activeMicLabel.textContent = activeTrack.label || '内蔵マイク'; addLog(`集音開始: ${activeTrack.label || '内蔵マイク'}（後方死角優先モード）`); }
 
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContextClass();
-        if (audioCtx.state === 'suspended') {
-          await audioCtx.resume();
-        }
-
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
         initRingBuffer(audioCtx.sampleRate);
 
         masterCompressor = audioCtx.createDynamicsCompressor();
@@ -3015,75 +2675,53 @@
         source.connect(micBoostGain);
 
         analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 8192;
-        analyser.smoothingTimeConstant = 0.55;
+        analyser.fftSize = 8192; analyser.smoothingTimeConstant = 0.55;
         micBoostGain.connect(analyser);
 
         scriptNode = audioCtx.createScriptProcessor(16384, 2, 1);
-        muteGain = audioCtx.createGain();
-        muteGain.gain.value = 0;
+        muteGain = audioCtx.createGain(); muteGain.gain.value = 0;
 
         scriptNode.onaudioprocess = (event) => {
           if (!audioClassifier || !audioCtx) return;
-          const inBuf = event.inputBuffer;
-          const numCh = inBuf.numberOfChannels;
-          const c0 = inBuf.getChannelData(0);
-          const c1 = numCh >= 2 ? inBuf.getChannelData(1) : c0;
-
-          let sumSq0 = 0;
-          let sumSq1 = 0;
-          let diffSum = 0;
+          const inBuf = event.inputBuffer, numCh = inBuf.numberOfChannels;
+          const c0 = inBuf.getChannelData(0), c1 = numCh >= 2 ? inBuf.getChannelData(1) : c0;
+          let sumSq0 = 0, sumSq1 = 0, diffSum = 0;
           const bufferCopy = new Float32Array(c0.length);
-
           for (let i = 0; i < c0.length; i++) {
-            const v0 = Math.max(-1.0, Math.min(1.0, c0[i]));
-            const v1 = Math.max(-1.0, Math.min(1.0, c1[i]));
-            sumSq0 += v0 * v0;
-            sumSq1 += v1 * v1;
-            diffSum += Math.abs(v0 - v1);
+            const v0 = Math.max(-1.0, Math.min(1.0, c0[i])), v1 = Math.max(-1.0, Math.min(1.0, c1[i]));
+            sumSq0 += v0 * v0; sumSq1 += v1 * v1; diffSum += Math.abs(v0 - v1);
             bufferCopy[i] = (v0 + v1) * 0.5;
           }
-
-          if (!isAlarmPlaying) {
-            pushToRingBuffer(bufferCopy);
-          }
-
+          if (!isAlarmPlaying) pushToRingBuffer(bufferCopy);
           if (isAlarmPlaying) return;
-
-          ch0Rms = Math.sqrt(sumSq0 / c0.length);
-          ch1Rms = Math.sqrt(sumSq1 / c1.length);
+          ch0Rms = Math.sqrt(sumSq0 / c0.length); ch1Rms = Math.sqrt(sumSq1 / c1.length);
           isStereoInput = numCh >= 2 && (diffSum / c0.length) > 1e-5;
           micChannelBadge.textContent = isStereoInput ? 'CH: 2chステレオ後方監視' : 'CH: 1ch音響後方監視';
-
-          const rms = (ch0Rms + ch1Rms) * 0.5;
-          currentRmsDb = 20 * Math.log10(Math.max(rms, 1e-6));
-
+          currentRmsDb = 20 * Math.log10(Math.max((ch0Rms + ch1Rms) * 0.5, 1e-6));
           const results = audioClassifier.classify(bufferCopy, audioCtx.sampleRate);
-          if (results && results.length > 0 && results[0].classifications.length > 0) {
-            renderAiResults(results[0].classifications[0].categories);
-          }
+          if (results && results.length > 0 && results[0].classifications.length > 0) renderAiResults(results[0].classifications[0].categories);
         };
 
-        micBoostGain.connect(scriptNode);
-        scriptNode.connect(muteGain);
-        muteGain.connect(audioCtx.destination);
-
-        if ('wakeLock' in navigator) {
-          try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
-        }
+        micBoostGain.connect(scriptNode); scriptNode.connect(muteGain); muteGain.connect(audioCtx.destination);
+        if ('wakeLock' in navigator) { try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
 
         isRunning = true;
         syncUltrasonicOscillatorState();
         resetCalibration();
         stopBtn.disabled = false;
-        stateBadge.textContent = 'ACTIVE';
-        stateBadge.className = 'badge active';
+        stateBadge.textContent = 'ACTIVE'; stateBadge.className = 'badge active';
         updatePowerTelemetry();
 
-        startLiveCamera(false);
+        // ★カメラON/OFFスイッチに連動
+        if (visionAttachCheck.checked) {
+          startLiveCamera(false);
+        } else {
+          stopLiveCamera();
+          addLog('📷 カメラOFF：音声のみで監視を開始します');
+        }
+
         startGpsTracking();
         fetchPoliceCrimeAlerts(true);
-
         loop();
       } catch (err) {
         startBtn.disabled = false;
@@ -3092,10 +2730,7 @@
     }
 
     async function stopSystem(keepUi = false) {
-      isRunning = false;
-      stopDangerAlarm();
-      stopGpsTracking();
-      stopLiveCamera();
+      isRunning = false; stopDangerAlarm(); stopGpsTracking(); stopLiveCamera();
       if (animId) cancelAnimationFrame(animId);
       if (oscillator) { try { oscillator.stop(); } catch (e) {} oscillator.disconnect(); oscillator = null; }
       if (gainNode) { gainNode.disconnect(); gainNode = null; }
@@ -3107,21 +2742,13 @@
       if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
       if (audioCtx) { await audioCtx.close(); audioCtx = null; }
       if (wakeLock) { wakeLock.release(); wakeLock = null; }
-
       if (!keepUi) {
-        startBtn.disabled = false;
-        stopBtn.disabled = true;
-        stateBadge.textContent = 'STANDBY';
-        stateBadge.className = 'badge';
-        aiModelStatus.textContent = '待機中';
-        aiModelStatus.style.color = 'var(--muted)';
-        motionStatus.textContent = '停止中';
-        motionStatus.style.color = 'var(--muted)';
-        micChannelBadge.textContent = 'CH: 待機中';
-        micLevelFill.style.width = '0%';
-        updateDirectionChips('none', false);
-        updatePowerTelemetry();
-        addLog('システムを停止しました');
+        startBtn.disabled = false; stopBtn.disabled = true;
+        stateBadge.textContent = 'STANDBY'; stateBadge.className = 'badge';
+        aiModelStatus.textContent = '待機中'; aiModelStatus.style.color = 'var(--muted)';
+        motionStatus.textContent = '停止中'; motionStatus.style.color = 'var(--muted)';
+        micChannelBadge.textContent = 'CH: 待機中'; micLevelFill.style.width = '0%';
+        updateDirectionChips('none', false); updatePowerTelemetry(); addLog('システムを停止しました');
       }
     }
 
@@ -3130,60 +2757,29 @@
 
     function loop() {
       if (!analyser || !audioCtx || !isRunning) return;
-
-      const bufferLength = analyser.frequencyBinCount;
-      const dataArray = new Uint8Array(bufferLength);
+      const bufferLength = analyser.frequencyBinCount, dataArray = new Uint8Array(bufferLength);
       analyser.getByteFrequencyData(dataArray);
-
       updateSmoothedSoundDirection(dataArray, audioCtx.sampleRate);
 
-      let sum = 0;
-      for (let i = 0; i < bufferLength; i++) sum += dataArray[i];
+      let sum = 0; for (let i = 0; i < bufferLength; i++) sum += dataArray[i];
       const level = Math.round((sum / bufferLength) * 4);
-      micLevelVal.textContent = level;
-      micLevelFill.style.width = `${Math.min(100, level)}%`;
+      micLevelVal.textContent = level; micLevelFill.style.width = `${Math.min(100, level)}%`;
 
-      const sampleRate = audioCtx.sampleRate;
-      const binWidth = sampleRate / analyser.fftSize;
-      const targetFreq = Number(freqSlider.value);
-      const centerBin = Math.round(targetFreq / binWidth);
-
+      const binWidth = audioCtx.sampleRate / analyser.fftSize;
+      const centerBin = Math.round(Number(freqSlider.value) / binWidth);
       let carrierPeak = 0;
-      for (let b = Math.max(0, centerBin - 2); b <= Math.min(bufferLength - 1, centerBin + 2); b++) {
-        if (dataArray[b] > carrierPeak) carrierPeak = dataArray[b];
-      }
+      for (let b = Math.max(0, centerBin - 2); b <= Math.min(bufferLength - 1, centerBin + 2); b++) if (dataArray[b] > carrierPeak) carrierPeak = dataArray[b];
 
-      const minOffset = Math.max(3, Math.round(18 / binWidth));
-      const maxOffset = Math.max(minOffset + 5, Math.round(160 / binWidth));
-
-      let leftEnergy = 0;
-      let rightEnergy = 0;
-      let count = 0;
-
+      const minOffset = Math.max(3, Math.round(18 / binWidth)), maxOffset = Math.max(minOffset + 5, Math.round(160 / binWidth));
+      let leftEnergy = 0, rightEnergy = 0, count = 0;
       for (let i = minOffset; i <= maxOffset; i++) {
-        if (centerBin - i >= 0 && centerBin + i < bufferLength) {
-          leftEnergy += dataArray[centerBin - i];
-          rightEnergy += dataArray[centerBin + i];
-          count++;
-        }
+        if (centerBin - i >= 0 && centerBin + i < bufferLength) { leftEnergy += dataArray[centerBin - i]; rightEnergy += dataArray[centerBin + i]; count++; }
       }
-
-      if (count > 0) {
-        leftEnergy /= count;
-        rightEnergy /= count;
-      }
+      if (count > 0) { leftEnergy /= count; rightEnergy /= count; }
 
       if (!isCalibrated) {
-        baselineLeft += leftEnergy;
-        baselineRight += rightEnergy;
-        baselineCarrierEcho += carrierPeak;
-        calibrationFrames++;
-        if (calibrationFrames >= 25) {
-          baselineLeft /= 25;
-          baselineRight /= 25;
-          baselineCarrierEcho /= 25;
-          isCalibrated = true;
-        }
+        baselineLeft += leftEnergy; baselineRight += rightEnergy; baselineCarrierEcho += carrierPeak; calibrationFrames++;
+        if (calibrationFrames >= 25) { baselineLeft /= 25; baselineRight /= 25; baselineCarrierEcho /= 25; isCalibrated = true; }
       } else if (!isAlarmPlaying) {
         const adaptRate = pocketModeCheck.checked ? 0.12 : 0.04;
         baselineLeft = baselineLeft * (1 - adaptRate) + leftEnergy * adaptRate;
@@ -3192,333 +2788,2968 @@
         if (isOscillatorRunning) {
           currentWallDelta = carrierPeak - baselineCarrierEcho;
           wallEchoCard.className = 'entity-box';
-
           if (currentWallDelta > 20) {
-            wallEchoCard.classList.add('wall-danger');
-            wallIcon.textContent = '💥';
-            wallTitle.textContent = '障害物衝突注意！';
-            wallDetail.textContent = `超至近反射 (+${currentWallDelta.toFixed(0)}dB / ~30cm)`;
-
-            updateCollisionStatusUI({
-              level: 'danger',
-              label: '🧱 【前方】障害物・壁 衝突警告！',
-              message: '前方に壁・障害物が至近距離（約30cm以内）にあります',
-              ttcSeconds: null
-            });
+            wallEchoCard.classList.add('wall-danger'); wallIcon.textContent = '💥'; wallTitle.textContent = '障害物衝突注意！'; wallDetail.textContent = `超至近反射 (+${currentWallDelta.toFixed(0)}dB / ~30cm)`;
+            updateCollisionStatusUI({ level: 'danger', label: '🧱 【前方】障害物・壁 衝突警告！', message: '前方に壁・障害物が至近距離（約30cm以内）にあります', ttcSeconds: null });
             updateDirectionChips('front', true);
-
             const now = Date.now();
             if (now - lastWallCollisionWarnTime > 5000) {
-              updateBeppanDialogue(
-                'あっ！すぐ目の前に壁がありますよ！ぶつかります！',
-                '足元を止めろ。前方30センチに障害物だ。',
-                true
-              );
+              updateBeppanDialogue('あっ！すぐ目の前に壁がありますよ！ぶつかります！', '足元を止めろ。前方30センチに障害物だ。', true);
               if ('vibrate' in navigator) navigator.vibrate([300, 100, 300]);
               addLog(`⚠️障害物衝突警告: 前方約30cm以内に壁・物体 (+${currentWallDelta.toFixed(0)}dB)`);
               lastWallCollisionWarnTime = now;
             }
-          } else if (currentWallDelta > 13) {
-            wallEchoCard.classList.add('wall-near');
-            wallIcon.textContent = '🧱';
-            wallTitle.textContent = '近くに壁・物体あり';
-            wallDetail.textContent = `強反射 (+${currentWallDelta.toFixed(0)}dB / ~50cm)`;
-          } else if (currentWallDelta > 7) {
-            wallEchoCard.classList.add('wall-near');
-            wallIcon.textContent = '📦';
-            wallTitle.textContent = '前方に障害物反応';
-            wallDetail.textContent = `反響検出 (+${currentWallDelta.toFixed(0)}dB / ~1.5m)`;
-          } else {
-            wallIcon.textContent = '🌌';
-            wallTitle.textContent = '開放空間 (壁なし)';
-            wallDetail.textContent = `反射基準内 (${currentWallDelta.toFixed(0)})`;
-          }
+          } else if (currentWallDelta > 13) { wallEchoCard.classList.add('wall-near'); wallIcon.textContent = '🧱'; wallTitle.textContent = '近くに壁・物体あり'; wallDetail.textContent = `強反射 (+${currentWallDelta.toFixed(0)}dB / ~50cm)`; }
+          else if (currentWallDelta > 7) { wallEchoCard.classList.add('wall-near'); wallIcon.textContent = '📦'; wallTitle.textContent = '前方に障害物反応'; wallDetail.textContent = `反響検出 (+${currentWallDelta.toFixed(0)}dB / ~1.5m)`; }
+          else { wallIcon.textContent = '🌌'; wallTitle.textContent = '開放空間 (壁なし)'; wallDetail.textContent = `反射基準内 (${currentWallDelta.toFixed(0)})`; }
         } else {
-          currentWallDelta = 0;
-          wallEchoCard.className = 'entity-box';
-          wallIcon.textContent = '🔇';
-          wallTitle.textContent = '超音波停止中';
-          wallDetail.textContent = 'イヤホン/屋外時はOFF';
+          currentWallDelta = 0; wallEchoCard.className = 'entity-box'; wallIcon.textContent = '🔇'; wallTitle.textContent = '超音波停止中'; wallDetail.textContent = 'イヤホン/屋外時はOFF';
         }
 
-        const diffLeft = Math.max(0, leftEnergy - baselineLeft);
-        const diffRight = Math.max(0, rightEnergy - baselineRight);
-        const totalDiff = diffLeft + diffRight;
-        const threshold = Number(sensSlider.value);
+        const diffLeft = Math.max(0, leftEnergy - baselineLeft), diffRight = Math.max(0, rightEnergy - baselineRight);
+        const totalDiff = diffLeft + diffRight, threshold = Number(sensSlider.value);
 
         if (totalDiff > threshold && isOscillatorRunning) {
-          const isApproaching = diffRight >= diffLeft;
-          const dirText = getDirectionJpText(detectedDirection);
+          const isApproaching = diffRight >= diffLeft, dirText = getDirectionJpText(detectedDirection);
           motionStatus.textContent = isApproaching ? `【${dirText}】接近検知` : `【${dirText}】離脱検知`;
           motionStatus.style.color = isApproaching ? 'var(--approach)' : 'var(--recede)';
-
-          const normDist = Math.max(0.20, Math.min(0.86, 1 - (totalDiff / (threshold * 4))));
-          spawnSubmarineBlip(
-            normDist,
-            isApproaching ? '#00ff9d' : '#ffb800',
-            currentEntityType,
-            estimatedVehicleTtc,
-            detectedDirection
-          );
+          spawnSubmarineBlip(Math.max(0.20, Math.min(0.86, 1 - (totalDiff / (threshold * 4)))), isApproaching ? '#00ff9d' : '#ffb800', currentEntityType, estimatedVehicleTtc, detectedDirection);
         } else {
-          if (pocketModeCheck.checked) {
-            if (isInGeofenceDanger) {
-              motionStatus.textContent = '🚨 GPS警戒エリア内(最大警戒)';
-            } else if (rearFocusCheck.checked) {
-              motionStatus.textContent = '🛡️ 後方死角優先監視中';
-            } else {
-              motionStatus.textContent = '屋外モード(AI監視中)';
-            }
-          } else if (isEarphoneConnected) {
-            motionStatus.textContent = 'イヤホン音楽同時モード';
-          } else {
-            motionStatus.textContent = Number(volSlider.value) === 0 ? '超音波OFF' : '異常なし';
-          }
+          if (pocketModeCheck.checked) motionStatus.textContent = isInGeofenceDanger ? '🚨 GPS警戒エリア内(最大警戒)' : (rearFocusCheck.checked ? '🛡️ 後方死角優先監視中' : '屋外モード(AI監視中)');
+          else if (isEarphoneConnected) motionStatus.textContent = 'イヤホン音楽同時モード';
+          else motionStatus.textContent = Number(volSlider.value) === 0 ? '超音波OFF' : '異常なし';
           motionStatus.style.color = isInGeofenceDanger ? 'var(--warn)' : 'var(--accent)';
         }
       }
-
-      drawRadar();
-      drawSpectrum(dataArray, centerBin, maxOffset);
+      drawRadar(); drawSpectrum(dataArray, centerBin, maxOffset);
       animId = requestAnimationFrame(loop);
     }
 
     function drawSubmarineWallBarrier(cx, cy, radius, isClose) {
-      const startAng = -Math.PI * 0.80;
-      const endAng = -Math.PI * 0.20;
-      const innerR = isClose ? radius * 0.30 : radius * 0.62;
-      const outerR = innerR + 18;
-      const mainColor = isClose ? '#ff3b5c' : '#ffb800';
-      const fillBg = isClose ? 'rgba(255, 59, 92, 0.24)' : 'rgba(255, 184, 0, 0.18)';
+      const startAng = -Math.PI * 0.80, endAng = -Math.PI * 0.20;
+      const innerR = isClose ? radius * 現在GitHub上で開いている [`sonar.html`](https://github.com/kakazu134-design/-/tree/main)（**AI Rear-Guard & Gemini Sonar v2.6 [BEPPAN MODE]**）に対して、以下の**2つの修正を組み込んだ完全版HTMLコード**を作成しました。
 
-      rCtx.save();
+1. **カメラON/OFF連動スイッチの実装**
+   * `visionAttachCheck`（「異常検知時にライブ映像フレームもGAS経由でGeminiへ送信して被害予測」）が **OFFのときはカメラを起動せず、音だけで判定** します。
+   * 監視中にチェックを外すとその場でカメラが停止し、バッテリーと通信量を節約できます。
+2. **テストメール送信エラーの自動診断（ログ詳細化）**
+   * `fetch` が失敗したときやGASからエラーが返ったときに、`❌ GAS送信エラー` の後ろに **具体的な原因候補**（URL・再デプロイ漏れ・権限・Gemini APIエラーなど）を画面のログ枠にそのまま表示するように強化しました。
 
-      rCtx.beginPath();
-      rCtx.arc(cx, cy, outerR, startAng, endAng);
-      rCtx.arc(cx, cy, innerR, endAng, startAng, true);
-      rCtx.closePath();
-      rCtx.fillStyle = fillBg;
-      rCtx.fill();
+---
 
-      rCtx.clip();
-      rCtx.strokeStyle = isClose ? 'rgba(255, 59, 92, 0.55)' : 'rgba(255, 184, 0, 0.5)';
-      rCtx.lineWidth = 2;
-      for (let x = cx - radius; x <= cx + radius; x += 10) {
-        rCtx.beginPath();
-        rCtx.moveTo(x, cy - radius);
-        rCtx.lineTo(x - 35, cy);
-        rCtx.stroke();
+### 更新版 `sonar.html`（全コード）
+
+そのままGitHubの [`sonar.html`](https://github.com/kakazu134-design/-/tree/main) に貼り付けてコミットしてください。
+
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI Rear-Guard & Gemini Sonar v2.6 [BEPPAN MODE]</title>
+  <style>
+    :root {
+      --bg: #060b10;
+      --panel: #0d1620;
+      --border: #1b2e42;
+      --accent: #00f0ff;
+      --warn: #ff3b5c;
+      --approach: #00ff9d;
+      --recede: #ffb800;
+      --text: #d8e8f5;
+      --muted: #6c859c;
+      --nogi: #4fc3f7;
+      --f-color: #ff5252;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 10px;
+      position: relative;
+    }
+    #authOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20000;
+      background: rgba(4, 8, 12, 0.97);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    .auth-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+    .auth-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+      text-align: center;
+    }
+    .auth-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #060b10;
+      color: #fff;
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 0.08em;
+    }
+    .auth-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .auth-error {
+      font-size: 0.76rem;
+      color: var(--warn);
+      text-align: center;
+      min-height: 1.1em;
+    }
+    #flashOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      display: none;
+      animation: emergencyFlash 0.35s infinite alternate;
+    }
+    @keyframes emergencyFlash {
+      0% { background: rgba(255, 20, 60, 0.85); box-shadow: inset 0 0 80px #fff; }
+      100% { background: rgba(255, 255, 255, 0.9); box-shadow: inset 0 0 80px #ff143c; }
+    }
+    .container {
+      width: 100%;
+      max-width: 520px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      gap: 8px;
+    }
+    h1 {
+      font-size: 0.88rem;
+      letter-spacing: 0.03em;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .badge {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #102030;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .badge.active {
+      color: var(--approach);
+      border-color: var(--approach);
+      box-shadow: 0 0 8px rgba(0, 255, 157, 0.25);
+    }
+    .badge.alarm {
+      color: #fff;
+      background: var(--warn);
+      border-color: var(--warn);
+      animation: pulse 0.45s infinite alternate;
+    }
+    @keyframes pulse {
+      from { opacity: 1; }
+      to { opacity: 0.45; }
+    }
+    .card {
+      width: 100%;
+      min-width: 0;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .section-title {
+      width: 100%;
+      min-width: 0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-title span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lock-pill {
+      font-size: 0.66rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(0, 255, 157, 0.12);
+      border: 1px solid rgba(0, 255, 157, 0.35);
+      color: var(--approach);
+      flex-shrink: 0;
+    }
+    .beppan-comms {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #060d14;
+      border: 1px solid #1b3146;
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .persona-bubble {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      border-left: 3px solid transparent;
+    }
+    .persona-bubble.nogi {
+      background: rgba(79, 195, 247, 0.08);
+      border-left-color: var(--nogi);
+    }
+    .persona-bubble.f-persona {
+      background: rgba(255, 82, 82, 0.10);
+      border-left-color: var(--f-color);
+    }
+    .persona-avatar {
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 3px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      letter-spacing: 0.04em;
+    }
+    .persona-bubble.nogi .persona-avatar {
+      background: rgba(79, 195, 247, 0.2);
+      color: var(--nogi);
+      border: 1px solid rgba(79, 195, 247, 0.45);
+    }
+    .persona-bubble.f-persona .persona-avatar {
+      background: rgba(255, 82, 82, 0.22);
+      color: #ff8a80;
+      border: 1px solid rgba(255, 82, 82, 0.5);
+    }
+    .persona-text {
+      flex: 1;
+      color: #e6f2fa;
+      font-weight: 600;
+    }
+    .vision-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #04080c;
+      border: 1px solid #1b3146;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    video#liveCamera {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .vision-hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      box-shadow: inset 0 0 24px rgba(0, 240, 255, 0.12);
+    }
+    .vision-hud-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(4, 8, 12, 0.78);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      color: var(--accent);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .vision-placeholder {
+      position: absolute;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 10px;
+    }
+    .vision-risk-box {
+      background: #081018;
+      border: 1px solid #1b3146;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.73rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .police-banner {
+      width: 100%;
+      background: #081018;
+      border: 1px solid #1b3146;
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+    .police-banner.warn-level-2 {
+      border-color: var(--recede);
+      background: rgba(255, 184, 0, 0.14);
+    }
+    .police-banner.warn-level-3,
+    .police-banner.geofence-alert {
+      border-color: var(--warn);
+      background: rgba(255, 59, 92, 0.24);
+      box-shadow: 0 0 12px rgba(255, 59, 92, 0.32);
+    }
+    .police-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.69rem;
+      font-weight: 700;
+      gap: 6px;
+    }
+    .gps-dist-badge {
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      white-space: nowrap;
+    }
+    .police-banner.geofence-alert .gps-dist-badge {
+      background: var(--warn);
+      color: #fff;
+      border-color: var(--warn);
+    }
+    .police-main {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.35;
+    }
+    .police-sub {
+      font-size: 0.66rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .gemini-box {
+      width: 100%;
+      background: #081018;
+      border: 1px solid #1b3146;
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .gemini-box.analyzing {
+      border-color: var(--accent);
+      background: rgba(0, 240, 255, 0.08);
+    }
+    .gemini-box.confirmed-danger {
+      border-color: var(--warn);
+      background: rgba(255, 59, 92, 0.18);
+    }
+    .gemini-box.false-alarm {
+      border-color: var(--approach);
+      background: rgba(0, 255, 157, 0.10);
+    }
+    .gemini-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .gemini-body {
+      font-size: 0.78rem;
+      color: #fff;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .gemini-reason {
+      font-size: 0.68rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .direction-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 1fr 1fr;
+      gap: 5px;
+    }
+    .dir-chip {
+      background: #081018;
+      border: 1px solid #152638;
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all 0.18s ease;
+    }
+    .dir-chip.rear-priority {
+      border-color: rgba(255, 59, 92, 0.45);
+      color: #ff9eb0;
+    }
+    .dir-chip.active-dir {
+      color: #fff;
+      border-color: var(--accent);
+      background: rgba(0, 240, 255, 0.18);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+    }
+    .dir-chip.danger-dir {
+      color: #fff;
+      border-color: var(--warn);
+      background: rgba(255, 59, 92, 0.34);
+      box-shadow: 0 0 14px rgba(255, 59, 92, 0.45);
+    }
+    .collision-banner {
+      width: 100%;
+      min-width: 0;
+      background: #081018;
+      border: 1px solid #1b3146;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .collision-banner.caution {
+      border-color: var(--recede);
+      background: rgba(255, 184, 0, 0.16);
+    }
+    .collision-banner.danger {
+      border-color: var(--warn);
+      background: rgba(255, 59, 92, 0.24);
+      box-shadow: 0 0 14px rgba(255, 59, 92, 0.35);
+    }
+    .collision-left {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .collision-label {
+      font-size: 0.66rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .collision-banner.caution .collision-label { color: var(--recede); }
+    .collision-banner.danger .collision-label { color: #ff8096; }
+    .collision-msg {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ttc-pill {
+      background: #04080c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      text-align: center;
+      flex-shrink: 0;
+      min-width: 84px;
+    }
+    .ttc-num {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      display: block;
+      line-height: 1.1;
+    }
+    .collision-banner.caution .ttc-num { color: var(--recede); }
+    .collision-banner.danger .ttc-num { color: var(--warn); }
+    .ttc-unit {
+      font-size: 0.6rem;
+      color: var(--muted);
+      display: block;
+    }
+    .entity-echo-grid {
+      width: 100%;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .entity-box {
+      min-width: 0;
+      background: #081018;
+      border: 1px solid #152638;
+      border-radius: 10px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .entity-box.detected-human {
+      border-color: var(--warn);
+      background: rgba(255, 59, 92, 0.14);
+    }
+    .entity-box.detected-animal {
+      border-color: var(--recede);
+      background: rgba(255, 184, 0, 0.14);
+    }
+    .entity-box.detected-vehicle {
+      border-color: var(--accent);
+      background: rgba(0, 240, 255, 0.14);
+    }
+    .entity-box.wall-near {
+      border-color: var(--recede);
+      background: rgba(255, 184, 0, 0.14);
+    }
+    .entity-box.wall-danger {
+      border-color: var(--warn);
+      background: rgba(255, 59, 92, 0.2);
+    }
+    .entity-icon {
+      font-size: 1.55rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .entity-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .entity-tag {
+      font-size: 0.62rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .entity-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .entity-sub {
+      font-size: 0.63rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .radar-wrap {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    canvas#radarCanvas {
+      width: 100%;
+      max-width: min(260px, 74vw);
+      aspect-ratio: 1 / 1;
+      display: block;
+    }
+    canvas#spectrumCanvas {
+      width: 100%;
+      height: 64px;
+      margin-top: 6px;
+      background: #04080c;
+      border-radius: 6px;
+      border: 1px solid #132232;
+      display: block;
+    }
+    .status-bar {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 9px;
+      background: #081018;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      gap: 6px;
+    }
+    .runtime-banner {
+      width: 100%;
+      min-width: 0;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(0, 255, 157, 0.08));
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .runtime-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .runtime-title {
+      font-size: 0.68rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .runtime-time {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .runtime-sub {
+      font-size: 0.64rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cap-select {
+      background: #081018;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 6px;
+      font-size: 0.7rem;
+      flex-shrink: 0;
+    }
+    .telemetry-grid {
+      width: 100%;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .tele-box {
+      min-width: 0;
+      background: #081018;
+      border: 1px solid #152638;
+      border-radius: 8px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .tele-label {
+      font-size: 0.64rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tele-val {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tele-sub {
+      font-size: 0.62rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ai-result-list {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ai-item {
+      width: 100%;
+      min-width: 0;
+      background: #081018;
+      border: 1px solid #152638;
+      border-radius: 8px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ai-item.danger {
+      border-color: var(--warn);
+      background: rgba(255, 59, 92, 0.16);
+    }
+    .ai-item-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      gap: 6px;
+    }
+    .ai-item-top span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ai-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #04080c;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .ai-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.15s ease-out;
+    }
+    .ai-item.danger .ai-bar-fill { background: var(--warn); }
+    .mic-meter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .mic-meter-bar {
+      flex: 1;
+      height: 6px;
+      background: #04080c;
+      border-radius: 3px;
+      overflow: hidden;
+      border: 1px solid #132232;
+    }
+    .mic-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--approach);
+      transition: width 0.06s linear;
+    }
+    .mic-info-bar {
+      width: 100%;
+      min-width: 0;
+      background: #081018;
+      border: 1px solid #152638;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.72rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .gas-input-row {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+    }
+    .gas-url-input {
+      flex: 1;
+      min-width: 0;
+      background: #060b10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 9px;
+      color: #fff;
+      font-size: 0.74rem;
+    }
+    .gas-url-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .toggle-row {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #081018;
+      border: 1px solid #152638;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.73rem;
+      gap: 8px;
+    }
+    .toggle-row span {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.35;
+    }
+    .toggle-row.highlight {
+      border-color: rgba(0, 240, 255, 0.35);
+      background: rgba(0, 240, 255, 0.06);
+    }
+    .toggle-row.rear-highlight {
+      border-color: rgba(255, 59, 92, 0.45);
+      background: rgba(255, 59, 92, 0.08);
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+    }
+    .btn-group {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    button {
+      padding: 10px 8px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    #startBtn, #authSubmitBtn { background: var(--accent); color: #031018; }
+    #stopBtn { background: #1d2b3a; color: var(--text); border: 1px solid var(--border); }
+    .sub-btn {
+      background: #132334;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 8px 8px;
+      font-size: 0.72rem;
+    }
+    .alarm-stop-btn {
+      background: var(--warn);
+      color: #fff;
+      display: none;
+      position: relative;
+      z-index: 10000;
+    }
+    .control-row {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      color: var(--muted);
+      gap: 6px;
+    }
+    .control-header span:last-child {
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .log-box {
+      width: 100%;
+      background: #04080c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      height: 110px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.7rem;
+      color: #9bb4ca;
+      line-height: 1.45;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-title">🔒 TERMINAL ACCESS LOCK</div>
+      <div class="auth-desc">
+        初めての端末からのアクセスです。<br>
+        システムを起動するにはパスワードを入力してください。
+      </div>
+      <input type="password" id="authInput" class="auth-input" placeholder="パスワードを入力" autocomplete="off" />
+      <div id="authError" class="auth-error"></div>
+      <button type="button" id="authSubmitBtn">ロック解除して起動</button>
+    </div>
+  </div>
+
+  <div id="flashOverlay"></div>
+
+  <div class="container">
+    <header>
+      <h1>AI REAR-GUARD SONAR v2.6 [別班]</h1>
+      <span id="stateBadge" class="badge">STANDBY</span>
+    </header>
+
+    <!-- ★別班（乃木憂助 ＆ F）デュアル人格 ＆ ライブ映像被害予測カード -->
+    <div class="card">
+      <div class="section-title">
+        <span>🕵️ 別班デュアル人格 無線＆ライブ映像 被害予測</span>
+        <span class="lock-pill" id="beppanStatusPill">待機中</span>
+      </div>
+
+      <div class="beppan-comms">
+        <div class="persona-bubble nogi">
+          <span class="persona-avatar">乃木 (焦り)</span>
+          <span class="persona-text" id="nogiText">えっ、何かあったらどうしよう…！背後や周囲、しっかり確認しましょうね！</span>
+        </div>
+        <div class="persona-bubble f-persona">
+          <span class="persona-avatar">F (冷静)</span>
+          <span class="persona-text" id="fText">落ち着け、乃木。カメラとソナーが周囲を監視している。異常が出たら俺が即座に被害予測を出す。</span>
+        </div>
+      </div>
+
+      <div class="vision-wrap">
+        <video id="liveCamera" autoplay playsinline muted></video>
+        <div class="vision-hud">
+          <span class="vision-hud-badge" id="visionHudBadge">📷 LIVE VISION: OFF</span>
+        </div>
+        <div class="vision-placeholder" id="visionPlaceholder">
+          カメラON時は映像＋音声で被害予測、<br>カメラOFF時は音声のみで省電力監視します
+        </div>
+      </div>
+
+      <div class="vision-risk-box">
+        <span style="color: var(--accent); font-weight:700;" id="visionRiskLevel">被害予測ステータス：未解析</span>
+        <span style="color: var(--muted);" id="visionRiskDetail">異常検知時・または「即時映像スキャン」押下時に、音声（＋カメラON時は映像）をGAS経由でGeminiへ送信します</span>
+      </div>
+
+      <div class="btn-group">
+        <button type="button" id="toggleCamBtn" class="sub-btn">📷 カメラ起動 / 切替</button>
+        <button type="button" id="analyzeVisionBtn" class="sub-btn">🔍 即時映像スキャン</button>
+      </div>
+    </div>
+
+    <!-- ① 後方死角特化＆GPS防犯連動ソナー -->
+    <div class="card">
+      <div class="section-title">
+        <span>🛡️ 後方死角特化＆GPS防犯連動ソナー</span>
+        <span id="micChannelBadge" style="color: var(--muted); font-weight: normal; flex-shrink: 0;">CH: 待機中</span>
+      </div>
+
+      <div class="police-banner" id="policeBanner">
+        <div class="police-top">
+          <span style="color: var(--accent);">🚓 最寄り警察署 防犯情報（GPS連動）</span>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <span class="gps-dist-badge" id="gpsDistBadge">📍 GPS待機中</span>
+            <button type="button" id="refreshCrimeBtn" class="sub-btn" style="padding:2px 7px; font-size:0.65rem;">最新取得</button>
+          </div>
+        </div>
+        <div class="police-main" id="policeMainText">GAS接続後に現在地周辺の防犯・不審者情報を自動照会します</div>
+        <div class="police-sub" id="policeSubText">半径15km以内の事案を優先表示し、500m以内接近で警戒アラートが作動します</div>
+      </div>
+
+      <div class="direction-bar">
+        <div class="dir-chip" id="dirFront">⬆️ 前方</div>
+        <div class="dir-chip rear-priority" id="dirBack">⬇️ 後方(死角)</div>
+        <div class="dir-chip" id="dirLeft">⬅️ 左側</div>
+        <div class="dir-chip" id="dirRight">➡️ 右側</div>
+      </div>
+
+      <div class="collision-banner" id="collisionBanner">
+        <div class="collision-left">
+          <span class="collision-label" id="collisionLabel">🛡️ 後方・周囲 衝突警戒ステータス</span>
+          <span class="collision-msg" id="collisionMsg">背後・周囲クリア（監視中）</span>
+        </div>
+        <div class="ttc-pill">
+          <span class="ttc-num" id="ttcNum">--</span>
+          <span class="ttc-unit" id="ttcUnit">接近予測</span>
+        </div>
+      </div>
+
+      <div class="gemini-box" id="geminiBox">
+        <div class="gemini-header">
+          <span style="color: var(--accent);">✨ Gemini AI 二次精密判定（誤報フィルタ＋映像）</span>
+          <span id="geminiBadge" style="color: var(--muted);">GAS未設定</span>
+        </div>
+        <div class="gemini-body" id="geminiVerdictText">異常検知時に3.5秒の音声（＋カメラON時は映像）を自動送信して精密分析します</div>
+        <div class="gemini-reason" id="geminiReasonText">風切り音・環境ノイズは誤報として自動除外されます</div>
+      </div>
+
+      <div class="entity-echo-grid">
+        <div class="entity-box" id="entityCard">
+          <div class="entity-icon" id="entityIcon">📡</div>
+          <div class="entity-info">
+            <span class="entity-tag">接近対象＆方位ロック</span>
+            <span class="entity-name" id="entityTitle">スキャン待機中</span>
+            <span class="entity-sub" id="entityDetail">人 / 動物 / 車を判別</span>
+          </div>
+        </div>
+
+        <div class="entity-box" id="wallEchoCard">
+          <div class="entity-icon" id="wallIcon">🧱</div>
+          <div class="entity-info">
+            <span class="entity-tag">反響エコー (壁・物体)</span>
+            <span class="entity-name" id="wallTitle">未計測</span>
+            <span class="entity-sub" id="wallDetail">前方 ~1.5mの反射波</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="radar-wrap">
+        <canvas id="radarCanvas" width="380" height="380"></canvas>
+        <canvas id="spectrumCanvas" width="480" height="68"></canvas>
+      </div>
+
+      <div class="status-bar">
+        <span>反応: <strong id="motionStatus" style="color: var(--muted);">待機中</strong></span>
+        <div style="display:flex; gap:5px;">
+          <button type="button" id="holdOrientationBtn" class="sub-btn" style="padding:4px 7px; font-size:0.67rem;">📱 縦持ち判定</button>
+          <button type="button" id="recalEchoBtn" class="sub-btn" style="padding:4px 7px; font-size:0.67rem;">基準リセット</button>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button id="startBtn">ソナー＆AI起動</button>
+        <button id="stopBtn" disabled>停止</button>
+      </div>
+    </div>
+
+    <!-- ② GAS ＋ Gemini クラウド精密判定・GPS防犯連動設定パネル -->
+    <div class="card">
+      <div class="section-title">
+        <span>☁️ GAS ＋ Gemini GPS防犯＆精密判定設定</span>
+        <span class="lock-pill" id="gasConnPill">未接続</span>
+      </div>
+
+      <div class="gas-input-row">
+        <input type="url" id="gasUrlInput" class="gas-url-input" placeholder="https://script.google.com/macros/s/..../exec" />
+        <button type="button" id="saveGasUrlBtn" class="sub-btn" style="white-space:nowrap;">保存</button>
+      </div>
+
+      <label class="toggle-row highlight">
+        <span>🕵️ 別班モード：乃木（焦り）とF（冷静）のデュアル人格音声を有効化</span>
+        <input type="checkbox" id="beppanModeCheck" checked />
+      </label>
+
+      <label class="toggle-row highlight">
+        <span>📷 カメラON（OFF時は音だけで判定・省電力モード）</span>
+        <input type="checkbox" id="visionAttachCheck" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>📍 GPS連動：周辺15km以内の防犯情報を絞り込み＆500m接近警報</span>
+        <input type="checkbox" id="policeSyncCheck" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>🧠 異常検知時に音声をGAS経由でGeminiへ送り精密判定＆通知</span>
+        <input type="checkbox" id="geminiVerifyCheck" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>🗺️ 緊急通報メールにGPS現在地（GoogleマップURL）を添付</span>
+        <input type="checkbox" id="gpsAttachCheck" checked />
+      </label>
+
+      <div class="btn-group">
+        <button type="button" id="testGasBtn" class="sub-btn">📤 音声＆映像テスト送信</button>
+        <button type="button" id="stopAlarmBtn" class="alarm-stop-btn">🔇 警報を止める</button>
+      </div>
+    </div>
+
+    <!-- ③ AIリアルタイム音源識別パネル -->
+    <div class="card">
+      <div class="section-title">
+        <span>AI 1次リアルタイム音源識別 (521種)</span>
+        <span id="aiModelStatus" style="color: var(--muted); font-weight: normal; flex-shrink: 0;">未読込</span>
+      </div>
+
+      <div class="mic-meter">
+        <span>集音</span>
+        <div class="mic-meter-bar"><div id="micLevelFill" class="mic-meter-fill"></div></div>
+        <span id="micLevelVal" style="min-width: 24px; text-align: right;">0</span>
+      </div>
+
+      <div class="ai-result-list" id="aiResultList">
+        <div class="ai-item">
+          <div class="ai-item-top">
+            <span style="color: var(--muted);">起動すると内蔵マイクで周囲の音を分類します</span>
+            <span>--%</span>
+          </div>
+          <div class="ai-bar-bg"><div class="ai-bar-fill" style="width: 0%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ④ 端末・通信・電力・残り稼働時間モニター -->
+    <div class="card">
+      <div class="section-title">
+        <span>端末・通信・電力モニター</span>
+        <span class="lock-pill">内蔵マイク固定</span>
+      </div>
+
+      <div class="runtime-banner">
+        <div class="runtime-main">
+          <span class="runtime-title">⏳ 推定残り連続使用可能時間</span>
+          <span class="runtime-time" id="remainingTimeVal">計算中...</span>
+          <span class="runtime-sub" id="remainingSubVal">バッテリー残量と消費電力から算出</span>
+        </div>
+        <select id="batteryCapSelect" class="cap-select" title="スマホのバッテリー容量設定">
+          <option value="3500">3500mAh</option>
+          <option value="4000" selected>4000mAh</option>
+          <option value="4500">4500mAh</option>
+          <option value="5000">5000mAh</option>
+        </select>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="tele-box">
+          <span class="tele-label">通信環境 (Wi-Fi識別)</span>
+          <span class="tele-val" id="netStatusVal">判定中...</span>
+          <span class="tele-sub" id="netDetailVal">-</span>
+        </div>
+        <div class="tele-box">
+          <span class="tele-label">消費ギガ数 (実測転送量)</span>
+          <span class="tele-val" id="dataUsageVal">0.00 MB</span>
+          <span class="tele-sub" id="dataDetailVal">AI読込後 0KB/分</span>
+        </div>
+        <div class="tele-box">
+          <span class="tele-label">本体バッテリー残量</span>
+          <span class="tele-val" id="batteryVal">取得中...</span>
+          <span class="tele-sub" id="batterySubVal">端末本体ステータス</span>
+        </div>
+        <div class="tele-box">
+          <span class="tele-label">消費電力 / 累積消費</span>
+          <span class="tele-val" id="powerVal">待機中</span>
+          <span class="tele-sub" id="powerCumVal">累積: 0.0 mAh</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑤ コントロール・後方強化・警報設定 -->
+    <div class="card">
+      <div class="section-title">
+        <span>後方死角強化・屋外モード・警報設定</span>
+      </div>
+
+      <div class="mic-info-bar">
+        <span style="color: var(--muted);">集音: <strong id="activeMicLabel" style="color: var(--accent);">内蔵マイク</strong></span>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <strong id="outputRouteLabel" style="color: var(--text);">🔊 本体スピーカー</strong>
+          <button type="button" id="toggleOutputModeBtn" class="sub-btn" style="padding:3px 6px; font-size:0.66rem;">手動切替</button>
+        </div>
+      </div>
+
+      <label class="toggle-row rear-highlight">
+        <span>🛡️ 後方（死角）優先警戒ブースト（背後の接近感度UP＋専用警告）</span>
+        <input type="checkbox" id="rearFocusCheck" checked />
+      </label>
+
+      <label class="toggle-row highlight">
+        <span>🌳 屋外・歩行モード（風切り音抑制・車両10秒前回避警報）</span>
+        <input type="checkbox" id="pocketModeCheck" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>📢 音声ガイド大音量ブースト（注意チャイム＋2回強調読み上げ）</span>
+        <input type="checkbox" id="loudVoiceCheck" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>🚗 乗り物接近カウントダウン音声（10秒前から連続通知）</span>
+        <input type="checkbox" id="ttcVoiceCheck" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>🎧 イヤホン装着時はイヤホン越しに警報＋音声案内</span>
+        <input type="checkbox" id="earphoneModeCheck" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>🚨 衝突直前・緊急音時にサイレン＋バイブ振動警報</span>
+        <input type="checkbox" id="alarmEnableCheck" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>⚡ 画面全体の緊急フラッシュ点滅（音量0対策）</span>
+        <input type="checkbox" id="flashEnableCheck" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>🛡️ 耳元保護ソフトスタート（サイレンを徐々に増幅）</span>
+        <input type="checkbox" id="softStartCheck" checked />
+      </label>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span>集音ゲイン増幅（屋外は1.0倍推奨 / 屋内微小音は3〜5倍）</span>
+          <span id="boostVal">1.0倍</span>
+        </div>
+        <input type="range" id="boostSlider" min="1.0" max="8.0" step="0.5" value="1.0" />
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span>超音波キャリア周波数</span>
+          <span id="freqVal">19000 Hz</span>
+        </div>
+        <input type="range" id="freqSlider" min="17000" max="21000" step="100" value="19000" />
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span>接近検知感度（数値が大きいほど誤反応しにくい）</span>
+          <span id="sensVal">28</span>
+        </div>
+        <input type="range" id="sensSlider" min="8" max="60" step="2" value="28" />
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span>超音波出力（イヤホン・屋外モード時は自動OFF）</span>
+          <span id="volVal">70%</span>
+        </div>
+        <input type="range" id="volSlider" min="0" max="100" step="5" value="70" />
+      </div>
+    </div>
+
+    <div class="log-box" id="logBox"></div>
+  </div>
+
+  <script type="module">
+    import { AudioClassifier, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@0.10.14';
+
+    // 0. 初回端末パスワード認証
+    const AUTH_STORAGE_KEY = 'ai_sonar_device_unlocked_v1';
+    const GAS_URL_STORAGE_KEY = 'ai_sonar_gas_webapp_url_v1';
+    const PASSCODE = 'kakazudesu';
+    const authOverlay = document.getElementById('authOverlay');
+    const authInput = document.getElementById('authInput');
+    const authError = document.getElementById('authError');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+
+    function checkDeviceAuth() {
+      try {
+        if (localStorage.getItem(AUTH_STORAGE_KEY) === 'true') {
+          authOverlay.style.display = 'none';
+          return true;
+        }
+      } catch (e) {}
+      authOverlay.style.display = 'flex';
+      return false;
+    }
+
+    function attemptUnlock() {
+      const val = (authInput.value || '').trim();
+      if (val === PASSCODE) {
+        try { localStorage.setItem(AUTH_STORAGE_KEY, 'true'); } catch (e) {}
+        authOverlay.style.display = 'none';
+        authError.textContent = '';
+      } else {
+        authError.textContent = 'パスワードが一致しません。再度入力してください。';
+        authInput.value = '';
+        authInput.focus();
       }
-      rCtx.restore();
+    }
 
-      rCtx.save();
-      rCtx.shadowColor = mainColor;
-      rCtx.shadowBlur = 10;
-      rCtx.strokeStyle = mainColor;
-      rCtx.lineWidth = 3.5;
-      rCtx.beginPath();
-      rCtx.arc(cx, cy, innerR, startAng, endAng);
-      rCtx.stroke();
+    authSubmitBtn.addEventListener('click', attemptUnlock);
+    authInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') attemptUnlock(); });
+    checkDeviceAuth();
 
-      rCtx.shadowBlur = 0;
-      rCtx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
-      rCtx.fillStyle = '#ffffff';
-      rCtx.textAlign = 'center';
-      rCtx.textBaseline = 'middle';
-      const labelY = cy - innerR - 10;
-      rCtx.fillText(isClose ? '🧱 WALL ~0.3m!' : '📦 OBSTACLE ~1.5m', cx, labelY);
+    // DOM参照
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const recalEchoBtn = document.getElementById('recalEchoBtn');
+    const holdOrientationBtn = document.getElementById('holdOrientationBtn');
+    const micChannelBadge = document.getElementById('micChannelBadge');
+    const activeMicLabel = document.getElementById('activeMicLabel');
+    const outputRouteLabel = document.getElementById('outputRouteLabel');
+    const toggleOutputModeBtn = document.getElementById('toggleOutputModeBtn');
+    const rearFocusCheck = document.getElementById('rearFocusCheck');
+    const pocketModeCheck = document.getElementById('pocketModeCheck');
+    const loudVoiceCheck = document.getElementById('loudVoiceCheck');
+    const ttcVoiceCheck = document.getElementById('ttcVoiceCheck');
+    const earphoneModeCheck = document.getElementById('earphoneModeCheck');
+    const alarmEnableCheck = document.getElementById('alarmEnableCheck');
+    const flashEnableCheck = document.getElementById('flashEnableCheck');
+    const softStartCheck = document.getElementById('softStartCheck');
+    const stopAlarmBtn = document.getElementById('stopAlarmBtn');
+    const flashOverlay = document.getElementById('flashOverlay');
+
+    const beppanStatusPill = document.getElementById('beppanStatusPill');
+    const beppanModeCheck = document.getElementById('beppanModeCheck');
+    const visionAttachCheck = document.getElementById('visionAttachCheck');
+    const nogiText = document.getElementById('nogiText');
+    const fText = document.getElementById('fText');
+    const liveCamera = document.getElementById('liveCamera');
+    const visionHudBadge = document.getElementById('visionHudBadge');
+    const visionPlaceholder = document.getElementById('visionPlaceholder');
+    const visionRiskLevel = document.getElementById('visionRiskLevel');
+    const visionRiskDetail = document.getElementById('visionRiskDetail');
+    const toggleCamBtn = document.getElementById('toggleCamBtn');
+    const analyzeVisionBtn = document.getElementById('analyzeVisionBtn');
+
+    const policeBanner = document.getElementById('policeBanner');
+    const gpsDistBadge = document.getElementById('gpsDistBadge');
+    const refreshCrimeBtn = document.getElementById('refreshCrimeBtn');
+    const policeMainText = document.getElementById('policeMainText');
+    const policeSubText = document.getElementById('policeSubText');
+    const policeSyncCheck = document.getElementById('policeSyncCheck');
+
+    const gasUrlInput = document.getElementById('gasUrlInput');
+    const saveGasUrlBtn = document.getElementById('saveGasUrlBtn');
+    const gasConnPill = document.getElementById('gasConnPill');
+    const geminiVerifyCheck = document.getElementById('geminiVerifyCheck');
+    const gpsAttachCheck = document.getElementById('gpsAttachCheck');
+    const testGasBtn = document.getElementById('testGasBtn');
+    const geminiBox = document.getElementById('geminiBox');
+    const geminiBadge = document.getElementById('geminiBadge');
+    const geminiVerdictText = document.getElementById('geminiVerdictText');
+    const geminiReasonText = document.getElementById('geminiReasonText');
+
+    const dirFront = document.getElementById('dirFront');
+    const dirBack = document.getElementById('dirBack');
+    const dirLeft = document.getElementById('dirLeft');
+    const dirRight = document.getElementById('dirRight');
+
+    const collisionBanner = document.getElementById('collisionBanner');
+    const collisionLabel = document.getElementById('collisionLabel');
+    const collisionMsg = document.getElementById('collisionMsg');
+    const ttcNum = document.getElementById('ttcNum');
+    const ttcUnit = document.getElementById('ttcUnit');
+
+    const entityCard = document.getElementById('entityCard');
+    const entityIcon = document.getElementById('entityIcon');
+    const entityTitle = document.getElementById('entityTitle');
+    const entityDetail = document.getElementById('entityDetail');
+    const wallEchoCard = document.getElementById('wallEchoCard');
+    const wallIcon = document.getElementById('wallIcon');
+    const wallTitle = document.getElementById('wallTitle');
+    const wallDetail = document.getElementById('wallDetail');
+
+    const remainingTimeVal = document.getElementById('remainingTimeVal');
+    const remainingSubVal = document.getElementById('remainingSubVal');
+    const batteryCapSelect = document.getElementById('batteryCapSelect');
+
+    const stateBadge = document.getElementById('stateBadge');
+    const aiModelStatus = document.getElementById('aiModelStatus');
+    const aiResultList = document.getElementById('aiResultList');
+    const micLevelFill = document.getElementById('micLevelFill');
+    const micLevelVal = document.getElementById('micLevelVal');
+    const motionStatus = document.getElementById('motionStatus');
+    const logBox = document.getElementById('logBox');
+
+    const netStatusVal = document.getElementById('netStatusVal');
+    const netDetailVal = document.getElementById('netDetailVal');
+    const dataUsageVal = document.getElementById('dataUsageVal');
+    const dataDetailVal = document.getElementById('dataDetailVal');
+    const batteryVal = document.getElementById('batteryVal');
+    const batterySubVal = document.getElementById('batterySubVal');
+    const powerVal = document.getElementById('powerVal');
+    const powerCumVal = document.getElementById('powerCumVal');
+
+    const boostSlider = document.getElementById('boostSlider');
+    const freqSlider = document.getElementById('freqSlider');
+    const sensSlider = document.getElementById('sensSlider');
+    const volSlider = document.getElementById('volSlider');
+    const boostVal = document.getElementById('boostVal');
+    const freqVal = document.getElementById('freqVal');
+    const sensVal = document.getElementById('sensVal');
+    const volVal = document.getElementById('volVal');
+
+    const radarCanvas = document.getElementById('radarCanvas');
+    const rCtx = radarCanvas.getContext('2d');
+    const specCanvas = document.getElementById('spectrumCanvas');
+    const sCtx = specCanvas.getContext('2d');
+
+    let audioCtx = null;
+    let masterCompressor = null;
+    let oscillator = null;
+    let gainNode = null;
+    let isOscillatorRunning = false;
+    let micBoostGain = null;
+    let analyser = null;
+    let scriptNode = null;
+    let muteGain = null;
+    let micStream = null;
+    let cameraStream = null;
+    let facingMode = 'environment';
+    let animId = null;
+    let wakeLock = null;
+    let audioClassifier = null;
+    let isRunning = false;
+    let isEarphoneConnected = false;
+    let isPortraitHold = true;
+
+    let allCrimeAlerts = [];
+    let nearbyCrimeAlerts = [];
+    let highestCrimeLevel = 0;
+    let isInGeofenceDanger = false;
+    let currentUserCoords = null;
+    let gpsWatchId = null;
+    const notifiedGeofenceIds = new Set();
+
+    let isAlarmPlaying = false;
+    let alarmOsc = null;
+    let alarmGain = null;
+    let alarmInterval = null;
+    let alarmTimeout = null;
+    let lastAlarmTriggerTime = 0;
+
+    let batteryManager = null;
+    let cumulativeMah = 0;
+    let telemetryTimer = null;
+
+    let sweepAngle = 0;
+    let baselineLeft = 0;
+    let baselineRight = 0;
+    let baselineCarrierEcho = 0;
+    let currentWallDelta = 0;
+    let isCalibrated = false;
+    let calibrationFrames = 0;
+    let blips = [];
+    let currentEntityType = 'none';
+    let lastAiBlipTime = 0;
+
+    let detectedDirection = 'back';
+    let lockedDirection = 'back';
+    let directionLockUntil = 0;
+    const dirScores = { front: 0, back: 0, left: 0, right: 0 };
+
+    let ch0Rms = 0;
+    let ch1Rms = 0;
+    let isStereoInput = false;
+
+    let ambientRmsHistory = [];
+    let currentRmsDb = -60;
+    let estimatedVehicleTtc = null;
+    let lastTtcVoiceTime = 0;
+    let lastWallCollisionWarnTime = 0;
+    let lastHumanCollisionWarnTime = 0;
+
+    // 別班（乃木憂助 ＆ F）デュアル人格
+    function updateBeppanDialogue(nogiMsg, fMsg, speakBoth = false) {
+      nogiText.textContent = nogiMsg;
+      fText.textContent = fMsg;
+      if (!beppanModeCheck.checked || !speakBoth || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        if (loudVoiceCheck.checked) playLoudAttentionChime();
+
+        const nogiUtter = new SpeechSynthesisUtterance(nogiMsg);
+        nogiUtter.lang = 'ja-JP';
+        nogiUtter.pitch = 1.28;
+        nogiUtter.rate = 1.18;
+        nogiUtter.volume = 1.0;
+
+        const fUtter = new SpeechSynthesisUtterance(fMsg);
+        fUtter.lang = 'ja-JP';
+        fUtter.pitch = 0.78;
+        fUtter.rate = 0.94;
+        fUtter.volume = 1.0;
+
+        window.speechSynthesis.speak(nogiUtter);
+        window.speechSynthesis.speak(fUtter);
+      } catch (e) {}
+    }
+
+    // ライブカメラ映像起動・停止・ON/OFFスイッチ連動
+    async function startLiveCamera(switchFacing = false) {
+      if (switchFacing) {
+        facingMode = facingMode === 'environment' ? 'user' : 'environment';
+      }
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingMode, width: { ideal: 640 }, height: { ideal: 360 } },
+          audio: false
+        });
+        liveCamera.srcObject = cameraStream;
+        visionPlaceholder.style.display = 'none';
+        visionHudBadge.textContent = facingMode === 'environment' ? '📷 LIVE VISION: 背面監視中' : '📷 LIVE VISION: 前面監視中';
+        beppanStatusPill.textContent = '別班監視中';
+        beppanStatusPill.style.color = 'var(--approach)';
+        visionAttachCheck.checked = true;
+        addLog(`📷 ライブ映像解析カメラ起動 (${facingMode === 'environment' ? '背面' : '前面'})`);
+      } catch (err) {
+        visionHudBadge.textContent = '📷 CAMERA ERROR';
+        addLog(`❌ カメラ起動エラー: ${err.message}`);
+      }
+    }
+
+    function stopLiveCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      liveCamera.srcObject = null;
+      visionPlaceholder.style.display = 'block';
+      visionHudBadge.textContent = '📷 LIVE VISION: OFF（音声のみ）';
+      beppanStatusPill.textContent = isRunning ? '音声監視中' : '待機中';
+      beppanStatusPill.style.color = isRunning ? 'var(--accent)' : 'var(--muted)';
+    }
+
+    // チェックボックス変更でカメラを即時ON/OFF
+    visionAttachCheck.addEventListener('change', () => {
+      if (!visionAttachCheck.checked) {
+        stopLiveCamera();
+        addLog('📷 カメラOFF：音声のみで判定します（省電力・低通信）');
+      } else if (isRunning) {
+        startLiveCamera(false);
+      } else {
+        addLog('📷 カメラON：次回起動時・または「カメラ起動」で映像解析が有効になります');
+      }
+      updatePowerTelemetry();
+    });
+
+    function captureCameraFrameBase64() {
+      if (!visionAttachCheck.checked || !cameraStream || !liveCamera.videoWidth) return null;
+      const c = document.createElement('canvas');
+      const w = 480;
+      const h = Math.round((liveCamera.videoHeight / liveCamera.videoWidth) * w) || 270;
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(liveCamera, 0, 0, w, h);
+      const dataUrl = c.toDataURL('image/jpeg', 0.65);
+      return dataUrl.split(',')[1];
+    }
+
+    toggleCamBtn.addEventListener('click', () => {
+      if (!cameraStream) {
+        startLiveCamera(false);
+      } else {
+        startLiveCamera(true);
+      }
+    });
+
+    analyzeVisionBtn.addEventListener('click', () => {
+      if (!getSavedGasUrl()) {
+        addLog('⚠️ 先にGAS WebアプリのURLを入力して「保存」を押してください');
+        return;
+      }
+      captureAndVerifyWithGemini({
+        firstAiLabel: visionAttachCheck.checked && cameraStream ? '手動ライブ映像・被害予測スキャン' : '手動音声のみスキャン',
+        firstAiScore: 95,
+        direction: getDirectionJpText(lockedDirection),
+        ttcSeconds: null,
+        isTest: true
+      });
+    });
+
+    // GPS距離計算＆防犯情報
+    function calcDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function formatDistanceText(km) {
+      if (km < 1.0) return `${Math.round(km * 1000)}m`;
+      return `${km.toFixed(1)}km`;
+    }
+
+    function startGpsTracking() {
+      if (!('geolocation' in navigator)) {
+        gpsDistBadge.textContent = '📍 GPS非対応';
+        return;
+      }
+      if (gpsWatchId !== null) return;
+      gpsWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          currentUserCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          evaluateNearbyCrimeAlerts(false);
+        },
+        () => {
+          gpsDistBadge.textContent = '📍 GPS未許可';
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 8000 }
+      );
+    }
+
+    function stopGpsTracking() {
+      if (gpsWatchId !== null && 'geolocation' in navigator) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+    }
+
+    function evaluateNearbyCrimeAlerts(speakBriefing = false) {
+      policeBanner.className = 'police-banner';
+      isInGeofenceDanger = false;
+
+      if (!allCrimeAlerts || allCrimeAlerts.length === 0) {
+        nearbyCrimeAlerts = [];
+        highestCrimeLevel = 0;
+        gpsDistBadge.textContent = currentUserCoords ? '📍 GPS測位中' : '📍 GPS待機中';
+        policeMainText.textContent = '直近5日以内の緊急防犯メールはありません（通常警戒）';
+        policeSubText.textContent = '安心ゆいメール等の新着があると現在地周辺を自動警戒します';
+        return;
+      }
+
+      const enriched = allCrimeAlerts.map(a => {
+        let distKm = null;
+        if (currentUserCoords && a.lat !== null && a.lng !== null && !isNaN(a.lat) && !isNaN(a.lng)) {
+          distKm = calcDistanceKm(currentUserCoords.lat, currentUserCoords.lng, a.lat, a.lng);
+        }
+        return { ...a, distKm };
+      });
+
+      enriched.sort((a, b) => {
+        if (a.distKm !== null && b.distKm !== null) return a.distKm - b.distKm;
+        if (a.distKm !== null) return -1;
+        if (b.distKm !== null) return 1;
+        return 0;
+      });
+
+      const filtered = enriched.filter(a => a.distKm === null || a.distKm <= 15.0);
+      nearbyCrimeAlerts = filtered;
+
+      if (filtered.length === 0) {
+        const closest = enriched[0];
+        highestCrimeLevel = 0;
+        gpsDistBadge.textContent = `📍 最寄り ${formatDistanceText(closest.distKm)}`;
+        policeMainText.textContent = `現在地周辺（15km以内）に防犯事案はありません`;
+        policeSubText.textContent = `参考（遠方）: ${closest.location}（約${formatDistanceText(closest.distKm)}先）で${closest.incidentType}`;
+        return;
+      }
+
+      const topAlert = filtered[0];
+      highestCrimeLevel = Math.max(...filtered.map(a => Number(a.alertLevel) || 1));
+
+      if (topAlert.distKm !== null) {
+        gpsDistBadge.textContent = `📍 距離 ${formatDistanceText(topAlert.distKm)}`;
+      } else {
+        gpsDistBadge.textContent = currentUserCoords ? '📍 県内広域情報' : '📍 GPS測位待ち';
+      }
+
+      if (topAlert.distKm !== null && topAlert.distKm <= 0.5) {
+        isInGeofenceDanger = true;
+        policeBanner.classList.add('geofence-alert');
+        gpsDistBadge.textContent = `🚨 接近中 ${Math.round(topAlert.distKm * 1000)}m`;
+        policeMainText.textContent = `🚨 警戒エリア内（約${Math.round(topAlert.distKm * 1000)}m）：${topAlert.summary}`;
+        policeSubText.textContent = `${topAlert.location}（${topAlert.incidentType}）｜後方警戒感度を最大強化中`;
+
+        const boostedSens = Math.max(10, Number(sensSlider.value) - 8);
+        sensSlider.value = String(boostedSens);
+        sensVal.textContent = `${boostedSens} (危険エリア強化)`;
+
+        if (!notifiedGeofenceIds.has(topAlert.id)) {
+          notifiedGeofenceIds.add(topAlert.id);
+          if ('vibrate' in navigator) navigator.vibrate([300, 150, 300]);
+          updateBeppanDialogue(
+            `大変だ！${Math.round(topAlert.distKm * 1000)}メートル先で${topAlert.incidentType}の情報が出ていますよ！`,
+            `慌てるな。ここは警戒エリア内だ。歩幅を広げて周囲の死角を警戒しろ。`,
+            true
+          );
+          addLog(`🚨 GPS警戒エリア接近: ${topAlert.location} (${Math.round(topAlert.distKm * 1000)}m)`);
+        }
+        return;
+      }
+
+      if (highestCrimeLevel >= 3) policeBanner.classList.add('warn-level-3');
+      else if (highestCrimeLevel >= 2) policeBanner.classList.add('warn-level-2');
+
+      const distPrefix = topAlert.distKm !== null ? `（約${formatDistanceText(topAlert.distKm)}先）` : '';
+      policeMainText.textContent = `【${topAlert.location}】${topAlert.summary}${distPrefix}`;
+      policeSubText.textContent = `受信: ${topAlert.receivedAt} / 種別: ${topAlert.incidentType}（近隣警戒Lv.${highestCrimeLevel}）`;
+
+      if (highestCrimeLevel >= 2) {
+        const currentSens = Number(sensSlider.value);
+        const boostedSens = Math.max(12, currentSens - (highestCrimeLevel * 3));
+        sensSlider.value = String(boostedSens);
+        sensVal.textContent = `${boostedSens} (防犯強化)`;
+      }
+
+      if (speakBriefing && topAlert.voiceText) {
+        const distanceIntro = topAlert.distKm !== null ? `現在地から約${formatDistanceText(topAlert.distKm)}先、` : '';
+        speakDirectMessage(`地域の防犯情報です。${distanceIntro}${topAlert.voiceText}`, highestCrimeLevel >= 3);
+      }
+    }
+
+    async function fetchPoliceCrimeAlerts(speakBriefing = false) {
+      const gasUrl = getSavedGasUrl();
+      if (!gasUrl || !policeSyncCheck.checked) return;
+
+      try {
+        policeMainText.textContent = '警察署の防犯メール（Gmail）を照会中...';
+        const res = await fetch(gasUrl, { method: 'GET' });
+        const data = await res.json();
+        if (data.status !== 'ok') throw new Error(data.message || '防犯情報の取得に失敗しました');
+        allCrimeAlerts = data.alerts || [];
+        addLog(`🚓 警察防犯情報取得: ${allCrimeAlerts.length}件`);
+        evaluateNearbyCrimeAlerts(speakBriefing);
+      } catch (err) {
+        policeMainText.textContent = '防犯情報の取得をスキップしました';
+        policeSubText.textContent = err.message;
+      }
+    }
+
+    refreshCrimeBtn.addEventListener('click', () => {
+      startGpsTracking();
+      fetchPoliceCrimeAlerts(true);
+    });
+
+    // リングバッファ録音＆GAS/Gemini送信制御
+    const RING_BUFFER_SECONDS = 4;
+    let ringBuffer = null;
+    let ringWritePos = 0;
+    let ringSampleRate = 48000;
+    let isSendingToGas = false;
+    let lastGasSendTime = 0;
+
+    function initRingBuffer(sampleRate) {
+      ringSampleRate = sampleRate;
+      ringBuffer = new Float32Array(sampleRate * RING_BUFFER_SECONDS);
+      ringWritePos = 0;
+    }
+
+    function pushToRingBuffer(floatSamples) {
+      if (!ringBuffer) return;
+      const len = ringBuffer.length;
+      for (let i = 0; i < floatSamples.length; i++) {
+        ringBuffer[ringWritePos] = floatSamples[i];
+        ringWritePos = (ringWritePos + 1) % len;
+      }
+    }
+
+    function exportRecentAudioAsWavBase64(seconds = 3.5) {
+      if (!ringBuffer) return null;
+      const totalAvailable = ringBuffer.length;
+      const samplesToExtract = Math.min(totalAvailable, Math.floor(ringSampleRate * seconds));
+      const extracted = new Float32Array(samplesToExtract);
+
+      let readPos = (ringWritePos - samplesToExtract + totalAvailable) % totalAvailable;
+      for (let i = 0; i < samplesToExtract; i++) {
+        extracted[i] = ringBuffer[readPos];
+        readPos = (readPos + 1) % totalAvailable;
+      }
+
+      const targetRate = 16000;
+      const ratio = ringSampleRate / targetRate;
+      const newLength = Math.floor(samplesToExtract / ratio);
+      const resampled = new Int16Array(newLength);
+
+      for (let i = 0; i < newLength; i++) {
+        const srcIdx = Math.min(samplesToExtract - 1, Math.floor(i * ratio));
+        const s = Math.max(-1, Math.min(1, extracted[srcIdx]));
+        resampled[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+      }
+
+      const dataBytes = resampled.length * 2;
+      const buffer = new ArrayBuffer(44 + dataBytes);
+      const view = new DataView(buffer);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataBytes, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, targetRate, true);
+      view.setUint32(28, targetRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataBytes, true);
+
+      let offset = 44;
+      for (let i = 0; i < resampled.length; i++, offset += 2) {
+        view.setInt16(offset, resampled[i], true);
+      }
+
+      const bytes = new Uint8Array(buffer);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function getSavedGasUrl() {
+      try { return (localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim(); } catch (e) { return ''; }
+    }
+
+    function updateGasConnectionUI() {
+      const url = getSavedGasUrl();
+      if (url && url.startsWith('https://script.google.com/')) {
+        gasUrlInput.value = url;
+        gasConnPill.textContent = 'GAS連携済';
+        gasConnPill.style.color = 'var(--approach)';
+        geminiBadge.textContent = '待機中';
+        geminiBadge.style.color = 'var(--accent)';
+        startGpsTracking();
+        fetchPoliceCrimeAlerts(false);
+      } else {
+        gasConnPill.textContent = '未設定';
+        gasConnPill.style.color = 'var(--muted)';
+        geminiBadge.textContent = 'GAS URL未入力';
+        geminiBadge.style.color = 'var(--muted)';
+      }
+    }
+
+    saveGasUrlBtn.addEventListener('click', () => {
+      const val = (gasUrlInput.value || '').trim();
+      try { localStorage.setItem(GAS_URL_STORAGE_KEY, val); } catch (e) {}
+      updateGasConnectionUI();
+      addLog(val ? 'GAS WebアプリURLを保存しました' : 'GAS URLをクリアしました');
+    });
+
+    function getCurrentCoords() {
+      return new Promise((resolve) => {
+        if (!gpsAttachCheck.checked || !('geolocation' in navigator)) {
+          resolve({ lat: null, lng: null });
+          return;
+        }
+        if (currentUserCoords) {
+          resolve(currentUserCoords);
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            currentUserCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            resolve(currentUserCoords);
+          },
+          () => resolve({ lat: null, lng: null }),
+          { enableHighAccuracy: true, timeout: 3000, maximumAge: 15000 }
+        );
+      });
+    }
+
+    async function captureAndVerifyWithGemini({ firstAiLabel, firstAiScore, direction, ttcSeconds, isTest = false }) {
+      const gasUrl = getSavedGasUrl();
+      if (!gasUrl || (!geminiVerifyCheck.checked && !isTest)) return;
+      if (isSendingToGas) return;
+
+      const now = Date.now();
+      if (!isTest && now - lastGasSendTime < 12000) return;
+      lastGasSendTime = now;
+      isSendingToGas = true;
+
+      const useVision = visionAttachCheck.checked && !!cameraStream;
+      geminiBox.className = 'gemini-box analyzing';
+      geminiBadge.textContent = useVision ? '🎙️ 音声＋映像取得中...' : '🎙️ 音声取得中...';
+      geminiBadge.style.color = 'var(--accent)';
+      geminiVerdictText.textContent = useVision
+        ? `「${firstAiLabel}」の音声とライブ映像を収集中...`
+        : `「${firstAiLabel}」の音声のみを収集中...`;
+      geminiReasonText.textContent = 'Gemini APIへ送信して被害予測・精密判定を行います';
+      visionRiskLevel.textContent = '被害予測ステータス：Gemini解析中...';
+      addLog(`☁️ GAS経由でGemini精密判定を開始 (${firstAiLabel} / ${useVision ? '映像あり' : '音声のみ'})`);
+
+      await new Promise(r => setTimeout(r, 1200));
+
+      try {
+        const audioBase64 = exportRecentAudioAsWavBase64(3.5);
+        const imageBase64 = useVision ? captureCameraFrameBase64() : null;
+        const coords = await getCurrentCoords();
+
+        const nearbyCrimeSummary = nearbyCrimeAlerts.length > 0
+          ? nearbyCrimeAlerts.slice(0, 2).map(a => {
+              const d = a.distKm !== null ? `(現在地から${formatDistanceText(a.distKm)})` : '';
+              return `${a.location}${d}: ${a.summary}`;
+            }).join(' / ')
+          : '現在地周辺に特記事項なし';
+
+        geminiBadge.textContent = '🧠 Gemini分析中...';
+
+        const payload = {
+          audioBase64: audioBase64,
+          mimeType: 'audio/wav',
+          imageBase64: imageBase64,
+          imageMimeType: imageBase64 ? 'image/jpeg' : null,
+          firstAiLabel: firstAiLabel,
+          firstAiScore: firstAiScore,
+          direction: direction,
+          ttcSeconds: ttcSeconds,
+          mode: pocketModeCheck.checked ? '屋外・歩行モード（後方警戒強化）' : '屋内定点監視モード',
+          lat: coords.lat,
+          lng: coords.lng,
+          nearbyCrimeSummary: nearbyCrimeSummary,
+          isTest: isTest
+        };
+
+        const response = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = await response.text();
+        let result;
+        try {
+          result = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error(`GAS応答がJSONではありません（URL・アクセス権限「全員」・再デプロイを確認してください）`);
+        }
+
+        if (result.status !== 'ok' || !result.verdict) {
+          throw new Error(result.message || 'GAS応答エラー');
+        }
+
+        const v = result.verdict;
+        if (v.is_danger) {
+          geminiBox.className = 'gemini-box confirmed-danger';
+          geminiBadge.textContent = `🚨 危険確定 (${v.confidence}%)`;
+          geminiBadge.style.color = 'var(--warn)';
+          geminiVerdictText.textContent = `【危険確定】${v.sound_category} → ${v.action}`;
+          geminiReasonText.textContent = `理由: ${v.reason}（緊急メール送信済）`;
+          visionRiskLevel.textContent = `🚨 被害予測レベル：高リスク（${v.sound_category}）`;
+          visionRiskLevel.style.color = 'var(--warn)';
+          visionRiskDetail.textContent = `${v.reason} / 推奨行動: ${v.action}`;
+          addLog(`🚨 Gemini危険確定: ${v.sound_category} (${v.reason})`);
+
+          updateBeppanDialogue(
+            `まずいです！Geminiの解析で${v.sound_category}と出ました！どうしましょう！`,
+            `落ち着け、俺に任せろ。${v.action}。それで被害は最小限に抑えられる。`,
+            true
+          );
+        } else {
+          geminiBox.className = 'gemini-box false-alarm';
+          geminiBadge.textContent = `✅ 誤報カット (${v.confidence}%)`;
+          geminiBadge.style.color = 'var(--approach)';
+          geminiVerdictText.textContent = `【誤報判定】正体: ${v.sound_category}`;
+          geminiReasonText.textContent = `除外理由: ${v.reason}（${isTest ? 'テストメール送信済' : 'メール通報スキップ'}）`;
+          visionRiskLevel.textContent = `✅ 被害予測レベル：安全・低リスク`;
+          visionRiskLevel.style.color = 'var(--approach)';
+          visionRiskDetail.textContent = `正体: ${v.sound_category}（${v.reason}）`;
+          addLog(`✅ Gemini判定完了: ${v.sound_category} (${v.reason})`);
+
+          updateBeppanDialogue(
+            `ふう…ビックリしましたね。${v.sound_category}でしたか…`,
+            `問題ない。誤報は切り捨てた。警戒は継続するぞ。`,
+            false
+          );
+        }
+      } catch (err) {
+        geminiBox.className = 'gemini-box';
+        geminiBadge.textContent = '⚠️ 送信エラー';
+        geminiBadge.style.color = 'var(--recede)';
+        geminiVerdictText.textContent = 'GAS / Gemini連携でエラーが発生しました';
+        geminiReasonText.textContent = err.message;
+        visionRiskLevel.textContent = '被害予測ステータス：解析エラー';
+        addLog(`❌ GAS送信エラー: ${err.message}`);
+      } finally {
+        isSendingToGas = false;
+      }
+    }
+
+    testGasBtn.addEventListener('click', () => {
+      if (!getSavedGasUrl()) {
+        addLog('⚠️ 先にGAS WebアプリのURLを入力して「保存」を押してください');
+        return;
+      }
+      captureAndVerifyWithGemini({
+        firstAiLabel: visionAttachCheck.checked && cameraStream ? 'テスト送信（音声＋映像確認）' : 'テスト送信（音声のみ確認）',
+        firstAiScore: 99,
+        direction: getDirectionJpText(lockedDirection),
+        ttcSeconds: null,
+        isTest: true
+      });
+    });
+
+    // 音声辞書・方位・AI分類
+    const JP_LABELS = {
+      'Speech': '話し声・会話',
+      'Conversation': '会話',
+      'Whispering': 'ささやき声',
+      'Screaming': '叫び声・悲鳴',
+      'Crying, sobbing': '泣き声',
+      'Laughter': '笑い声',
+      'Footsteps': '足音',
+      'Walk, footsteps': '歩行・足音',
+      'Run': '走る音',
+      'Breathing': '呼吸・息遣い',
+      'Pant': '荒い息・息切れ',
+      'Gasp': '息をのむ音',
+      'Snort': '鼻息',
+      'Knock': 'ノック音',
+      'Door': 'ドアの音',
+      'Slam': 'ドアを強く閉める音',
+      'Sliding door': '引き戸の音',
+      'Creak': 'きしみ音',
+      'Keys jangling': '鍵・金属音',
+      'Rustle': 'カサカサ・衣擦れ音',
+      'Scratch': '引っかき・擦れ音',
+      'Glass': 'ガラス音',
+      'Shatter': 'ガラスが割れる音',
+      'Breaking': '物が壊れる音',
+      'Alarm': '警報・アラーム',
+      'Alarm clock': 'アラーム音',
+      'Siren': 'サイレン',
+      'Smoke detector, smoke alarm': '火災報知器',
+      'Fire alarm': '火災警報',
+      'Buzzer': 'ブザー音',
+      'Bell': 'ベル・チャイム',
+      'Doorbell': 'ドアホン・チャイム',
+      'Dog': '犬の鳴き声',
+      'Bark': '犬の吠え声',
+      'Cat': '猫の鳴き声',
+      'Meow': '猫の鳴き声',
+      'Bird': '鳥の鳴き声',
+      'Animal': '動物の気配',
+      'Applause': '拍手',
+      'Clapping': '手を叩く音',
+      'Finger snapping': '指パッチン',
+      'Music': '音楽',
+      'Silence': '静寂・無音',
+      'White noise': '環境ノイズ',
+      'Wind': '風切り音',
+      'Rain': '雨音',
+      'Water': '水の流れる音',
+      'Vehicle': '車両の走行音',
+      'Car': '自動車の音',
+      'Motor vehicle (road)': '自動車・バイク',
+      'Motorcycle': 'バイクのエンジン音',
+      'Truck': 'トラックの走行音',
+      'Bus': 'バスの走行音',
+      'Engine': 'エンジン音',
+      'Car horn, honking': '車のクラクション',
+      'Tire squeal': 'タイヤのスキール音'
+    };
+
+    const HUMAN_KEYWORDS = ['Speech', 'Conversation', 'Whispering', 'Screaming', 'Crying', 'Laughter', 'Footsteps', 'Walk', 'Run', 'Breathing', 'Pant', 'Gasp', 'Cough', 'Sneeze', 'Knock', 'Keys jangling', 'Human voice', 'Shout', 'Yell'];
+    const ANIMAL_KEYWORDS = ['Dog', 'Bark', 'Growling', 'Whimper', 'Cat', 'Meow', 'Purr', 'Hiss', 'Bird', 'Chirp', 'Crow', 'Animal', 'Wildlife', 'Domestic animals', 'Rodent'];
+    const VEHICLE_KEYWORDS = ['Vehicle', 'Car', 'Motor vehicle', 'Motorcycle', 'Truck', 'Bus', 'Engine', 'Traffic noise', 'Accelerating', 'Horn', 'Honking', 'Tire squeal', 'Siren'];
+    const CRITICAL_ALARM_KEYWORDS = ['Glass', 'Shatter', 'Breaking', 'Alarm', 'Siren', 'Smoke detector', 'Fire alarm', 'Screaming', 'Tire squeal', 'Horn', 'Honking'];
+    const INDOOR_EXTRA_DANGER_KEYWORDS = ['Knock', 'Slam', 'Keys jangling', 'Creak'];
+    const OUTDOOR_IGNORE_NOISE = ['Breathing', 'Pant', 'Gasp', 'Snort', 'Rustle', 'Scratch', 'Wind', 'White noise', 'Silence', 'Music'];
+
+    function formatLabel(rawName) { return JP_LABELS[rawName] ? `${JP_LABELS[rawName]} (${rawName})` : rawName; }
+    function getShortJpLabel(rawName) { return JP_LABELS[rawName] || rawName; }
+    function getDirectionJpText(dir) {
+      if (dir === 'front') return '前方';
+      if (dir === 'back') return '後方';
+      if (dir === 'left') return '左側';
+      if (dir === 'right') return '右側';
+      return '後方';
+    }
+    function getRadarAngleForDirection(dir) {
+      if (dir === 'front') return -Math.PI / 2;
+      if (dir === 'back') return Math.PI / 2;
+      if (dir === 'right') return 0;
+      if (dir === 'left') return Math.PI;
+      return Math.PI / 2;
+    }
+
+    function updateDirectionChips(activeDir, isDanger = false) {
+      dirFront.className = 'dir-chip';
+      dirBack.className = 'dir-chip rear-priority';
+      dirLeft.className = 'dir-chip';
+      dirRight.className = 'dir-chip';
+      const map = { front: dirFront, back: dirBack, left: dirLeft, right: dirRight };
+      if (map[activeDir]) map[activeDir].classList.add(isDanger ? 'danger-dir' : 'active-dir');
+    }
+
+    holdOrientationBtn.addEventListener('click', () => {
+      isPortraitHold = !isPortraitHold;
+      holdOrientationBtn.textContent = isPortraitHold ? '📱 縦持ち判定' : '📲 横持ち判定';
+      addLog(`持ち方基準を「${isPortraitHold ? '縦持ち（上下マイク＝前後）' : '横持ち（左右マイク＝左右）'}」に切り替えました`);
+    });
+
+    function isGenuineExternalAudio(label) {
+      const l = (label || '').toLowerCase();
+      if (!l) return false;
+      if (l.includes('earpiece') || l.includes('speakerphone') || l.includes('built-in') || l.includes('internal')) return false;
+      return l.includes('bluetooth') || l.includes('a2dp') || l.includes('airpods') || l.includes('buds') || l.includes('wired headset') || l.includes('wired headphones') || l.includes('headphone') || l.includes('earbuds') || l.includes('usb audio') || l.includes('wireless');
+    }
+
+    function syncUltrasonicOscillatorState() {
+      if (!audioCtx) return;
+      const shouldEmit = isRunning && !isEarphoneConnected && !pocketModeCheck.checked && Number(volSlider.value) > 0;
+      if (shouldEmit && !isOscillatorRunning) {
+        try {
+          oscillator = audioCtx.createOscillator();
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(Number(freqSlider.value), audioCtx.currentTime);
+          gainNode = audioCtx.createGain();
+          gainNode.gain.setValueAtTime(Number(volSlider.value) / 100, audioCtx.currentTime);
+          oscillator.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          oscillator.start();
+          isOscillatorRunning = true;
+        } catch (e) {}
+      } else if (!shouldEmit && isOscillatorRunning) {
+        try {
+          if (oscillator) { oscillator.stop(); oscillator.disconnect(); oscillator = null; }
+          if (gainNode) { gainNode.disconnect(); gainNode = null; }
+        } catch (e) {}
+        isOscillatorRunning = false;
+      } else if (shouldEmit && isOscillatorRunning && gainNode) {
+        gainNode.gain.setValueAtTime(Number(volSlider.value) / 100, audioCtx.currentTime);
+      }
+    }
+
+    function applyOutputRouteState(connected) {
+      isEarphoneConnected = connected;
+      if (connected) {
+        outputRouteLabel.textContent = '🎧 イヤホン接続中';
+        outputRouteLabel.style.color = 'var(--approach)';
+      } else {
+        outputRouteLabel.textContent = '🔊 本体スピーカー';
+        outputRouteLabel.style.color = 'var(--text)';
+      }
+      syncUltrasonicOscillatorState();
+      updatePowerTelemetry();
+    }
+
+    toggleOutputModeBtn.addEventListener('click', () => {
+      applyOutputRouteState(!isEarphoneConnected);
+      addLog(`出力モードを手動切替しました: ${isEarphoneConnected ? '🎧 イヤホン' : '🔊 本体スピーカー'}`);
+    });
+
+    function updateSmoothedSoundDirection(dataArray, sampleRate) {
+      let instantDir = rearFocusCheck.checked ? 'back' : 'front';
+      let weight = 0.25;
+
+      if (isStereoInput && (ch0Rms > 0.003 || ch1Rms > 0.003)) {
+        const diffRatio = (ch1Rms - ch0Rms) / (ch0Rms + ch1Rms + 1e-6);
+        if (Math.abs(diffRatio) > 0.14) {
+          if (isPortraitHold) instantDir = diffRatio < 0 ? 'front' : 'back';
+          else instantDir = diffRatio > 0 ? 'right' : 'left';
+          weight = Math.min(1.5, Math.abs(diffRatio) * 3.0);
+        }
+      } else if (dataArray && sampleRate) {
+        const binW = sampleRate / (dataArray.length * 2);
+        let lowSum = 0, lowCnt = 0, highSum = 0, highCnt = 0;
+        for (let i = 0; i < dataArray.length; i++) {
+          const freq = i * binW;
+          if (freq >= 250 && freq <= 1000) { lowSum += dataArray[i]; lowCnt++; }
+          else if (freq >= 3000 && freq <= 7500) { highSum += dataArray[i]; highCnt++; }
+        }
+        const lowAvg = lowCnt ? lowSum / lowCnt : 0;
+        const highAvg = highCnt ? highSum / highCnt : 0;
+        if (lowAvg > 16) {
+          const ratio = highAvg / (lowAvg + 1);
+          instantDir = ratio < 0.48 ? 'back' : 'front';
+          weight = 0.7;
+        }
+      }
+
+      if (rearFocusCheck.checked && instantDir === 'back') weight *= 1.35;
+
+      dirScores.front *= 0.90;
+      dirScores.back *= 0.90;
+      dirScores.left *= 0.90;
+      dirScores.right *= 0.90;
+      dirScores[instantDir] += weight;
+
+      let bestDir = 'back', bestVal = -1;
+      for (const k of ['front', 'back', 'left', 'right']) {
+        if (dirScores[k] > bestVal) { bestVal = dirScores[k]; bestDir = k; }
+      }
+
+      const now = Date.now();
+      if (now >= directionLockUntil) {
+        lockedDirection = bestDir;
+        directionLockUntil = now + 2200;
+      } else if (bestDir === 'back' && lockedDirection !== 'back' && dirScores.back > dirScores[lockedDirection] * 1.35) {
+        lockedDirection = 'back';
+        directionLockUntil = now + 2500;
+      }
+
+      detectedDirection = lockedDirection;
+      return lockedDirection;
+    }
+
+    function classifyEntityCategory(categories) {
+      const isRear = detectedDirection === 'back' && rearFocusCheck.checked;
+      const rearBonus = isRear ? 0.06 : 0;
+      const geoBonus = isInGeofenceDanger ? 0.07 : (highestCrimeLevel >= 2 ? 0.04 : 0);
+      const minConf = Math.max(0.16, (pocketModeCheck.checked ? 0.34 : 0.24) - rearBonus - geoBonus);
+
+      for (const cat of categories) {
+        const lower = cat.categoryName.toLowerCase();
+        const isFootstepSound = lower.includes('footsteps') || lower.includes('walk') || lower.includes('run');
+        const allowFootsteps = (isRear && lower.includes('run')) || isInGeofenceDanger || highestCrimeLevel >= 2;
+
+        if (isFootstepSound && !allowFootsteps && pocketModeCheck.checked) continue;
+        if (pocketModeCheck.checked && OUTDOOR_IGNORE_NOISE.some(s => lower.includes(s.toLowerCase()))) continue;
+        if (cat.score < minConf) continue;
+
+        if (VEHICLE_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) {
+          return { type: 'vehicle', icon: '🚗', title: '車・バイク接近', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)`, score: cat.score, raw: cat.categoryName };
+        }
+        if (ANIMAL_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) {
+          return { type: 'animal', icon: '🐾', title: '動物の気配・鳴き声', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)`, score: cat.score, raw: cat.categoryName };
+        }
+        if (HUMAN_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) {
+          return { type: 'human', icon: '🚶', title: '人の気配・声', detail: `${getShortJpLabel(cat.categoryName)} (${Math.round(cat.score * 100)}%)`, score: cat.score, raw: cat.categoryName };
+        }
+      }
+      return { type: 'none', icon: '📡', title: '特定対象なし', detail: '背後・周囲クリア', score: 0, raw: '' };
+    }
+
+    function estimateVehicleArrivalSeconds(vehicleScore) {
+      const now = Date.now();
+      ambientRmsHistory.push({ t: now, db: currentRmsDb });
+      while (ambientRmsHistory.length > 0 && now - ambientRmsHistory[0].t > 2200) ambientRmsHistory.shift();
+      if (ambientRmsHistory.length < 4) return null;
+
+      const oldest = ambientRmsHistory[0];
+      const dt = (now - oldest.t) / 1000;
+      if (dt < 0.6) return null;
+
+      const dDb = currentRmsDb - oldest.db;
+      const slope = dDb / dt;
+      const isRear = detectedDirection === 'back' && rearFocusCheck.checked;
+      if (slope > (isRear ? 1.2 : 1.5) && vehicleScore >= (isRear ? 0.30 : 0.35)) {
+        const remainingDb = Math.max(2, -6 - currentRmsDb);
+        return Math.max(2, Math.min(28, Math.round((remainingDb / slope) * (1.15 - vehicleScore * 0.25))));
+      }
+      return null;
+    }
+
+    function updateCollisionStatusUI({ level, label, message, ttcSeconds }) {
+      collisionBanner.className = 'collision-banner';
+      if (level === 'caution') collisionBanner.classList.add('caution');
+      if (level === 'danger') collisionBanner.classList.add('danger');
+      collisionLabel.textContent = label;
+      collisionMsg.textContent = message;
+
+      if (ttcSeconds !== null && ttcSeconds !== undefined) {
+        ttcNum.textContent = `あと${ttcSeconds}秒`;
+        ttcUnit.textContent = ttcSeconds <= 10 ? '回避行動！' : '接近まで';
+      } else if (level === 'danger') {
+        ttcNum.textContent = '警戒！';
+        ttcUnit.textContent = '至近距離';
+      } else {
+        ttcNum.textContent = '--';
+        ttcUnit.textContent = '接近予測';
+      }
+    }
+
+    function spawnSubmarineBlip(distRatio, color, entityType, ttcSec = null, dir = 'back') {
+      const targetAngle = getRadarAngleForDirection(dir);
+      const existing = blips.find(b => b.entity === entityType && Math.abs(b.angle - targetAngle) < 0.1);
+      if (existing) {
+        existing.dist = existing.dist * 0.65 + Math.max(0.18, Math.min(0.86, distRatio)) * 0.35;
+        existing.alpha = 1.0;
+        existing.color = color;
+        existing.ttc = ttcSec;
+        return;
+      }
+      blips.push({ angle: targetAngle, dist: Math.max(0.18, Math.min(0.86, distRatio)), alpha: 1.0, ringRadius: 5, color: color, entity: entityType, ttc: ttcSec });
+      if (blips.length > 16) blips.shift();
+    }
+
+    function updateEntityCard(categories) {
+      const res = classifyEntityCategory(categories);
+      currentEntityType = res.type;
+      const dirText = getDirectionJpText(detectedDirection);
+      const isRear = detectedDirection === 'back';
+
+      entityIcon.textContent = res.icon;
+      entityTitle.textContent = res.type !== 'none' ? `【${dirText}】${res.title}` : res.title;
+      entityDetail.textContent = res.detail;
+
+      entityCard.className = 'entity-box';
+      if (res.type === 'human') entityCard.classList.add('detected-human');
+      else if (res.type === 'animal') entityCard.classList.add('detected-animal');
+      else if (res.type === 'vehicle') entityCard.classList.add('detected-vehicle');
+
+      const now = Date.now();
+      if (res.type === 'vehicle') {
+        const ttc = estimateVehicleArrivalSeconds(res.score);
+        estimatedVehicleTtc = ttc;
+        const dangerLimitSec = isRear && rearFocusCheck.checked ? 11 : 10;
+        updateDirectionChips(detectedDirection, ttc !== null && ttc <= dangerLimitSec);
+
+        if (ttc !== null) {
+          if (ttc <= dangerLimitSec) {
+            const prefix = isRear ? '🚨 【背後注意！】' : `🚨 【${dirText}】`;
+            updateCollisionStatusUI({ level: 'danger', label: `${prefix}車両接近・回避警報（10秒前通知）`, message: `${dirText}から車が接近！あと約${ttc}秒（端へ退避）`, ttcSeconds: ttc });
+            if (ttcVoiceCheck.checked && now - lastTtcVoiceTime > 3800) {
+              updateBeppanDialogue(`大変だ！${dirText}から車が来ますよ！あと${ttc}秒です！`, `慌てるな。端へ2歩寄れ。通過まであと${ttc}秒、俺が見ている。`, true);
+              lastTtcVoiceTime = now;
+            }
+            if (!isAlarmPlaying) {
+              triggerDangerAlarm(`${dirText}から車両接近（あと約${ttc}秒）`, `${dirText}から接近まであと${ttc}秒の車`);
+              captureAndVerifyWithGemini({ firstAiLabel: `車両接近 (${getShortJpLabel(res.raw)})`, firstAiScore: Math.round(res.score * 100), direction: dirText, ttcSeconds: ttc });
+            }
+          } else if (ttc <= 22) {
+            updateCollisionStatusUI({ level: 'caution', label: `⚠️ 【${dirText}】乗り物接近中`, message: `${dirText}から${getShortJpLabel(res.raw)}が接近中（あと約${ttc}秒）`, ttcSeconds: ttc });
+            if (ttcVoiceCheck.checked && now - lastTtcVoiceTime > 5000) {
+              updateBeppanDialogue(`${isRear ? '後ろ' : dirText}から車が近づいている気がします…！`, `接近予測は約${ttc}秒。念のため路肩を確認しろ。`, false);
+              lastTtcVoiceTime = now;
+            }
+          }
+        } else {
+          updateCollisionStatusUI({ level: 'safe', label: `🚗 【${dirText}】遠くの車両音を検知`, message: `${getShortJpLabel(res.raw)}（急接近なし）`, ttcSeconds: null });
+        }
+      } else {
+        estimatedVehicleTtc = null;
+        const rearDbOffset = isRear && rearFocusCheck.checked ? 6 : 0;
+        const crimeOffset = isInGeofenceDanger ? 7 : (highestCrimeLevel >= 2 ? 4 : 0);
+        const humanDbLimit = (pocketModeCheck.checked ? -14 : -22) - rearDbOffset - crimeOffset;
+        const humanScoreLimit = isRear && rearFocusCheck.checked ? 0.36 : 0.45;
+
+        if (res.type === 'human' && (currentRmsDb > humanDbLimit && res.score >= humanScoreLimit)) {
+          updateDirectionChips(detectedDirection, true);
+          updateCollisionStatusUI({ level: 'danger', label: isRear ? '🚨 【背後死角】後ろから人が接近！' : `⚠️ 【${dirText}】人との接触注意`, message: isRear ? `後ろに人が近づいています（${getShortJpLabel(res.raw)}）` : `${dirText}のすぐ近くに人がいます`, ttcSeconds: null });
+          if (now - lastHumanCollisionWarnTime > 5500) {
+            updateBeppanDialogue(`えっ！${dirText}に誰かいませんか！？近づいてきていますよ！`, `落ち着け。自然な仕草で振り返り、距離を取って歩け。`, isRear || isInGeofenceDanger);
+            if ('vibrate' in navigator) navigator.vibrate([300, 120, 300]);
+            lastHumanCollisionWarnTime = now;
+          }
+        } else if (res.type === 'animal') {
+          updateDirectionChips(detectedDirection, false);
+        } else if (currentWallDelta <= 18) {
+          updateDirectionChips('none', false);
+          updateCollisionStatusUI({ level: 'safe', label: '🛡️ 後方・周囲 衝突警戒ステータス', message: '背後・周囲クリア（監視中）', ttcSeconds: null });
+        }
+      }
+
+      if (res.type !== 'none' && now - lastAiBlipTime > 450) {
+        const colorMap = { human: '#ff3b5c', animal: '#ffb800', vehicle: '#00f0ff' };
+        const dbNorm = Math.max(0.20, Math.min(0.85, (-currentRmsDb - 8) / 38));
+        let distRatio = dbNorm;
+        if (res.type === 'vehicle' && estimatedVehicleTtc !== null) distRatio = Math.max(0.18, Math.min(0.86, estimatedVehicleTtc / 25));
+        spawnSubmarineBlip(distRatio, colorMap[res.type] || '#00ff9d', res.type, estimatedVehicleTtc, detectedDirection);
+        lastAiBlipTime = now;
+      }
+    }
+
+    function isCriticalAlertSound(rawName) {
+      const lower = rawName.toLowerCase();
+      if (OUTDOOR_IGNORE_NOISE.some(ig => lower.includes(ig.toLowerCase()))) return false;
+      if (CRITICAL_ALARM_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) return true;
+      if (!pocketModeCheck.checked && INDOOR_EXTRA_DANGER_KEYWORDS.some(k => lower.includes(k.toLowerCase()))) return true;
+      return false;
+    }
+
+    function addLog(msg) {
+      const time = new Date().toLocaleTimeString('ja-JP');
+      logBox.innerHTML = `[${time}] ${msg}<br>` + logBox.innerHTML;
+    }
+
+    recalEchoBtn.addEventListener('click', () => { resetCalibration(); addLog('空間基準（壁エコー・環境反響）を再計測します...'); });
+
+    pocketModeCheck.addEventListener('change', () => {
+      if (pocketModeCheck.checked) {
+        boostSlider.value = '1.0'; boostVal.textContent = '1.0倍';
+        sensSlider.value = '28'; sensVal.textContent = '28';
+        if (micBoostGain && audioCtx) micBoostGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+        addLog('🌳 屋外・歩行モードON（車両10秒前警報・風切り音抑制）');
+      } else {
+        boostSlider.value = '2.5'; boostVal.textContent = '2.5倍';
+        sensSlider.value = '16'; sensVal.textContent = '16';
+        if (micBoostGain && audioCtx) micBoostGain.gain.setValueAtTime(2.5, audioCtx.currentTime);
+        resetCalibration();
+        addLog('🏠 屋内定点モードON（微小音ブースト2.5倍・壁エコー有効）');
+      }
+      syncUltrasonicOscillatorState();
+      updatePowerTelemetry();
+    });
+
+    async function detectAudioOutputRoute() {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        applyOutputRouteState(devices.some(d => isGenuineExternalAudio(d.label)));
+      } catch (e) { applyOutputRouteState(false); }
+    }
+
+    async function getBuiltInMicStream() {
+      const baseConstraints = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 } };
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const builtInMic = devices.filter(d => d.kind === 'audioinput').find(d => d.label && !isGenuineExternalAudio(d.label));
+      if (builtInMic && builtInMic.deviceId) {
+        return await navigator.mediaDevices.getUserMedia({ audio: { ...baseConstraints, deviceId: { exact: builtInMic.deviceId } } });
+      }
+      const initialStream = await navigator.mediaDevices.getUserMedia({ audio: baseConstraints });
+      const track = initialStream.getAudioTracks()[0];
+      if (track && isGenuineExternalAudio(track.label)) {
+        initialStream.getTracks().forEach(t => t.stop());
+        const updatedDevices = await navigator.mediaDevices.enumerateDevices();
+        const internalDevice = updatedDevices.find(d => d.kind === 'audioinput' && !isGenuineExternalAudio(d.label));
+        if (internalDevice && internalDevice.deviceId) {
+          return await navigator.mediaDevices.getUserMedia({ audio: { ...baseConstraints, deviceId: { exact: internalDevice.deviceId } } });
+        }
+        throw new Error('内蔵マイクを特定できませんでした。Bluetooth設定で該当イヤホンの「通話」をオフにしてください。');
+      }
+      return initialStream;
+    }
+
+    navigator.mediaDevices?.addEventListener('devicechange', async () => {
+      const prevState = isEarphoneConnected;
+      await detectAudioOutputRoute();
+      if (prevState !== isEarphoneConnected) addLog(isEarphoneConnected ? '🎧 外部イヤホン接続を検出' : '🔊 本体スピーカー出力に切り替わりました');
+      if (!isRunning || !micStream) return;
+      const currentTrack = micStream.getAudioTracks()[0];
+      if (!currentTrack || currentTrack.readyState === 'ended' || isGenuineExternalAudio(currentTrack.label)) {
+        addLog('内蔵マイク固定を維持し再接続します...');
+        await stopSystem(true);
+        await startSystem();
+      }
+    });
+
+    function updateNetworkInfo() {
+      if (!navigator.onLine) {
+        netStatusVal.textContent = 'オフライン (通信なし)';
+        netStatusVal.style.color = 'var(--recede)';
+        netDetailVal.textContent = 'ギガ消費ゼロで稼働可能';
+        return;
+      }
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (conn) {
+        const type = conn.type || 'unknown', eff = conn.effectiveType || '', dl = conn.downlink ? `${conn.downlink}Mbps` : '';
+        if (type === 'wifi') { netStatusVal.textContent = '📶 Wi-Fi接続中'; netStatusVal.style.color = 'var(--approach)'; netDetailVal.textContent = `速度目安: ${eff.toUpperCase()} ${dl}`; }
+        else if (type === 'cellular') { netStatusVal.textContent = '📱 モバイル通信 (ギガ消費)'; netStatusVal.style.color = 'var(--warn)'; netDetailVal.textContent = `回線: ${eff.toUpperCase()} ${dl}`; }
+        else { netStatusVal.textContent = '🌐 オンライン (種別非公開)'; netStatusVal.style.color = 'var(--accent)'; netDetailVal.textContent = `品質: ${eff.toUpperCase()} ${dl}`; }
+      } else {
+        netStatusVal.textContent = '🌐 オンライン';
+        netDetailVal.textContent = '詳細API非対応ブラウザ';
+      }
+    }
+
+    function updateDataUsage() {
+      let totalBytes = 0;
+      for (const e of performance.getEntriesByType('resource')) totalBytes += (e.transferSize || e.encodedBodySize || 0);
+      const mb = totalBytes / (1024 * 1024);
+      dataUsageVal.textContent = mb >= 100 ? `${(mb / 1024).toFixed(3)} GB` : `${mb.toFixed(2)} MB`;
+      dataDetailVal.textContent = audioClassifier ? 'AI読込済 (異常時のみ約0.15MB送信)' : 'AI未読込';
+    }
+
+    async function initBatteryMonitor() {
+      if (!('getBattery' in navigator)) { batteryVal.textContent = 'API非対応'; remainingTimeVal.textContent = '残量取得非対応'; return; }
+      try {
+        batteryManager = await navigator.getBattery();
+        const renderBatt = () => {
+          const pct = Math.round(batteryManager.level * 100);
+          batteryVal.textContent = `${pct}% (${batteryManager.charging ? '⚡充電中' : '🔋放電中'})`;
+          batteryVal.style.color = pct <= 20 && !batteryManager.charging ? 'var(--warn)' : 'var(--text)';
+          batterySubVal.textContent = batteryManager.charging ? '電源接続中' : 'バッテリー駆動中';
+          updatePowerTelemetry();
+        };
+        renderBatt();
+        batteryManager.addEventListener('levelchange', renderBatt);
+        batteryManager.addEventListener('chargingchange', renderBatt);
+      } catch (e) { batteryVal.textContent = '取得不可'; }
+    }
+
+    function formatDurationHours(hoursFloat) {
+      if (!isFinite(hoursFloat) || hoursFloat <= 0) return '0分';
+      const totalMins = Math.round(hoursFloat * 60), h = Math.floor(totalMins / 60), m = totalMins % 60;
+      if (h >= 24) return `約 ${Math.floor(h / 24)}日 ${h % 24}時間 ${m}分`;
+      return h > 0 ? `約 ${h}時間 ${m}分` : `約 ${m}分`;
+    }
+
+    function updatePowerTelemetry() {
+      let estMw = 140;
+      if (isRunning) {
+        estMw = 950;
+        if (cameraStream) estMw += 650;
+        if (isOscillatorRunning) estMw += 220;
+        if (isEarphoneConnected) estMw += 60;
+        if (isAlarmPlaying) estMw += 850;
+      }
+      const ma = estMw / 3.85;
+      if (isRunning) { cumulativeMah += ma / 3600; powerVal.textContent = `約 ${(estMw / 1000).toFixed(2)} W (${Math.round(ma)}mA)`; }
+      else powerVal.textContent = `待機中 (${Math.round(ma)}mA)`;
+      powerCumVal.textContent = `累積消費: ${cumulativeMah.toFixed(2)} mAh`;
+
+      if (batteryManager) {
+        const capMah = Number(batteryCapSelect.value) || 4000;
+        const remainingMah = capMah * batteryManager.level;
+        const estHours = remainingMah / ma;
+        if (batteryManager.charging) {
+          remainingTimeVal.textContent = '連続稼働OK（充電中）';
+          remainingTimeVal.style.color = 'var(--approach)';
+          remainingSubVal.textContent = `満充電換算時の稼働目安: ${formatDurationHours(capMah / ma)}`;
+        } else {
+          remainingTimeVal.textContent = `あと ${formatDurationHours(estHours)}`;
+          remainingTimeVal.style.color = estHours < 1.0 ? 'var(--warn)' : '#fff';
+          remainingSubVal.textContent = `残容量 約${Math.round(remainingMah)}mAh ÷ 消費 ${Math.round(ma)}mA`;
+        }
+      }
+    }
+
+    batteryCapSelect.addEventListener('change', updatePowerTelemetry);
+
+    function playLoudAttentionChime() {
+      if (!audioCtx || !loudVoiceCheck.checked) return;
+      try {
+        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(2400, now);
+        osc.frequency.setValueAtTime(3200, now + 0.08);
+        g.gain.setValueAtTime(0.85, now);
+        g.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+        osc.connect(g); g.connect(masterCompressor || audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.19);
+      } catch (e) {}
+    }
+
+    function speakDirectMessage(text, isUrgent = false) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        if (loudVoiceCheck.checked) playLoudAttentionChime();
+        const utter = new SpeechSynthesisUtterance((loudVoiceCheck.checked && isUrgent) ? `${text} ${text}` : text);
+        utter.lang = 'ja-JP'; utter.rate = 1.08; utter.pitch = 1.12; utter.volume = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function speakEarphoneAlert(shortSoundName) {
+      const dirText = getDirectionJpText(detectedDirection);
+      speakDirectMessage(`${detectedDirection === 'back' ? '背後注意。' : '警告。'}${dirText}で${shortSoundName}を検知しました。`, true);
+    }
+
+    function triggerDangerAlarm(reasonText, shortSoundName = '異常音') {
+      if (isAlarmPlaying) return;
+      const now = Date.now();
+      if (now - lastAlarmTriggerTime < 6500) return;
+      lastAlarmTriggerTime = now;
+
+      isAlarmPlaying = true;
+      stateBadge.textContent = '⚠️ ALARM';
+      stateBadge.className = 'badge alarm';
+      stopAlarmBtn.style.display = 'block';
+      addLog(`🚨緊急警報発動: ${reasonText}`);
+      if (flashEnableCheck.checked) flashOverlay.style.display = 'block';
+      if (alarmEnableCheck.checked && 'vibrate' in navigator) navigator.vibrate([600, 200, 600, 200, 1000, 300, 600, 200, 1000]);
+
+      if (beppanModeCheck.checked) {
+        updateBeppanDialogue(`うわぁっ！${shortSoundName}ですよ！危険です！`, `静まれ。音声と記録は確保した。即座に周囲を確認して回避しろ。`, true);
+      } else if (earphoneModeCheck.checked || loudVoiceCheck.checked) {
+        speakEarphoneAlert(shortSoundName);
+      }
+
+      if (alarmEnableCheck.checked && audioCtx) {
+        try {
+          const currentTime = audioCtx.currentTime;
+          alarmOsc = audioCtx.createOscillator();
+          alarmGain = audioCtx.createGain();
+          alarmOsc.type = isEarphoneConnected ? 'triangle' : 'sawtooth';
+          alarmOsc.frequency.setValueAtTime(isEarphoneConnected ? 1800 : 2800, currentTime);
+          const maxGain = isEarphoneConnected ? 0.85 : 1.0;
+          if (softStartCheck.checked) {
+            alarmGain.gain.setValueAtTime(0.08, currentTime);
+            alarmGain.gain.linearRampToValueAtTime(maxGain, currentTime + 2.0);
+          } else {
+            alarmGain.gain.setValueAtTime(maxGain, currentTime);
+          }
+          alarmOsc.connect(alarmGain); alarmGain.connect(masterCompressor || audioCtx.destination);
+          alarmOsc.start();
+          let high = true;
+          alarmInterval = setInterval(() => {
+            if (!alarmOsc || !audioCtx) return;
+            high = !high;
+            alarmOsc.frequency.setValueAtTime(high ? (isEarphoneConnected ? 2200 : 3500) : (isEarphoneConnected ? 1600 : 2600), audioCtx.currentTime);
+            if ('vibrate' in navigator) navigator.vibrate(400);
+          }, 350);
+        } catch (e) {}
+      }
+      alarmTimeout = setTimeout(() => stopDangerAlarm(), 4500);
+    }
+
+    function stopDangerAlarm() {
+      if (alarmTimeout) { clearTimeout(alarmTimeout); alarmTimeout = null; }
+      if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
+      if (alarmOsc) { try { alarmOsc.stop(); } catch (e) {} alarmOsc.disconnect(); alarmOsc = null; }
+      if (alarmGain) { alarmGain.disconnect(); alarmGain = null; }
+      if ('vibrate' in navigator) navigator.vibrate(0);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      flashOverlay.style.display = 'none';
+      isAlarmPlaying = false;
+      stopAlarmBtn.style.display = 'none';
+      stateBadge.textContent = isRunning ? 'ACTIVE' : 'STANDBY';
+      stateBadge.className = isRunning ? 'badge active' : 'badge';
+    }
+
+    stopAlarmBtn.addEventListener('click', () => { stopDangerAlarm(); addLog('警報を手動停止しました'); });
+
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'visible' && isRunning) {
+        if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
+        if ('wakeLock' in navigator && !wakeLock) { try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+      }
+    });
+
+    boostSlider.addEventListener('input', () => {
+      const b = Number(boostSlider.value); boostVal.textContent = `${b.toFixed(1)}倍`;
+      if (micBoostGain && audioCtx) micBoostGain.gain.setValueAtTime(b, audioCtx.currentTime);
+    });
+    freqSlider.addEventListener('input', () => {
+      const f = Number(freqSlider.value); freqVal.textContent = `${f} Hz`;
+      if (oscillator && audioCtx && isOscillatorRunning) { oscillator.frequency.setValueAtTime(f, audioCtx.currentTime); resetCalibration(); }
+    });
+    sensSlider.addEventListener('input', () => { sensVal.textContent = sensSlider.value; });
+    volSlider.addEventListener('input', () => {
+      const v = Number(volSlider.value); volVal.textContent = `${v}%`;
+      syncUltrasonicOscillatorState(); resetCalibration();
+    });
+
+    function resetCalibration() {
+      baselineLeft = 0; baselineRight = 0; baselineCarrierEcho = 0; currentWallDelta = 0;
+      isCalibrated = false; calibrationFrames = 0; ambientRmsHistory = []; estimatedVehicleTtc = null;
+      dirScores.front = 0; dirScores.back = 0; dirScores.left = 0; dirScores.right = 0;
+    }
+
+    async function initAudioClassifier() {
+      if (audioClassifier) return;
+      aiModelStatus.textContent = 'AI読込中...'; aiModelStatus.style.color = 'var(--recede)';
+      addLog('Google YAMNet AIモデルを読込中...');
+      const audioTasks = await FilesetResolver.forAudioTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@0.10.14/wasm');
+      audioClassifier = await AudioClassifier.createFromOptions(audioTasks, {
+        baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite' },
+        maxResults: 3, scoreThreshold: 0.16
+      });
+      aiModelStatus.textContent = 'AI稼働中'; aiModelStatus.style.color = 'var(--approach)';
+      updateDataUsage();
+    }
+
+    function renderAiResults(categories) {
+      if (!categories || categories.length === 0) return;
+      updateEntityCard(categories);
+      aiResultList.innerHTML = categories.map(cat => {
+        const pct = Math.min(100, Math.round(cat.score * 100));
+        const danger = isCriticalAlertSound(cat.categoryName) && pct >= 55;
+        return `<div class="ai-item ${danger ? 'danger' : ''}"><div class="ai-item-top"><span>${danger ? '⚠️ ' : ''}${formatLabel(cat.categoryName)}</span><span>${pct}%</span></div><div class="ai-bar-bg"><div class="ai-bar-fill" style="width: ${pct}%;"></div></div></div>`;
+      }).join('');
+
+      const detectedDanger = categories.slice(0, 2).find(c => isCriticalAlertSound(c.categoryName) && c.score >= 0.55);
+      if (detectedDanger && !isAlarmPlaying) {
+        const dirText = getDirectionJpText(detectedDirection);
+        const jpLabel = getShortJpLabel(detectedDanger.categoryName);
+        const scorePct = Math.round(detectedDanger.score * 100);
+        triggerDangerAlarm(`【${dirText}】${formatLabel(detectedDanger.categoryName)} [${scorePct}%]`, jpLabel);
+        captureAndVerifyWithGemini({ firstAiLabel: jpLabel, firstAiScore: scorePct, direction: dirText, ttcSeconds: estimatedVehicleTtc });
+      }
+    }
+
+    async function startSystem() {
+      try {
+        startBtn.disabled = true;
+        await initAudioClassifier();
+        micStream = await getBuiltInMicStream();
+        await detectAudioOutputRoute();
+        const activeTrack = micStream.getAudioTracks()[0];
+        if (activeTrack) { activeMicLabel.textContent = activeTrack.label || '内蔵マイク'; addLog(`集音開始: ${activeTrack.label || '内蔵マイク'}（後方死角優先モード）`); }
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        initRingBuffer(audioCtx.sampleRate);
+
+        masterCompressor = audioCtx.createDynamicsCompressor();
+        masterCompressor.threshold.setValueAtTime(-24, audioCtx.currentTime);
+        masterCompressor.knee.setValueAtTime(10, audioCtx.currentTime);
+        masterCompressor.ratio.setValueAtTime(12, audioCtx.currentTime);
+        masterCompressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
+        masterCompressor.release.setValueAtTime(0.15, audioCtx.currentTime);
+        masterCompressor.connect(audioCtx.destination);
+
+        const source = audioCtx.createMediaStreamSource(micStream);
+        micBoostGain = audioCtx.createGain();
+        micBoostGain.gain.setValueAtTime(Number(boostSlider.value), audioCtx.currentTime);
+        source.connect(micBoostGain);
+
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 8192; analyser.smoothingTimeConstant = 0.55;
+        micBoostGain.connect(analyser);
+
+        scriptNode = audioCtx.createScriptProcessor(16384, 2, 1);
+        muteGain = audioCtx.createGain(); muteGain.gain.value = 0;
+
+        scriptNode.onaudioprocess = (event) => {
+          if (!audioClassifier || !audioCtx) return;
+          const inBuf = event.inputBuffer, numCh = inBuf.numberOfChannels;
+          const c0 = inBuf.getChannelData(0), c1 = numCh >= 2 ? inBuf.getChannelData(1) : c0;
+          let sumSq0 = 0, sumSq1 = 0, diffSum = 0;
+          const bufferCopy = new Float32Array(c0.length);
+          for (let i = 0; i < c0.length; i++) {
+            const v0 = Math.max(-1.0, Math.min(1.0, c0[i])), v1 = Math.max(-1.0, Math.min(1.0, c1[i]));
+            sumSq0 += v0 * v0; sumSq1 += v1 * v1; diffSum += Math.abs(v0 - v1);
+            bufferCopy[i] = (v0 + v1) * 0.5;
+          }
+          if (!isAlarmPlaying) pushToRingBuffer(bufferCopy);
+          if (isAlarmPlaying) return;
+          ch0Rms = Math.sqrt(sumSq0 / c0.length); ch1Rms = Math.sqrt(sumSq1 / c1.length);
+          isStereoInput = numCh >= 2 && (diffSum / c0.length) > 1e-5;
+          micChannelBadge.textContent = isStereoInput ? 'CH: 2chステレオ後方監視' : 'CH: 1ch音響後方監視';
+          currentRmsDb = 20 * Math.log10(Math.max((ch0Rms + ch1Rms) * 0.5, 1e-6));
+          const results = audioClassifier.classify(bufferCopy, audioCtx.sampleRate);
+          if (results && results.length > 0 && results[0].classifications.length > 0) renderAiResults(results[0].classifications[0].categories);
+        };
+
+        micBoostGain.connect(scriptNode); scriptNode.connect(muteGain); muteGain.connect(audioCtx.destination);
+        if ('wakeLock' in navigator) { try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+
+        isRunning = true;
+        syncUltrasonicOscillatorState();
+        resetCalibration();
+        stopBtn.disabled = false;
+        stateBadge.textContent = 'ACTIVE'; stateBadge.className = 'badge active';
+        updatePowerTelemetry();
+
+        // ★カメラON/OFFスイッチに連動
+        if (visionAttachCheck.checked) {
+          startLiveCamera(false);
+        } else {
+          stopLiveCamera();
+          addLog('📷 カメラOFF：音声のみで監視を開始します');
+        }
+
+        startGpsTracking();
+        fetchPoliceCrimeAlerts(true);
+        loop();
+      } catch (err) {
+        startBtn.disabled = false;
+        addLog(`❌起動エラー: ${err.message}`);
+      }
+    }
+
+    async function stopSystem(keepUi = false) {
+      isRunning = false; stopDangerAlarm(); stopGpsTracking(); stopLiveCamera();
+      if (animId) cancelAnimationFrame(animId);
+      if (oscillator) { try { oscillator.stop(); } catch (e) {} oscillator.disconnect(); oscillator = null; }
+      if (gainNode) { gainNode.disconnect(); gainNode = null; }
+      isOscillatorRunning = false;
+      if (micBoostGain) { micBoostGain.disconnect(); micBoostGain = null; }
+      if (scriptNode) { scriptNode.disconnect(); scriptNode.onaudioprocess = null; scriptNode = null; }
+      if (muteGain) { muteGain.disconnect(); muteGain = null; }
+      if (masterCompressor) { masterCompressor.disconnect(); masterCompressor = null; }
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      if (audioCtx) { await audioCtx.close(); audioCtx = null; }
+      if (wakeLock) { wakeLock.release(); wakeLock = null; }
+      if (!keepUi) {
+        startBtn.disabled = false; stopBtn.disabled = true;
+        stateBadge.textContent = 'STANDBY'; stateBadge.className = 'badge';
+        aiModelStatus.textContent = '待機中'; aiModelStatus.style.color = 'var(--muted)';
+        motionStatus.textContent = '停止中'; motionStatus.style.color = 'var(--muted)';
+        micChannelBadge.textContent = 'CH: 待機中'; micLevelFill.style.width = '0%';
+        updateDirectionChips('none', false); updatePowerTelemetry(); addLog('システムを停止しました');
+      }
+    }
+
+    startBtn.addEventListener('click', startSystem);
+    stopBtn.addEventListener('click', () => stopSystem(false));
+
+    function loop() {
+      if (!analyser || !audioCtx || !isRunning) return;
+      const bufferLength = analyser.frequencyBinCount, dataArray = new Uint8Array(bufferLength);
+      analyser.getByteFrequencyData(dataArray);
+      updateSmoothedSoundDirection(dataArray, audioCtx.sampleRate);
+
+      let sum = 0; for (let i = 0; i < bufferLength; i++) sum += dataArray[i];
+      const level = Math.round((sum / bufferLength) * 4);
+      micLevelVal.textContent = level; micLevelFill.style.width = `${Math.min(100, level)}%`;
+
+      const binWidth = audioCtx.sampleRate / analyser.fftSize;
+      const centerBin = Math.round(Number(freqSlider.value) / binWidth);
+      let carrierPeak = 0;
+      for (let b = Math.max(0, centerBin - 2); b <= Math.min(bufferLength - 1, centerBin + 2); b++) if (dataArray[b] > carrierPeak) carrierPeak = dataArray[b];
+
+      const minOffset = Math.max(3, Math.round(18 / binWidth)), maxOffset = Math.max(minOffset + 5, Math.round(160 / binWidth));
+      let leftEnergy = 0, rightEnergy = 0, count = 0;
+      for (let i = minOffset; i <= maxOffset; i++) {
+        if (centerBin - i >= 0 && centerBin + i < bufferLength) { leftEnergy += dataArray[centerBin - i]; rightEnergy += dataArray[centerBin + i]; count++; }
+      }
+      if (count > 0) { leftEnergy /= count; rightEnergy /= count; }
+
+      if (!isCalibrated) {
+        baselineLeft += leftEnergy; baselineRight += rightEnergy; baselineCarrierEcho += carrierPeak; calibrationFrames++;
+        if (calibrationFrames >= 25) { baselineLeft /= 25; baselineRight /= 25; baselineCarrierEcho /= 25; isCalibrated = true; }
+      } else if (!isAlarmPlaying) {
+        const adaptRate = pocketModeCheck.checked ? 0.12 : 0.04;
+        baselineLeft = baselineLeft * (1 - adaptRate) + leftEnergy * adaptRate;
+        baselineRight = baselineRight * (1 - adaptRate) + rightEnergy * adaptRate;
+
+        if (isOscillatorRunning) {
+          currentWallDelta = carrierPeak - baselineCarrierEcho;
+          wallEchoCard.className = 'entity-box';
+          if (currentWallDelta > 20) {
+            wallEchoCard.classList.add('wall-danger'); wallIcon.textContent = '💥'; wallTitle.textContent = '障害物衝突注意！'; wallDetail.textContent = `超至近反射 (+${currentWallDelta.toFixed(0)}dB / ~30cm)`;
+            updateCollisionStatusUI({ level: 'danger', label: '🧱 【前方】障害物・壁 衝突警告！', message: '前方に壁・障害物が至近距離（約30cm以内）にあります', ttcSeconds: null });
+            updateDirectionChips('front', true);
+            const now = Date.now();
+            if (now - lastWallCollisionWarnTime > 5000) {
+              updateBeppanDialogue('あっ！すぐ目の前に壁がありますよ！ぶつかります！', '足元を止めろ。前方30センチに障害物だ。', true);
+              if ('vibrate' in navigator) navigator.vibrate([300, 100, 300]);
+              addLog(`⚠️障害物衝突警告: 前方約30cm以内に壁・物体 (+${currentWallDelta.toFixed(0)}dB)`);
+              lastWallCollisionWarnTime = now;
+            }
+          } else if (currentWallDelta > 13) { wallEchoCard.classList.add('wall-near'); wallIcon.textContent = '🧱'; wallTitle.textContent = '近くに壁・物体あり'; wallDetail.textContent = `強反射 (+${currentWallDelta.toFixed(0)}dB / ~50cm)`; }
+          else if (currentWallDelta > 7) { wallEchoCard.classList.add('wall-near'); wallIcon.textContent = '📦'; wallTitle.textContent = '前方に障害物反応'; wallDetail.textContent = `反響検出 (+${currentWallDelta.toFixed(0)}dB / ~1.5m)`; }
+          else { wallIcon.textContent = '🌌'; wallTitle.textContent = '開放空間 (壁なし)'; wallDetail.textContent = `反射基準内 (${currentWallDelta.toFixed(0)})`; }
+        } else {
+          currentWallDelta = 0; wallEchoCard.className = 'entity-box'; wallIcon.textContent = '🔇'; wallTitle.textContent = '超音波停止中'; wallDetail.textContent = 'イヤホン/屋外時はOFF';
+        }
+
+        const diffLeft = Math.max(0, leftEnergy - baselineLeft), diffRight = Math.max(0, rightEnergy - baselineRight);
+        const totalDiff = diffLeft + diffRight, threshold = Number(sensSlider.value);
+
+        if (totalDiff > threshold && isOscillatorRunning) {
+          const isApproaching = diffRight >= diffLeft, dirText = getDirectionJpText(detectedDirection);
+          motionStatus.textContent = isApproaching ? `【${dirText}】接近検知` : `【${dirText}】離脱検知`;
+          motionStatus.style.color = isApproaching ? 'var(--approach)' : 'var(--recede)';
+          spawnSubmarineBlip(Math.max(0.20, Math.min(0.86, 1 - (totalDiff / (threshold * 4)))), isApproaching ? '#00ff9d' : '#ffb800', currentEntityType, estimatedVehicleTtc, detectedDirection);
+        } else {
+          if (pocketModeCheck.checked) motionStatus.textContent = isInGeofenceDanger ? '🚨 GPS警戒エリア内(最大警戒)' : (rearFocusCheck.checked ? '🛡️ 後方死角優先監視中' : '屋外モード(AI監視中)');
+          else if (isEarphoneConnected) motionStatus.textContent = 'イヤホン音楽同時モード';
+          else motionStatus.textContent = Number(volSlider.value) === 0 ? '超音波OFF' : '異常なし';
+          motionStatus.style.color = isInGeofenceDanger ? 'var(--warn)' : 'var(--accent)';
+        }
+      }
+      drawRadar(); drawSpectrum(dataArray, centerBin, maxOffset);
+      animId = requestAnimationFrame(loop);
+    }
+
+    function drawSubmarineWallBarrier(cx, cy, radius, isClose) {
+      const startAng = -Math.PI * 0.80, endAng = -Math.PI * 0.20;
+      const innerR = isClose ? radius * 0.30 : radius * 0.62, outerR = innerR + 18;
+      const mainColor = isClose ? '#ff3b5c' : '#ffb800', fillBg = isClose ? 'rgba(255, 59, 92, 0.24)' : 'rgba(255, 184, 0, 0.18)';
+      rCtx.save(); rCtx.beginPath(); rCtx.arc(cx, cy, outerR, startAng, endAng); rCtx.arc(cx, cy, innerR, endAng, startAng, true); rCtx.closePath();
+      rCtx.fillStyle = fillBg; rCtx.fill(); rCtx.clip();
+      rCtx.strokeStyle = isClose ? 'rgba(255, 59, 92, 0.55)' : 'rgba(255, 184, 0, 0.5)'; rCtx.lineWidth = 2;
+      for (let x = cx - radius; x <= cx + radius; x += 10) { rCtx.beginPath(); rCtx.moveTo(x, cy - radius); rCtx.lineTo(x - 35, cy); rCtx.stroke(); }
+      rCtx.restore(); rCtx.save();
+      rCtx.shadowColor = mainColor; rCtx.shadowBlur = 10; rCtx.strokeStyle = mainColor; rCtx.lineWidth = 3.5;
+      rCtx.beginPath(); rCtx.arc(cx, cy, innerR, startAng, endAng); rCtx.stroke();
+      rCtx.shadowBlur = 0; rCtx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      rCtx.fillStyle = '#ffffff'; rCtx.textAlign = 'center'; rCtx.textBaseline = 'middle';
+      rCtx.fillText(isClose ? '🧱 WALL ~0.3m!' : '📦 OBSTACLE ~1.5m', cx, cy - innerR - 10);
       rCtx.restore();
     }
 
     function drawRadar() {
-      const w = radarCanvas.width;
-      const h = radarCanvas.height;
-      const cx = w / 2;
-      const cy = h / 2;
-      const radius = w * 0.42;
-
-      rCtx.fillStyle = 'rgba(4, 12, 16, 0.22)';
-      rCtx.fillRect(0, 0, w, h);
-
+      const w = radarCanvas.width, h = radarCanvas.height, cx = w / 2, cy = h / 2, radius = w * 0.42;
+      rCtx.fillStyle = 'rgba(4, 12, 16, 0.22)'; rCtx.fillRect(0, 0, w, h);
       if (rearFocusCheck.checked) {
-        rCtx.save();
-        rCtx.beginPath();
-        rCtx.moveTo(cx, cy);
-        rCtx.arc(cx, cy, radius, Math.PI / 6, (Math.PI * 5) / 6);
-        rCtx.closePath();
-        rCtx.fillStyle = 'rgba(255, 59, 92, 0.12)';
-        rCtx.fill();
-
-        rCtx.strokeStyle = 'rgba(255, 59, 92, 0.35)';
-        rCtx.lineWidth = 1.5;
-        rCtx.stroke();
-        rCtx.restore();
+        rCtx.save(); rCtx.beginPath(); rCtx.moveTo(cx, cy); rCtx.arc(cx, cy, radius, Math.PI / 6, (Math.PI * 5) / 6); rCtx.closePath();
+        rCtx.fillStyle = 'rgba(255, 59, 92, 0.12)'; rCtx.fill(); rCtx.strokeStyle = 'rgba(255, 59, 92, 0.35)'; rCtx.lineWidth = 1.5; rCtx.stroke(); rCtx.restore();
       }
-
-      rCtx.strokeStyle = isInGeofenceDanger
-        ? 'rgba(255, 59, 92, 0.65)'
-        : (highestCrimeLevel >= 2 ? 'rgba(255, 184, 0, 0.45)' : 'rgba(0, 255, 157, 0.35)');
-      rCtx.lineWidth = 2;
-      rCtx.beginPath();
-      rCtx.arc(cx, cy, radius, 0, Math.PI * 2);
-      rCtx.stroke();
-
-      rCtx.strokeStyle = 'rgba(0, 240, 255, 0.16)';
-      rCtx.lineWidth = 1;
-      for (let i = 1; i <= 3; i++) {
-        rCtx.beginPath();
-        rCtx.arc(cx, cy, (radius / 4) * i, 0, Math.PI * 2);
-        rCtx.stroke();
-      }
-
-      rCtx.beginPath();
-      rCtx.moveTo(cx - radius, cy);
-      rCtx.lineTo(cx + radius, cy);
-      rCtx.moveTo(cx, cy - radius);
-      rCtx.lineTo(cx, cy + radius);
-      rCtx.stroke();
-
-      rCtx.save();
-      rCtx.font = 'bold 12px sans-serif';
-      rCtx.fillStyle = 'rgba(216, 232, 245, 0.8)';
-      rCtx.textAlign = 'center';
-      rCtx.textBaseline = 'middle';
+      rCtx.strokeStyle = isInGeofenceDanger ? 'rgba(255, 59, 92, 0.65)' : (highestCrimeLevel >= 2 ? 'rgba(255, 184, 0, 0.45)' : 'rgba(0, 255, 157, 0.35)');
+      rCtx.lineWidth = 2; rCtx.beginPath(); rCtx.arc(cx, cy, radius, 0, Math.PI * 2); rCtx.stroke();
+      rCtx.strokeStyle = 'rgba(0, 240, 255, 0.16)'; rCtx.lineWidth = 1;
+      for (let i = 1; i <= 3; i++) { rCtx.beginPath(); rCtx.arc(cx, cy, (radius / 4) * i, 0, Math.PI * 2); rCtx.stroke(); }
+      rCtx.beginPath(); rCtx.moveTo(cx - radius, cy); rCtx.lineTo(cx + radius, cy); rCtx.moveTo(cx, cy - radius); rCtx.lineTo(cx, cy + radius); rCtx.stroke();
+      rCtx.save(); rCtx.font = 'bold 12px sans-serif'; rCtx.fillStyle = 'rgba(216, 232, 245, 0.8)'; rCtx.textAlign = 'center'; rCtx.textBaseline = 'middle';
       rCtx.fillText('前', cx, cy - radius - 12);
       rCtx.fillStyle = rearFocusCheck.checked ? '#ff6b85' : 'rgba(216, 232, 245, 0.8)';
       rCtx.fillText(rearFocusCheck.checked ? '後(死角警戒)' : '後', cx, cy + radius + 13);
-      rCtx.fillStyle = 'rgba(216, 232, 245, 0.8)';
-      rCtx.fillText('左', cx - radius - 12, cy);
-      rCtx.fillText('右', cx + radius + 12, cy);
-      rCtx.restore();
-
-      rCtx.fillStyle = '#00f0ff';
-      rCtx.beginPath();
-      rCtx.arc(cx, cy, 3.5, 0, Math.PI * 2);
-      rCtx.fill();
-
-      if (currentWallDelta > 7) {
-        drawSubmarineWallBarrier(cx, cy, radius, currentWallDelta > 13);
-      }
+      rCtx.fillStyle = 'rgba(216, 232, 245, 0.8)'; rCtx.fillText('左', cx - radius - 12, cy); rCtx.fillText('右', cx + radius + 12, cy); rCtx.restore();
+      rCtx.fillStyle = '#00f0ff'; rCtx.beginPath(); rCtx.arc(cx, cy, 3.5, 0, Math.PI * 2); rCtx.fill();
+      if (currentWallDelta > 7) drawSubmarineWallBarrier(cx, cy, radius, currentWallDelta > 13);
 
       sweepAngle = (sweepAngle + 0.048) % (Math.PI * 2);
-      const sx = cx + Math.cos(sweepAngle) * radius;
-      const sy = cy + Math.sin(sweepAngle) * radius;
-
-      rCtx.save();
-      rCtx.beginPath();
-      rCtx.moveTo(cx, cy);
-      rCtx.arc(cx, cy, radius, sweepAngle - 0.35, sweepAngle);
-      rCtx.closePath();
-      rCtx.fillStyle = 'rgba(0, 255, 157, 0.09)';
-      rCtx.fill();
-      rCtx.restore();
-
+      const sx = cx + Math.cos(sweepAngle) * radius, sy = cy + Math.sin(sweepAngle) * radius;
+      rCtx.save(); rCtx.beginPath(); rCtx.moveTo(cx, cy); rCtx.arc(cx, cy, radius, sweepAngle - 0.35, sweepAngle); rCtx.closePath();
+      rCtx.fillStyle = 'rgba(0, 255, 157, 0.09)'; rCtx.fill(); rCtx.restore();
       const grad = rCtx.createLinearGradient(cx, cy, sx, sy);
-      grad.addColorStop(0, 'rgba(0, 255, 157, 0.1)');
-      grad.addColorStop(1, 'rgba(0, 255, 157, 0.95)');
+      grad.addColorStop(0, 'rgba(0, 255, 157, 0.1)'); grad.addColorStop(1, 'rgba(0, 255, 157, 0.95)');
+      rCtx.strokeStyle = grad; rCtx.lineWidth = 2.5; rCtx.beginPath(); rCtx.moveTo(cx, cy); rCtx.lineTo(sx, sy); rCtx.stroke();
 
-      rCtx.strokeStyle = grad;
-      rCtx.lineWidth = 2.5;
-      rCtx.beginPath();
-      rCtx.moveTo(cx, cy);
-      rCtx.lineTo(sx, sy);
-      rCtx.stroke();
-
-      rCtx.textAlign = 'left';
-      rCtx.textBaseline = 'middle';
-
+      rCtx.textAlign = 'left'; rCtx.textBaseline = 'middle';
       for (let i = blips.length - 1; i >= 0; i--) {
-        const b = blips[i];
-        const bx = cx + Math.cos(b.angle) * (radius * b.dist);
-        const by = cy + Math.sin(b.angle) * (radius * b.dist);
-
-        rCtx.save();
-        rCtx.globalAlpha = b.alpha;
-
-        rCtx.strokeStyle = b.color;
-        rCtx.lineWidth = 1.5;
-        rCtx.beginPath();
-        rCtx.arc(bx, by, b.ringRadius, 0, Math.PI * 2);
-        rCtx.stroke();
-
-        rCtx.shadowColor = b.color;
-        rCtx.shadowBlur = 12;
-        rCtx.fillStyle = b.color;
-        rCtx.beginPath();
-        rCtx.arc(bx, by, 5.5, 0, Math.PI * 2);
-        rCtx.fill();
-
-        rCtx.shadowBlur = 0;
-        rCtx.fillStyle = '#ffffff';
-        rCtx.beginPath();
-        rCtx.arc(bx, by, 2, 0, Math.PI * 2);
-        rCtx.fill();
-
+        const b = blips[i], bx = cx + Math.cos(b.angle) * (radius * b.dist), by = cy + Math.sin(b.angle) * (radius * b.dist);
+        rCtx.save(); rCtx.globalAlpha = b.alpha;
+        rCtx.strokeStyle = b.color; rCtx.lineWidth = 1.5; rCtx.beginPath(); rCtx.arc(bx, by, b.ringRadius, 0, Math.PI * 2); rCtx.stroke();
+        rCtx.shadowColor = b.color; rCtx.shadowBlur = 12; rCtx.fillStyle = b.color; rCtx.beginPath(); rCtx.arc(bx, by, 5.5, 0, Math.PI * 2); rCtx.fill();
+        rCtx.shadowBlur = 0; rCtx.fillStyle = '#ffffff'; rCtx.beginPath(); rCtx.arc(bx, by, 2, 0, Math.PI * 2); rCtx.fill();
         rCtx.font = '14px sans-serif';
-        if (b.entity === 'human') {
-          rCtx.fillText('🚶', bx + 9, by - 6);
-        } else if (b.entity === 'animal') {
-          rCtx.fillText('🐾', bx + 9, by - 6);
-        } else if (b.entity === 'vehicle') {
-          rCtx.fillText(b.ttc ? `🚗 ${b.ttc}s` : '🚗', bx + 9, by - 6);
-        }
-
+        if (b.entity === 'human') rCtx.fillText('🚶', bx + 9, by - 6);
+        else if (b.entity === 'animal') rCtx.fillText('🐾', bx + 9, by - 6);
+        else if (b.entity === 'vehicle') rCtx.fillText(b.ttc ? `🚗 ${b.ttc}s` : '🚗', bx + 9, by - 6);
         rCtx.restore();
-
-        b.ringRadius += 0.45;
-        b.alpha -= 0.014;
-        if (b.alpha <= 0) blips.splice(i, 1);
+        b.ringRadius += 0.45; b.alpha -= 0.014; if (b.alpha <= 0) blips.splice(i, 1);
       }
       rCtx.globalAlpha = 1.0;
     }
 
     function drawSpectrum(dataArray, centerBin, spanBins) {
-      const w = specCanvas.width;
-      const h = specCanvas.height;
-      sCtx.fillStyle = '#04080c';
-      sCtx.fillRect(0, 0, w, h);
-
-      const displayRange = spanBins + 10;
-      const startBin = Math.max(0, centerBin - displayRange);
-      const endBin = Math.min(dataArray.length - 1, centerBin + displayRange);
+      const w = specCanvas.width, h = specCanvas.height;
+      sCtx.fillStyle = '#04080c'; sCtx.fillRect(0, 0, w, h);
+      const displayRange = spanBins + 10, startBin = Math.max(0, centerBin - displayRange), endBin = Math.min(dataArray.length - 1, centerBin + displayRange);
       const totalBins = Math.max(1, endBin - startBin);
-
-      sCtx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
-      sCtx.beginPath();
-      sCtx.moveTo(w / 2, 0);
-      sCtx.lineTo(w / 2, h);
-      sCtx.stroke();
-
-      sCtx.strokeStyle = '#00f0ff';
-      sCtx.lineWidth = 2;
-      sCtx.beginPath();
-
+      sCtx.strokeStyle = 'rgba(0, 240, 255, 0.35)'; sCtx.beginPath(); sCtx.moveTo(w / 2, 0); sCtx.lineTo(w / 2, h); sCtx.stroke();
+      sCtx.strokeStyle = '#00f0ff'; sCtx.lineWidth = 2; sCtx.beginPath();
       for (let i = 0; i <= totalBins; i++) {
-        const val = dataArray[startBin + i] / 255;
-        const x = (i / totalBins) * w;
-        const y = h - val * (h - 10) - 4;
-        if (i === 0) sCtx.moveTo(x, y);
-        else sCtx.lineTo(x, y);
+        const x = (i / totalBins) * w, y = h - (dataArray[startBin + i] / 255) * (h - 10) - 4;
+        if (i === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
       }
       sCtx.stroke();
     }
 
-    // 初期化実行
-    updateGasConnectionUI();
-    updateNetworkInfo();
-    updateDataUsage();
-    initBatteryMonitor();
-    detectAudioOutputRoute();
-    drawRadar();
-
+    updateGasConnectionUI(); updateNetworkInfo(); updateDataUsage(); initBatteryMonitor(); detectAudioOutputRoute(); drawRadar();
     navigator.connection?.addEventListener('change', updateNetworkInfo);
     window.addEventListener('online', updateNetworkInfo);
     window.addEventListener('offline', updateNetworkInfo);
-
-    telemetryTimer = setInterval(() => {
-      updateDataUsage();
-      updatePowerTelemetry();
-    }, 1000);
+    telemetryTimer = setInterval(() => { updateDataUsage(); updatePowerTelemetry(); }, 1000);
   </script>
 </body>
 </html>
