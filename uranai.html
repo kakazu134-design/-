@@ -242,7 +242,7 @@
           <div class="jarvis-btn-row">
             <button type="button" id="btnJarvisStart" class="jarvis-core-btn" onclick="startJarvisVoiceScan()">🎙️ 音声スキャン</button>
             <button type="button" id="btnStopMic" class="jarvis-mini-btn stop-mic-btn" onclick="stopJarvisVoiceScan(true)">⏹️ 話終了＆鑑定</button>
-            <button type="button" id="btnAmbientScan" class="jarvis-mini-btn" style="border-color:rgba(52,211,153,0.7); color:#6ee7b7;" onclick="startAmbientScan()">🌐 周囲音(5秒)</button>
+            <button type="button" id="btnAmbientScan" class="jarvis-mini-btn" style="border-color:rgba(52,211,153,0.7); color:#6ee7b7;" onclick="toggleAmbientScan()">🌐 周囲音：OFF</button>
             <button type="button" class="jarvis-mini-btn" onclick="replayJarvisVoice()">🔊 読み上げ</button>
             <button type="button" class="jarvis-mini-btn" onclick="stopJarvisVoice()">🔇 停止</button>
             <button type="button" class="jarvis-mini-btn guide-btn" onclick="toggleUsageGuide()">💡 使い方</button>
@@ -256,7 +256,7 @@
       </div>
 
       <div id="jarvisMessage" class="jarvis-log">
-        [J.A.R.V.I.S.] 起動しました。「🎙️ 音声スキャン」で長文相談（終わったら「⏹️ 話終了＆鑑定」）、「🌐 周囲音(5秒)」で場の空気を計測できます。
+        [J.A.R.V.I.S.] 起動しました。「🎙️ 音声スキャン」で長文相談、「🌐 周囲音：OFF」で周囲の空気をリアルタイム監視できます。
       </div>
       <div class="jarvis-meta">
         <span id="jarvisVoiceText">🎙️ 収集音声：未取得</span>
@@ -266,7 +266,7 @@
       <div id="jarvisUsageGuide" class="jarvis-log jarvis-usage" style="display:none;">
         <strong>💡 J.A.R.V.I.S. 上手な使い方ガイド</strong><br>
         1️⃣ <strong>長文音声スキャン：</strong>「🎙️ 音声スキャン」を押して自分のペースで話し、話し終わったら「⏹️ 話終了＆鑑定」を押すと鑑定が始まります。<br>
-        2️⃣ <strong>周囲音スキャン（5秒）：</strong>「🌐 周囲音(5秒)」を押すと5秒間リアル波形で周囲の空気を判定し、次の鑑定やFの分析に反映します。<br>
+        2️⃣ <strong>周囲音 ON/OFF：</strong>「🌐 周囲音：OFF」を押すとONになり、リアル波形で周囲の空気を監視します。もう一度押すとOFFになります。<br>
         3️⃣ <strong>チェック式予定表：</strong>通勤・仕事・昼休憩・休日などをチェックして一括登録できます。その予定を成功させる運勢が出ます。<br>
         4️⃣ <strong>カメラ自動スキャン＆タロット：</strong>「📷 カメラ」タブは起動2秒後に自動スキャン可能。「🃏 タロット」タブで5種類の本格展開が使えます。
       </div>
@@ -688,11 +688,11 @@
     const PASSCODE_STORAGE_KEY = "uranai_passcode_v1";
     let userLat = null, userLon = null, bioMode = 'day', bioShift = 0, appInitialized = false;
     let lastSpeechQueue = [{ role: "jarvis", label: "J.A.R.V.I.S.", text: "システムは正常に稼働しています。音声スキャンまたは鑑定ボタンを押してください。" }];
-    let lastNogiText = "", lastFText = "";
-    let cachedVoices = [], activeUtterance = null;
+    let lastNogiText = "", lastFText = "", activeUtterance = null;
 
-    // 音声集音・波形・カメラコントロール用
-    let activeSpeechRec = null, isListeningMic = false, waveAnimId = null, isScanningAmbient = false, collectedTranscript = "";
+    // 音声集音・周囲音ON/OFF・カメラコントロール用
+    let activeSpeechRec = null, isListeningMic = false, waveAnimId = null, collectedTranscript = "";
+    let isScanningAmbient = false, ambientStream = null, ambientAudioCtx = null, ambientAnimId = null;
     let visionStream = null, visionFacingMode = "environment", selectedFileBase64 = null, autoScanTimer = null;
 
     function escapeHtml(str) {
@@ -706,11 +706,6 @@
       const p = str.split(/[-/]/).map(Number);
       if (p.length === 3 && !isNaN(p[0]) && !isNaN(p[1]) && !isNaN(p[2])) return new Date(p[0], p[1] - 1, p[2]);
       return new Date(str);
-    }
-
-    if ("speechSynthesis" in window) {
-      cachedVoices = window.speechSynthesis.getVoices();
-      window.speechSynthesis.onvoiceschanged = () => { cachedVoices = window.speechSynthesis.getVoices(); };
     }
 
     // 波形アニメーション
@@ -782,7 +777,7 @@
     }
 
     function lockApp(msg = "") {
-      stopJarvisVoice(); stopJarvisVoiceScan(false); stopVisionCamera();
+      stopJarvisVoice(); stopJarvisVoiceScan(false); stopAmbientScan(false); stopVisionCamera();
       localStorage.removeItem(PASSCODE_STORAGE_KEY);
       document.getElementById("authPassInput").value = "";
       document.getElementById("authErrMsg").innerText = msg;
@@ -794,18 +789,6 @@
     // Chrome無音バグ対策済み キャラクター別音声読み上げ
     // ==========================================
     let jarvisVoiceContext = { transcript: "", energyScore: null, conditionLabel: "未計測", ambientNoise: null, environmentLabel: "未計測", ambientDetail: "", capturedAt: null };
-
-    function getJapaneseMaleVoice() {
-      const voices = (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
-      const list = voices.length > 0 ? voices : cachedVoices;
-      const jaVoices = list.filter(v => v.lang && v.lang.toLowerCase().includes("ja"));
-      const maleKeywords = ["ichiro", "keita", "otoya", "hattori", "takumi", "kenji", "daichi", "naoki", "male", "男"];
-      for (const kw of maleKeywords) {
-        const hit = jaVoices.find(v => (v.name || "").toLowerCase().includes(kw));
-        if (hit) return hit;
-      }
-      return jaVoices[0] || null;
-    }
 
     function unlockSpeechEngine() {
       if (!("speechSynthesis" in window)) return;
@@ -832,7 +815,6 @@
 
       window.speechSynthesis.cancel();
       setTimeout(() => {
-        const maleVoice = getJapaneseMaleVoice();
         const playIdx = (idx) => {
           if (idx >= items.length) {
             activeUtterance = null;
@@ -847,7 +829,6 @@
           activeUtterance = uttr;
           uttr.lang = "ja-JP";
           uttr.volume = 1.0;
-          if (maleVoice) uttr.voice = maleVoice;
 
           if (item.role === "nogi") { uttr.rate = 0.98; uttr.pitch = 0.96; }
           else if (item.role === "f") { uttr.rate = 1.08; uttr.pitch = 0.65; }
@@ -914,7 +895,8 @@
     }
 
     function startJarvisVoiceScan() {
-      if (isListeningMic || isScanningAmbient) return;
+      if (isListeningMic) return;
+      stopAmbientScan(false);
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
         document.getElementById("jarvisMessage").innerText = "[ERROR] このブラウザは音声認識に未対応です。ChromeでGitHub PagesのURLを開いてください。";
@@ -964,15 +946,38 @@
       }
     }
 
-    // 周囲音（環境音）スキャン（5秒＆リアル波形）
+    // ==========================================
+    // 周囲音（環境音）ON/OFFスイッチ＆リアル波形表示
+    // ==========================================
+    async function toggleAmbientScan() {
+      if (isScanningAmbient) stopAmbientScan(true);
+      else await startAmbientScan();
+    }
+
+    function stopAmbientScan(notify = false) {
+      isScanningAmbient = false;
+      if (ambientAnimId) { cancelAnimationFrame(ambientAnimId); ambientAnimId = null; }
+      if (ambientStream) { ambientStream.getTracks().forEach(t => t.stop()); ambientStream = null; }
+      if (ambientAudioCtx) { try { ambientAudioCtx.close(); } catch (e) {} ambientAudioCtx = null; }
+      drawIdleWave();
+      const btn = document.getElementById("btnAmbientScan");
+      if (btn) {
+        btn.innerText = "🌐 周囲音：OFF";
+        btn.style.background = "rgba(15, 23, 42, 0.9)";
+        btn.style.color = "#6ee7b7";
+      }
+      document.getElementById("jarvisSysState").innerText = "SYS: ONLINE // STANDBY";
+      if (notify) {
+        document.getElementById("jarvisMessage").innerText = `[AMBIENT] 周囲音スキャンをOFFにしました（記録：${jarvisVoiceContext.environmentLabel}）。`;
+      }
+    }
+
     async function startAmbientScan() {
-      if (isScanningAmbient) return;
-      unlockSpeechEngine();
       stopJarvisVoice();
       stopJarvisVoiceScan(false);
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        document.getElementById("jarvisMessage").innerText = "[ERROR] このブラウザ・URLではマイク取得に対応していません。GitHub PagesのURLをChromeで開いてください。";
+        document.getElementById("jarvisMessage").innerText = "[ERROR] このURLではマイクが使えません。GitHub PagesのURLをChromeで開いてください。";
         return;
       }
 
@@ -981,80 +986,70 @@
       const canvas = document.getElementById("audioWaveCanvas");
       const ctx = canvas.getContext("2d");
 
-      btn.disabled = true; btn.innerText = "📡 計測中(5秒)...";
-      document.getElementById("jarvisSysState").innerText = "SYS: SCANNING AMBIENT...";
-      document.getElementById("jarvisMessage").innerText = "[AMBIENT] 5秒間、周囲の音と場の空気をリアル波形で解析しています...";
-
-      let stream = null, audioCtx = null, animId = null;
-      let ambientSamples = [], lowFreqSum = 0, highFreqSum = 0;
+      btn.innerText = "🟢 周囲音：ON";
+      btn.style.background = "rgba(16, 185, 129, 0.35)";
+      btn.style.color = "#ecfdf5";
+      document.getElementById("jarvisSysState").innerText = "SYS: AMBIENT MONITOR ON";
+      document.getElementById("jarvisMessage").innerText = "[AMBIENT] 周囲音をリアルタイム監視中... 止める時はもう一度「🟢 周囲音：ON」を押してください。";
 
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const source = audioCtx.createMediaStreamSource(stream);
-        const analyser = audioCtx.createAnalyser();
+        ambientStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        ambientAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = ambientAudioCtx.createMediaStreamSource(ambientStream);
+        const analyser = ambientAudioCtx.createAnalyser();
         analyser.fftSize = 256;
         source.connect(analyser);
 
         const timeData = new Uint8Array(analyser.fftSize);
         const freqData = new Uint8Array(analyser.frequencyBinCount);
-        const startTime = Date.now();
+        let frameCount = 0;
 
-        await new Promise((resolve) => {
-          function drawRealWave() {
-            if (Date.now() - startTime >= 5000) { resolve(); return; }
-            analyser.getByteTimeDomainData(timeData);
-            analyser.getByteFrequencyData(freqData);
-            const avg = freqData.reduce((a, b) => a + b, 0) / freqData.length;
-            ambientSamples.push(avg);
-            for (let i = 0; i < 12; i++) lowFreqSum += freqData[i];
-            for (let i = 12; i < 60; i++) highFreqSum += freqData[i];
+        function drawRealWave() {
+          if (!isScanningAmbient) return;
+          analyser.getByteTimeDomainData(timeData);
+          analyser.getByteFrequencyData(freqData);
 
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2; ctx.beginPath();
-            const sliceW = canvas.width / timeData.length; let x = 0;
-            for (let i = 0; i < timeData.length; i++) {
-              const y = ((timeData[i] / 128.0) * canvas.height) / 2;
-              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-              x += sliceW;
-            }
-            ctx.stroke();
-            animId = requestAnimationFrame(drawRealWave);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.strokeStyle = "#34d399";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          const sliceW = canvas.width / timeData.length;
+          let x = 0;
+          for (let i = 0; i < timeData.length; i++) {
+            const y = ((timeData[i] / 128.0) * canvas.height) / 2;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            x += sliceW;
           }
-          drawRealWave();
-        });
+          ctx.stroke();
 
-        const ambAvg = ambientSamples.length > 0 ? ambientSamples.reduce((a, b) => a + b, 0) / ambientSamples.length : 10;
-        const ambientNoise = Math.min(100, Math.max(5, Math.round(ambAvg * 2.1)));
-        const lowRatio = (lowFreqSum + highFreqSum) > 0 ? lowFreqSum / (lowFreqSum + highFreqSum) : 0.5;
+          frameCount++;
+          if (frameCount % 30 === 0) {
+            const avg = freqData.reduce((a, b) => a + b, 0) / freqData.length;
+            let lowSum = 0, highSum = 0;
+            for (let i = 0; i < 12; i++) lowSum += freqData[i];
+            for (let i = 12; i < 60; i++) highSum += freqData[i];
 
-        let environmentLabel = "静かな室内・自宅集中モード";
-        let ambientDetail = "環境ノイズが少なく集中しやすい状態";
-        if (ambientNoise >= 55) {
-          environmentLabel = lowRatio > 0.55 ? "移動中・屋外（走行音あり）" : "騒がしい環境（外出先・店舗など）";
-          ambientDetail = lowRatio > 0.55 ? "低周波ノイズ多め" : "中高音ノイズ多め";
-        } else if (ambientNoise >= 28) {
-          environmentLabel = lowRatio > 0.52 ? "屋内（空調・生活音あり）" : "カフェ・職場（会話音あり）";
-          ambientDetail = lowRatio > 0.52 ? "やや低音ベース" : "周囲の話し声・作業音あり";
+            const ambientNoise = Math.min(100, Math.max(5, Math.round(avg * 2.1)));
+            const lowRatio = (lowSum + highSum) > 0 ? lowSum / (lowSum + highSum) : 0.5;
+
+            let environmentLabel = "静かな室内・自宅集中モード";
+            if (ambientNoise >= 55) {
+              environmentLabel = lowRatio > 0.55 ? "移動中・屋外（走行音あり）" : "騒がしい環境（外出先・店舗など）";
+            } else if (ambientNoise >= 28) {
+              environmentLabel = lowRatio > 0.52 ? "屋内（空調・生活音あり）" : "カフェ・職場（会話音あり）";
+            }
+
+            jarvisVoiceContext.ambientNoise = ambientNoise;
+            jarvisVoiceContext.environmentLabel = environmentLabel;
+            jarvisVoiceContext.capturedAt = new Date().toLocaleTimeString("ja-JP");
+            document.getElementById("jarvisEnergyVal").innerText = `🌐 ${environmentLabel} (音量:${ambientNoise})`;
+          }
+          ambientAnimId = requestAnimationFrame(drawRealWave);
         }
-
-        jarvisVoiceContext.ambientNoise = ambientNoise;
-        jarvisVoiceContext.environmentLabel = environmentLabel;
-        jarvisVoiceContext.ambientDetail = ambientDetail;
-        jarvisVoiceContext.capturedAt = new Date().toLocaleTimeString("ja-JP");
-
-        document.getElementById("jarvisEnergyVal").innerText = `🌐 ${environmentLabel} (音量:${ambientNoise})`;
-        jarvisSpeak(`周囲音スキャン完了。現在の環境は「${environmentLabel}」、音量レベルは${ambientNoise}と判定しました。`);
+        drawRealWave();
       } catch (e) {
-        document.getElementById("jarvisMessage").innerText = `[周囲音エラー] マイクの取得に失敗しました（${e.name}）。権限とURLを確認してください。`;
-      } finally {
-        if (animId) cancelAnimationFrame(animId);
-        if (stream) stream.getTracks().forEach(t => t.stop());
-        if (audioCtx) { try { audioCtx.close(); } catch (e) {} }
-        drawIdleWave();
-        isScanningAmbient = false;
-        btn.disabled = false; btn.innerText = "🌐 周囲音(5秒)";
-        document.getElementById("jarvisSysState").innerText = "SYS: ONLINE // STANDBY";
+        stopAmbientScan(false);
+        document.getElementById("jarvisMessage").innerText = `[周囲音エラー] マイクの取得に失敗しました（${e.name}）。`;
       }
     }
 
