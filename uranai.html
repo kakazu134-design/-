@@ -265,9 +265,9 @@
 
       <div id="jarvisUsageGuide" class="jarvis-log jarvis-usage" style="display:none;">
         <strong>💡 J.A.R.V.I.S. 上手な使い方ガイド</strong><br>
-        1️⃣ <strong>長文音声スキャン：</strong>「🎙️ 音声スキャン」を押して自分のペースで話し、話し終わったら「⏹️ 話終了＆鑑定」を押すと鑑定が始まります。<br>
+        1️⃣ <strong>長文音声スキャン：</strong>「🎙️ 音声スキャン」を押して話し、終わったら「⏹️ 話終了＆鑑定」を押すと鑑定が始まります。<br>
         2️⃣ <strong>周囲音 ON/OFF：</strong>「🌐 周囲音：OFF」を押すとONになり、リアル波形で周囲の空気を監視します。もう一度押すとOFFになります。<br>
-        3️⃣ <strong>チェック式予定表：</strong>通勤・仕事・昼休憩・休日などをチェックして一括登録できます。その予定を成功させる運勢が出ます。<br>
+        3️⃣ <strong>チェック式予定表：</strong>通勤・仕事・昼休憩・休日などをチェックして一括登録できます。<br>
         4️⃣ <strong>カメラ自動スキャン＆タロット：</strong>「📷 カメラ」タブは起動2秒後に自動スキャン可能。「🃏 タロット」タブで5種類の本格展開が使えます。
       </div>
     </section>
@@ -690,7 +690,6 @@
     let lastSpeechQueue = [{ role: "jarvis", label: "J.A.R.V.I.S.", text: "システムは正常に稼働しています。音声スキャンまたは鑑定ボタンを押してください。" }];
     let lastNogiText = "", lastFText = "", activeUtterance = null;
 
-    // 音声集音・周囲音ON/OFF・カメラコントロール用
     let activeSpeechRec = null, isListeningMic = false, waveAnimId = null, collectedTranscript = "";
     let isScanningAmbient = false, ambientStream = null, ambientAudioCtx = null, ambientAnimId = null;
     let visionStream = null, visionFacingMode = "environment", selectedFileBase64 = null, autoScanTimer = null;
@@ -708,7 +707,6 @@
       return new Date(str);
     }
 
-    // 波形アニメーション
     function drawIdleWave() {
       if (waveAnimId) { cancelAnimationFrame(waveAnimId); waveAnimId = null; }
       const canvas = document.getElementById("audioWaveCanvas"); if (!canvas) return;
@@ -738,7 +736,6 @@
       loop();
     }
 
-    // セキュリティ認証
     function getSavedPasscode() { return localStorage.getItem(PASSCODE_STORAGE_KEY) || ""; }
 
     async function postToGas(bodyObj) {
@@ -786,18 +783,13 @@
     }
 
     // ==========================================
-    // Chrome無音バグ対策済み キャラクター別音声読み上げ
+    // シンプル＆確実なキャラクター別音声読み上げ
     // ==========================================
     let jarvisVoiceContext = { transcript: "", energyScore: null, conditionLabel: "未計測", ambientNoise: null, environmentLabel: "未計測", ambientDetail: "", capturedAt: null };
 
     function unlockSpeechEngine() {
       if (!("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.resume();
-        const silent = new SpeechSynthesisUtterance("");
-        silent.volume = 0;
-        window.speechSynthesis.speak(silent);
-      } catch (e) {}
+      try { window.speechSynthesis.resume(); } catch (e) {}
     }
 
     function toggleUsageGuide() {
@@ -805,16 +797,21 @@
       el.style.display = (el.style.display === "none") ? "block" : "none";
     }
 
-    function speakSequence(items) {
+    function speakSequence(items, isDirectClick = false) {
       if (!Array.isArray(items) || items.length === 0) return;
       lastSpeechQueue = items;
       const first = items[0];
       document.getElementById("jarvisMessage").innerText = `[${first.label || "J.A.R.V.I.S."}] ${first.text}`;
       if (document.getElementById("jarvisVoiceMute")?.checked) return;
-      if (!("speechSynthesis" in window)) return;
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("jarvisMessage").innerText = "[ERROR] このブラウザは音声読み上げに未対応です。";
+        return;
+      }
 
-      window.speechSynthesis.cancel();
-      setTimeout(() => {
+      const synth = window.speechSynthesis;
+      if (synth.speaking || synth.pending) synth.cancel();
+
+      const startPlay = () => {
         const playIdx = (idx) => {
           if (idx >= items.length) {
             activeUtterance = null;
@@ -830,9 +827,9 @@
           uttr.lang = "ja-JP";
           uttr.volume = 1.0;
 
-          if (item.role === "nogi") { uttr.rate = 0.98; uttr.pitch = 0.96; }
-          else if (item.role === "f") { uttr.rate = 1.08; uttr.pitch = 0.65; }
-          else { uttr.rate = 1.02; uttr.pitch = 0.78; }
+          if (item.role === "nogi") { uttr.rate = 0.98; uttr.pitch = 1.0; }
+          else if (item.role === "f") { uttr.rate = 1.08; uttr.pitch = 0.7; }
+          else { uttr.rate = 1.02; uttr.pitch = 0.85; }
 
           uttr.onstart = () => {
             const roleTag = item.role === "nogi" ? "NOGI SPEAKING..." : item.role === "f" ? "F (BEPPAN) SPEAKING..." : "J.A.R.V.I.S. SPEAKING...";
@@ -843,17 +840,20 @@
           uttr.onend = () => playIdx(idx + 1);
           uttr.onerror = () => playIdx(idx + 1);
 
-          window.speechSynthesis.resume();
-          window.speechSynthesis.speak(uttr);
+          synth.resume();
+          synth.speak(uttr);
         };
         playIdx(0);
-      }, 80);
+      };
+
+      if (isDirectClick) startPlay();
+      else setTimeout(startPlay, 60);
     }
 
-    function jarvisSpeak(text) { speakSequence([{ role: "jarvis", label: "J.A.R.V.I.S.", text }]); }
-    function speakNogiOnly() { unlockSpeechEngine(); if (lastNogiText) speakSequence([{ role: "nogi", label: "乃木憂助", text: `乃木です。${lastNogiText}` }]); }
-    function speakFOnly() { unlockSpeechEngine(); if (lastFText) speakSequence([{ role: "f", label: "F（別班）", text: `エフだ。${lastFText}` }]); }
-    function replayJarvisVoice() { unlockSpeechEngine(); speakSequence(lastSpeechQueue); }
+    function jarvisSpeak(text, isDirect = false) { speakSequence([{ role: "jarvis", label: "J.A.R.V.I.S.", text }], isDirect); }
+    function speakNogiOnly() { if (lastNogiText) speakSequence([{ role: "nogi", label: "乃木憂助", text: `乃木です。${lastNogiText}` }], true); }
+    function speakFOnly() { if (lastFText) speakSequence([{ role: "f", label: "F（別班）", text: `エフだ。${lastFText}` }], true); }
+    function replayJarvisVoice() { speakSequence(lastSpeechQueue, true); }
     function stopJarvisVoice() {
       activeUtterance = null;
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -880,14 +880,13 @@
       document.getElementById("jarvisSysState").innerText = "SYS: ONLINE // STANDBY";
 
       if (runFortune && collectedTranscript.trim()) {
-        unlockSpeechEngine();
         const userName = (document.getElementById("name").value || "マスター").split(/[\s ]+/)[0];
         jarvisVoiceContext.transcript = collectedTranscript.trim();
         jarvisVoiceContext.energyScore = 72;
         jarvisVoiceContext.conditionLabel = "音声入力OK";
         jarvisVoiceContext.capturedAt = new Date().toLocaleTimeString("ja-JP");
         document.getElementById("jarvisEnergyVal").innerText = "⚡ 音声取得完了";
-        jarvisSpeak(`了解しました、${userName}様。内容を反映して鑑定を実行します。`);
+        jarvisSpeak(`了解しました、${userName}様。内容を反映して鑑定を実行します。`, true);
         executeAllFortune();
       } else if (runFortune) {
         document.getElementById("jarvisMessage").innerText = "[J.A.R.V.I.S.] 集音を停止しました。";
@@ -1053,9 +1052,7 @@
       }
     }
 
-    // ==========================================
-    // タイムスケジュール予定表（チェック一括＆個別登録）
-    // ==========================================
+    // タイムスケジュール予定表
     function toggleSchedulePanel() {
       const c = document.getElementById("sched-panel").classList.toggle("is-collapsed");
       document.getElementById("btn-sched-toggle").textContent = c ? "予定を追加 ▼" : "閉じる ▲";
@@ -1124,9 +1121,7 @@
       } catch (e) {}
     }
 
-    // ==========================================
-    // 本格タロット専用タブ実行
-    // ==========================================
+    // 本格タロット専用タブ
     function executeTarotFortune() {
       unlockSpeechEngine();
       const activeKarte = window.getActiveKarte ? window.getActiveKarte() : {};
@@ -1166,9 +1161,7 @@
       }, () => { btn.disabled = false; btn.innerText = "🃏 カードをシャッフルして鑑定"; });
     }
 
-    // ==========================================
-    // ライブカメラ鑑定（起動時2秒後自動スキャン対応）
-    // ==========================================
+    // ライブカメラ鑑定
     async function startVisionCamera() {
       unlockSpeechEngine();
       stopVisionCamera();
@@ -1181,9 +1174,7 @@
 
         if (document.getElementById("camAutoScanCheck")?.checked) {
           document.getElementById("jarvisMessage").innerText = "[CAMERA] 映像を捕捉しました。2秒後に自動スキャンを実行します...";
-          autoScanTimer = setTimeout(() => {
-            if (visionStream) executeVisionFortune();
-          }, 2000);
+          autoScanTimer = setTimeout(() => { if (visionStream) executeVisionFortune(); }, 2000);
         }
       } catch (e) {
         ph.style.display = "block";
