@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIダイエット＆カロリー記録</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --orange: #f97316;
+      --red: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.25rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    h2 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-orange { background: var(--orange); color: #431407; }
+    .btn-sub { background: #334155; color: var(--text); font-weight: normal; font-size: 0.85rem; padding: 6px 10px; width: auto; margin-top: 0; }
+    .summary-box {
+      text-align: center;
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .summary-val { font-size: 1.2rem; font-weight: bold; }
+    .summary-lbl { font-size: 0.72rem; color: var(--muted); }
+    .plus { color: var(--red); }
+    .minus { color: var(--green); }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #334155;
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .status { font-size: 0.82rem; color: var(--accent); margin-top: 8px; min-height: 1.2em; }
+    .hidden { display: none; }
+    .pfc-bar { font-size: 0.8rem; color: var(--muted); text-align: center; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>
+    <span>🔥 AIダイエット記録</span>
+    <button class="btn-sub" onclick="toggleSettings()">⚙️ 設定</button>
+  </h1>
+
+  <!-- 設定エリア（APIキー不要・GAS URLのみ） -->
+  <div id="settingsCard" class="card">
+    <h2>⚙️ 初期設定（ブラウザに保存）</h2>
+    <div style="margin-bottom: 10px;">
+      <label>GAS ウェブアプリURL</label>
+      <input type="url" id="gasUrl" placeholder="https://script.google.com/macros/s/..." />
+    </div>
+    <div class="grid-2" style="margin-bottom: 10px;">
+      <div>
+        <label>年齢</label>
+        <input type="number" id="age" value="45" />
+      </div>
+      <div>
+        <label>性別</label>
+        <select id="gender">
+          <option value="male">男性</option>
+          <option value="female">女性</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label>身長 (cm)</label>
+        <input type="number" id="height" value="170" step="0.1" />
+      </div>
+      <div>
+        <label>体重 (kg)</label>
+        <input type="number" id="weight" value="70" step="0.1" />
+      </div>
+    </div>
+    <button class="btn-green" onclick="saveSettings()">設定を保存して閉じる</button>
+  </div>
+
+  <!-- 本日の収支ダッシュボード -->
+  <div class="card">
+    <h2>📊 本日のカロリー収支</h2>
+    <div class="grid-3">
+      <div class="summary-box">
+        <div class="summary-lbl">摂取カロリー</div>
+        <div class="summary-val" id="dispIn">0</div>
+        <div class="summary-lbl">kcal</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-lbl">総消費(基礎+運動)</div>
+        <div class="summary-val" id="dispOut">0</div>
+        <div class="summary-lbl">kcal</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-lbl">収支バランス</div>
+        <div class="summary-val" id="dispDiff">0</div>
+        <div class="summary-lbl">kcal</div>
+      </div>
+    </div>
+    <div class="pfc-bar" id="dispPfc">P: 0g / F: 0g / C: 0g（基礎代謝: 0 kcal）</div>
+  </div>
+
+  <!-- 食事スキャン＆フリーワード入力 -->
+  <div class="card">
+    <h2>🍽️ 食事を記録（写真は残りません）</h2>
+
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleCameraScan(event)" />
+    <button class="btn-orange" id="btnCamera" onclick="document.getElementById('cameraInput').click()">
+      📷 カメラで食品スキャン（テキスト化）
+    </button>
+
+    <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;" />
+
+    <label>✍️ フリーワードで食べたものを入力</label>
+    <input type="text" id="foodText" placeholder="例：唐揚げ弁当、カップ麺とオクラ納豆" />
+    <div class="grid-2" style="margin-top: 6px;">
+      <button id="btnAiText" onclick="handleFreeTextAI()">🤖 AIで自動計算</button>
+      <button class="btn-green" onclick="toggleManual()">🔢 手動で数値入力</button>
+    </div>
+
+    <div id="manualArea" class="hidden" style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);">
+      <div class="grid-2">
+        <div>
+          <label>カロリー (kcal)</label>
+          <input type="number" id="manualKcal" placeholder="例: 450" />
+        </div>
+        <div>
+          <label>タンパク質 P (g・任意)</label>
+          <input type="number" id="manualP" placeholder="0" />
+        </div>
+      </div>
+      <button class="btn-green" onclick="saveManualMeal()">手動で記録する</button>
+    </div>
+
+    <div class="status" id="mealStatus"></div>
+  </div>
+
+  <!-- 歩数・トレーニング記録 -->
+  <div class="card">
+    <h2>🏃 歩数・トレーニングを記録</h2>
+    <div style="margin-bottom: 10px;">
+      <label>本日の歩数</label>
+      <input type="number" id="steps" value="5000" step="100" oninput="updateDashboard()" />
+    </div>
+    <div class="grid-2">
+      <div>
+        <label>トレーニング項目</label>
+        <select id="trainingType" onchange="updateDashboard()">
+          <option value="0">なし</option>
+          <option value="3.5">ウォーキング (3.5 METs)</option>
+          <option value="5.0">自重筋トレ・スクワット (5.0 METs)</option>
+          <option value="6.0">ウェイトトレーニング (6.0 METs)</option>
+          <option value="7.0">ジョギング (7.0 METs)</option>
+          <option value="8.0">ランニング・HIIT (8.0 METs)</option>
+          <option value="4.0">サイクリング (4.0 METs)</option>
+          <option value="2.5">ストレッチ・ヨガ (2.5 METs)</option>
+        </select>
+      </div>
+      <div>
+        <label>時間 (分)</label>
+        <input type="number" id="trainingMin" value="0" min="0" oninput="updateDashboard()" />
+      </div>
+    </div>
+    <button onclick="saveActivity()">運動データをシートに保存</button>
+    <div class="status" id="actStatus"></div>
+  </div>
+
+  <!-- 本日の食事履歴 -->
+  <div class="card">
+    <h2>📝 本日の記録リスト</h2>
+    <div id="logList">まだ記録がありません</div>
+  </div>
+
+  <script>
+    const TODAY = new Date().toISOString().slice(0, 10);
+
+    window.onload = () => {
+      loadSettings();
+      renderLogs();
+      updateDashboard();
+    };
+
+    function toggleSettings() {
+      document.getElementById("settingsCard").classList.toggle("hidden");
+    }
+
+    function toggleManual() {
+      document.getElementById("manualArea").classList.toggle("hidden");
+    }
+
+    function saveSettings() {
+      const cfg = {
+        gasUrl: document.getElementById("gasUrl").value.trim(),
+        age: Number(document.getElementById("age").value) || 45,
+        gender: document.getElementById("gender").value,
+        height: Number(document.getElementById("height").value) || 170,
+        weight: Number(document.getElementById("weight").value) || 70
+      };
+      localStorage.setItem("diet_cfg", JSON.stringify(cfg));
+      document.getElementById("settingsCard").classList.add("hidden");
+      updateDashboard();
+      alert("設定を保存しました！");
+    }
+
+    function loadSettings() {
+      const raw = localStorage.getItem("diet_cfg");
+      if (!raw) return;
+      const cfg = JSON.parse(raw);
+      document.getElementById("gasUrl").value = cfg.gasUrl || "";
+      document.getElementById("age").value = cfg.age || 45;
+      document.getElementById("gender").value = cfg.gender || "male";
+      document.getElementById("height").value = cfg.height || 170;
+      document.getElementById("weight").value = cfg.weight || 70;
+      if (cfg.gasUrl) {
+        document.getElementById("settingsCard").classList.add("hidden");
+      }
+    }
+
+    function getTodayLogs() {
+      return JSON.parse(localStorage.getItem("diet_logs_" + TODAY) || "[]");
+    }
+
+    function addTodayLog(item) {
+      const logs = getTodayLogs();
+      logs.unshift(item);
+      localStorage.setItem("diet_logs_" + TODAY, JSON.stringify(logs));
+      renderLogs();
+      updateDashboard();
+    }
+
+    function calcBMR() {
+      const age = Number(document.getElementById("age").value) || 45;
+      const weight = Number(document.getElementById("weight").value) || 70;
+      const height = Number(document.getElementById("height").value) || 170;
+      const gender = document.getElementById("gender").value;
+      if (gender === "male") {
+        return Math.round(13.397 * weight + 4.799 * height - 5.677 * age + 88.362);
+      } else {
+        return Math.round(9.247 * weight + 3.098 * height - 4.33 * age + 447.593);
+      }
+    }
+
+    function calcActivity() {
+      const weight = Number(document.getElementById("weight").value) || 70;
+      const steps = Number(document.getElementById("steps").value) || 0;
+      const mets = Number(document.getElementById("trainingType").value) || 0;
+      const min = Number(document.getElementById("trainingMin").value) || 0;
+      const stepsKcal = Math.round(weight * steps * 0.0005);
+      const trainingKcal = Math.round(mets * weight * (min / 60) * 1.05);
+      return { steps, stepsKcal, trainingKcal };
+    }
+
+    function updateDashboard() {
+      const bmr = calcBMR();
+      const act = calcActivity();
+      const totalOut = bmr + act.stepsKcal + act.trainingKcal;
+
+      const logs = getTodayLogs();
+      let totalIn = 0, p = 0, f = 0, c = 0;
+      logs.forEach(item => {
+        totalIn += Number(item.calories) || 0;
+        p += Number(item.p) || 0;
+        f += Number(item.f) || 0;
+        c += Number(item.c) || 0;
+      });
+
+      const diff = totalIn - totalOut;
+      document.getElementById("dispIn").textContent = totalIn;
+      document.getElementById("dispOut").textContent = totalOut;
+      const diffEl = document.getElementById("dispDiff");
+      diffEl.textContent = (diff > 0 ? "+" : "") + diff;
+      diffEl.className = "summary-val " + (diff <= 0 ? "minus" : "plus");
+      document.getElementById("dispPfc").textContent =
+        `P: ${Math.round(p)}g / F: ${Math.round(f)}g / C: ${Math.round(c)}g（基礎代謝: ${bmr} kcal）`;
+    }
+
+    function renderLogs() {
+      const logs = getTodayLogs();
+      const container = document.getElementById("logList");
+      if (logs.length === 0) {
+        container.innerHTML = "<div style='color:#94a3b8;font-size:0.85rem;'>まだ記録がありません</div>";
+        return;
+      }
+      container.innerHTML = logs.map(item => `
+        <div class="log-item">
+          <div>
+            <span class="badge">${item.method}</span>
+            <strong>${item.name}</strong>
+            <div style="font-size:0.75rem;color:#94a3b8;">P:${item.p}g / F:${item.f}g / C:${item.c}g</div>
+          </div>
+          <div style="font-weight:bold;color:#38bdf8;">${item.calories} kcal</div>
+        </div>
+      `).join("");
+    }
+
+    // 1. カメラスキャン（GAS経由でAI解析→写真は即破棄）
+    async function handleCameraScan(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const status = document.getElementById("mealStatus");
+      status.textContent = "📷 AI解析中（写真は保存されません）...";
+
+      try {
+        const base64 = await resizeImageToBase64(file, 800);
+        event.target.value = ""; // メモリから破棄
+
+        const res = await postToGAS({ type: "analyze_camera", image: base64 });
+        if (res.status !== "ok") throw new Error(res.message);
+
+        addTodayLog(res.meal);
+        status.textContent = `✅ 「${res.meal.name} (${res.meal.calories}kcal)」を記録しました！`;
+      } catch (e) {
+        status.textContent = "❌ エラー: " + e.message;
+      }
+    }
+
+    // 2. フリーワードAI自動計算（GAS経由）
+    async function handleFreeTextAI() {
+      const text = document.getElementById("foodText").value.trim();
+      if (!text) return alert("食べたものを入力してください");
+      const status = document.getElementById("mealStatus");
+      status.textContent = "🤖 カロリーを計算中...";
+
+      try {
+        const res = await postToGAS({ type: "analyze_text", text });
+        if (res.status !== "ok") throw new Error(res.message);
+
+        addTodayLog(res.meal);
+        document.getElementById("foodText").value = "";
+        status.textContent = `✅ 「${res.meal.name} (${res.meal.calories}kcal)」を記録しました！`;
+      } catch (e) {
+        status.textContent = "❌ エラー: " + e.message;
+      }
+    }
+
+    // 3. 手動記録
+    async function saveManualMeal() {
+      const name = document.getElementById("foodText").value.trim() || "食事";
+      const calories = Number(document.getElementById("manualKcal").value);
+      const p = Number(document.getElementById("manualP").value) || 0;
+      if (!calories) return alert("カロリーを入力してください");
+
+      const status = document.getElementById("mealStatus");
+      status.textContent = "💾 保存中...";
+      try {
+        const meal = { name, calories, p, f: 0, c: 0, method: "手動" };
+        await postToGAS({ type: "meal", ...meal });
+        addTodayLog(meal);
+        document.getElementById("foodText").value = "";
+        document.getElementById("manualKcal").value = "";
+        document.getElementById("manualP").value = "";
+        document.getElementById("manualArea").classList.add("hidden");
+        status.textContent = `✅ 「${name} (${calories}kcal)」を記録しました！`;
+      } catch (e) {
+        status.textContent = "❌ エラー: " + e.message;
+      }
+    }
+
+    // 運動データのGAS保存
+    async function saveActivity() {
+      const status = document.getElementById("actStatus");
+      status.textContent = "💾 スプレッドシートへ送信中...";
+      const bmr = calcBMR();
+      const act = calcActivity();
+      const selectEl = document.getElementById("trainingType");
+      const trainingLabel = selectEl.options[selectEl.selectedIndex].text;
+      const min = Number(document.getElementById("trainingMin").value) || 0;
+
+      const payload = {
+        type: "activity",
+        age: document.getElementById("age").value,
+        weight: document.getElementById("weight").value,
+        height: document.getElementById("height").value,
+        gender: document.getElementById("gender").value === "male" ? "男性" : "女性",
+        bmr,
+        steps: act.steps,
+        stepsKcal: act.stepsKcal,
+        trainingText: min > 0 ? `${trainingLabel} ${min}分` : "なし",
+        trainingKcal: act.trainingKcal,
+        totalBurned: bmr + act.stepsKcal + act.trainingKcal
+      };
+
+      try {
+        const res = await postToGAS(payload);
+        if (res.status !== "ok") throw new Error(res.message);
+        status.textContent = "✅ 運動データをスプレッドシートに保存しました！";
+      } catch (e) {
+        status.textContent = "❌ 送信エラー: " + e.message;
+      }
+    }
+
+    // GAS へ送信してレスポンスを受け取る
+    async function postToGAS(payload) {
+      const gasUrl = document.getElementById("gasUrl").value.trim();
+      if (!gasUrl) throw new Error("設定からGAS ウェブアプリURLを入力してください");
+      const res = await fetch(gasUrl, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function resizeImageToBase64(file, maxSize) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > h && w > maxSize) { h *= maxSize / w; w = maxSize; }
+            else if (h > maxSize) { w *= maxSize / h; h = maxSize; }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
+            resolve(dataUrl.split(",")[1]);
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+  </script>
+</body>
+</html>
