@@ -59,6 +59,7 @@
     .btn-green { background: var(--green); color: #052e16; }
     .btn-orange { background: var(--orange); color: #431407; }
     .btn-sub { background: #334155; color: var(--text); font-weight: normal; font-size: 0.85rem; padding: 6px 10px; width: auto; margin-top: 0; }
+    .btn-del { background: transparent; color: var(--red); border: 1px solid var(--border); width: auto; padding: 2px 8px; margin-top: 0; font-size: 0.8rem; }
     .summary-box {
       text-align: center;
       background: #0f172a;
@@ -90,6 +91,13 @@
     .status { font-size: 0.82rem; color: var(--accent); margin-top: 8px; min-height: 1.2em; }
     .hidden { display: none; }
     .pfc-bar { font-size: 0.8rem; color: var(--muted); text-align: center; margin-top: 8px; }
+    .training-list {
+      margin-top: 10px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
   </style>
 </head>
 <body>
@@ -98,7 +106,7 @@
     <button class="btn-sub" onclick="toggleSettings()">⚙️ 設定</button>
   </h1>
 
-  <!-- 設定エリア（APIキー不要・GAS URLのみ） -->
+  <!-- 設定エリア -->
   <div id="settingsCard" class="card">
     <h2>⚙️ 初期設定（ブラウザに保存）</h2>
     <div style="margin-bottom: 10px;">
@@ -189,39 +197,56 @@
     <div class="status" id="mealStatus"></div>
   </div>
 
-  <!-- 歩数・トレーニング記録 -->
+  <!-- 歩数・トレーニング記録（細分化・回数対応版） -->
   <div class="card">
     <h2>🏃 歩数・トレーニングを記録</h2>
-    <div style="margin-bottom: 10px;">
+    <div style="margin-bottom: 12px;">
       <label>本日の歩数</label>
-      <input type="number" id="steps" value="5000" step="100" oninput="updateDashboard()" />
+      <input type="number" id="steps" value="5000" step="100" oninput="saveStepsAndUpdate()" />
     </div>
+
     <div class="grid-2">
       <div>
-        <label>トレーニング項目</label>
-        <select id="trainingType" onchange="updateDashboard()">
-          <option value="0">なし</option>
-          <option value="3.5">ウォーキング (3.5 METs)</option>
-          <option value="5.0">自重筋トレ・スクワット (5.0 METs)</option>
-          <option value="6.0">ウェイトトレーニング (6.0 METs)</option>
-          <option value="7.0">ジョギング (7.0 METs)</option>
-          <option value="8.0">ランニング・HIIT (8.0 METs)</option>
-          <option value="4.0">サイクリング (4.0 METs)</option>
-          <option value="2.5">ストレッチ・ヨガ (2.5 METs)</option>
+        <label>トレーニング種目</label>
+        <select id="trainingType" onchange="updateUnitLabel()">
+          <optgroup label="筋トレ（回数）">
+            <option value="pushup" data-unit="回" data-rate="0.4">腕立て伏せ</option>
+            <option value="situp" data-unit="回" data-rate="0.3">腹筋（クランチ）</option>
+            <option value="backext" data-unit="回" data-rate="0.3">背筋</option>
+            <option value="squat" data-unit="回" data-rate="0.5">スクワット</option>
+            <option value="lunge" data-unit="回" data-rate="0.45">ランジ</option>
+            <option value="pullup" data-unit="回" data-rate="1.0">懸垂（チンニング）</option>
+            <option value="burpee" data-unit="回" data-rate="1.2">バーピー</option>
+          </optgroup>
+          <optgroup label="体幹・有酸素（時間）">
+            <option value="plank" data-unit="分" data-rate="3.8">プランク</option>
+            <option value="walk" data-unit="分" data-rate="3.5">ウォーキング</option>
+            <option value="jog" data-unit="分" data-rate="7.0">ジョギング</option>
+            <option value="run" data-unit="分" data-rate="8.0">ランニング・HIIT</option>
+            <option value="cycle" data-unit="分" data-rate="4.0">サイクリング</option>
+            <option value="yoga" data-unit="分" data-rate="2.5">ストレッチ・ヨガ</option>
+          </optgroup>
         </select>
       </div>
       <div>
-        <label>時間 (分)</label>
-        <input type="number" id="trainingMin" value="0" min="0" oninput="updateDashboard()" />
+        <label id="amountLabel">回数 (回)</label>
+        <input type="number" id="trainingAmount" value="20" min="1" />
       </div>
     </div>
-    <button onclick="saveActivity()">運動データをシートに保存</button>
+    <button class="btn-green" onclick="addTraining()">＋ トレーニングを追加</button>
+
+    <!-- 追加済みトレーニングリスト -->
+    <div id="trainingListBox" class="training-list hidden">
+      <div id="trainingList"></div>
+    </div>
+
+    <button onclick="saveActivity()" style="margin-top: 12px;">運動データをシートに保存</button>
     <div class="status" id="actStatus"></div>
   </div>
 
   <!-- 本日の食事履歴 -->
   <div class="card">
-    <h2>📝 本日の記録リスト</h2>
+    <h2>📝 本日の食事リスト</h2>
     <div id="logList">まだ記録がありません</div>
   </div>
 
@@ -230,6 +255,10 @@
 
     window.onload = () => {
       loadSettings();
+      const savedSteps = localStorage.getItem("diet_steps_" + TODAY);
+      if (savedSteps !== null) document.getElementById("steps").value = savedSteps;
+      updateUnitLabel();
+      renderTrainings();
       renderLogs();
       updateDashboard();
     };
@@ -240,6 +269,14 @@
 
     function toggleManual() {
       document.getElementById("manualArea").classList.toggle("hidden");
+    }
+
+    function updateUnitLabel() {
+      const sel = document.getElementById("trainingType");
+      const opt = sel.options[sel.selectedIndex];
+      const unit = opt.dataset.unit;
+      document.getElementById("amountLabel").textContent = unit === "回" ? "回数 (回)" : "時間 (分)";
+      document.getElementById("trainingAmount").value = unit === "回" ? 20 : 10;
     }
 
     function saveSettings() {
@@ -270,6 +307,11 @@
       }
     }
 
+    function saveStepsAndUpdate() {
+      localStorage.setItem("diet_steps_" + TODAY, document.getElementById("steps").value);
+      updateDashboard();
+    }
+
     function getTodayLogs() {
       return JSON.parse(localStorage.getItem("diet_logs_" + TODAY) || "[]");
     }
@@ -280,6 +322,64 @@
       localStorage.setItem("diet_logs_" + TODAY, JSON.stringify(logs));
       renderLogs();
       updateDashboard();
+    }
+
+    function getTodayTrainings() {
+      return JSON.parse(localStorage.getItem("diet_trainings_" + TODAY) || "[]");
+    }
+
+    function addTraining() {
+      const sel = document.getElementById("trainingType");
+      const opt = sel.options[sel.selectedIndex];
+      const name = opt.text;
+      const unit = opt.dataset.unit;
+      const rate = Number(opt.dataset.rate);
+      const amount = Number(document.getElementById("trainingAmount").value) || 0;
+      if (amount <= 0) return alert("回数または時間を入力してください");
+
+      const weight = Number(document.getElementById("weight").value) || 70;
+      let kcal = 0;
+      if (unit === "回") {
+        // 体重70kg基準の1回あたり消費カロリーを体重で補正
+        kcal = Math.max(1, Math.round(rate * (weight / 70) * amount));
+      } else {
+        // METs × 体重(kg) × 時間(h) × 1.05
+        kcal = Math.max(1, Math.round(rate * weight * (amount / 60) * 1.05));
+      }
+
+      const list = getTodayTrainings();
+      list.push({ name, amount, unit, kcal });
+      localStorage.setItem("diet_trainings_" + TODAY, JSON.stringify(list));
+      renderTrainings();
+      updateDashboard();
+    }
+
+    function removeTraining(index) {
+      const list = getTodayTrainings();
+      list.splice(index, 1);
+      localStorage.setItem("diet_trainings_" + TODAY, JSON.stringify(list));
+      renderTrainings();
+      updateDashboard();
+    }
+
+    function renderTrainings() {
+      const list = getTodayTrainings();
+      const box = document.getElementById("trainingListBox");
+      const container = document.getElementById("trainingList");
+      if (list.length === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      container.innerHTML = list.map((t, i) => `
+        <div class="log-item">
+          <div><strong>${t.name}</strong> ${t.amount}${t.unit}</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="color:#22c55e;font-weight:bold;">-${t.kcal} kcal</span>
+            <button class="btn-del" onclick="removeTraining(${i})">×</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     function calcBMR() {
@@ -297,11 +397,15 @@
     function calcActivity() {
       const weight = Number(document.getElementById("weight").value) || 70;
       const steps = Number(document.getElementById("steps").value) || 0;
-      const mets = Number(document.getElementById("trainingType").value) || 0;
-      const min = Number(document.getElementById("trainingMin").value) || 0;
       const stepsKcal = Math.round(weight * steps * 0.0005);
-      const trainingKcal = Math.round(mets * weight * (min / 60) * 1.05);
-      return { steps, stepsKcal, trainingKcal };
+
+      const list = getTodayTrainings();
+      const trainingKcal = list.reduce((sum, t) => sum + t.kcal, 0);
+      const trainingText = list.length > 0
+        ? list.map(t => `${t.name} ${t.amount}${t.unit}`).join(" / ")
+        : "なし";
+
+      return { steps, stepsKcal, trainingKcal, trainingText };
     }
 
     function updateDashboard() {
@@ -347,7 +451,6 @@
       `).join("");
     }
 
-    // 1. カメラスキャン（GAS経由でAI解析→写真は即破棄）
     async function handleCameraScan(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -356,7 +459,7 @@
 
       try {
         const base64 = await resizeImageToBase64(file, 800);
-        event.target.value = ""; // メモリから破棄
+        event.target.value = "";
 
         const res = await postToGAS({ type: "analyze_camera", image: base64 });
         if (res.status !== "ok") throw new Error(res.message);
@@ -368,7 +471,6 @@
       }
     }
 
-    // 2. フリーワードAI自動計算（GAS経由）
     async function handleFreeTextAI() {
       const text = document.getElementById("foodText").value.trim();
       if (!text) return alert("食べたものを入力してください");
@@ -387,7 +489,6 @@
       }
     }
 
-    // 3. 手動記録
     async function saveManualMeal() {
       const name = document.getElementById("foodText").value.trim() || "食事";
       const calories = Number(document.getElementById("manualKcal").value);
@@ -410,15 +511,11 @@
       }
     }
 
-    // 運動データのGAS保存
     async function saveActivity() {
       const status = document.getElementById("actStatus");
       status.textContent = "💾 スプレッドシートへ送信中...";
       const bmr = calcBMR();
       const act = calcActivity();
-      const selectEl = document.getElementById("trainingType");
-      const trainingLabel = selectEl.options[selectEl.selectedIndex].text;
-      const min = Number(document.getElementById("trainingMin").value) || 0;
 
       const payload = {
         type: "activity",
@@ -429,7 +526,7 @@
         bmr,
         steps: act.steps,
         stepsKcal: act.stepsKcal,
-        trainingText: min > 0 ? `${trainingLabel} ${min}分` : "なし",
+        trainingText: act.trainingText,
         trainingKcal: act.trainingKcal,
         totalBurned: bmr + act.stepsKcal + act.trainingKcal
       };
@@ -443,7 +540,6 @@
       }
     }
 
-    // GAS へ送信してレスポンスを受け取る
     async function postToGAS(payload) {
       const gasUrl = document.getElementById("gasUrl").value.trim();
       if (!gasUrl) throw new Error("設定からGAS ウェブアプリURLを入力してください");
