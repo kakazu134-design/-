@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>J.A.R.V.I.S. 総合運命HUDモニターAI</title>
+  <title>J.A.R.V.I.S. 5ステップ戦略運命HUD</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -78,6 +78,30 @@
     .jarvis-log { margin-top: 8px; background: rgba(2, 12, 27, 0.88); border-left: 3px solid #38bdf8; padding: 8px 10px; border-radius: 4px; font-size: 12px; color: #e0f2fe; line-height: 1.55; }
     .jarvis-usage { border-left-color: #fbbf24; background: rgba(15, 23, 42, 0.94); font-size: 12px; line-height: 1.65; }
     .jarvis-meta { display: flex; justify-content: space-between; font-size: 11px; color: #7dd3fc; margin-top: 6px; flex-wrap: wrap; gap: 4px; }
+
+    /* 5ステップ課題構造化 入力ボックス＆結果レポート */
+    .step1-input-box { background: linear-gradient(145deg, rgba(12, 30, 56, 0.92), rgba(4, 15, 32, 0.95)); border: 1px solid rgba(251, 191, 36, 0.55); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .step1-input-header { font-size: 12px; font-weight: bold; color: #fde047; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .step-chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .step-preset-btn { background: rgba(2, 12, 27, 0.9); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 999px; padding: 4px 9px; font-size: 11px; cursor: pointer; }
+    .step-preset-btn:hover { border-color: #fbbf24; color: #fde047; }
+
+    .strategy-pipeline { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .step-card { position: relative; background: rgba(4, 14, 30, 0.94); border: 1px solid rgba(56, 189, 248, 0.35); border-left: 4px solid #38bdf8; border-radius: 8px; padding: 11px 12px; }
+    .step-card.s1 { border-left-color: #fbbf24; background: linear-gradient(145deg, rgba(40, 28, 10, 0.55), rgba(6, 16, 34, 0.95)); }
+    .step-card.s2 { border-left-color: #38bdf8; }
+    .step-card.s3 { border-left-color: #34d399; }
+    .step-card.s4 { border-left-color: #c084fc; }
+    .step-card.s5 { border-left-color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.5); background: linear-gradient(145deg, rgba(46, 12, 28, 0.85), rgba(10, 20, 42, 0.95)); }
+    .step-badge-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+    .step-num-badge { font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 999px; background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+    .step-card.s1 .step-num-badge { background: rgba(251, 191, 36, 0.2); color: #fde047; border-color: rgba(251, 191, 36, 0.5); }
+    .step-card.s3 .step-num-badge { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.5); }
+    .step-card.s4 .step-num-badge { background: rgba(192, 132, 252, 0.2); color: #e9d5ff; border-color: rgba(192, 132, 252, 0.5); }
+    .step-card.s5 .step-num-badge { background: rgba(244, 63, 94, 0.25); color: #fecdd3; border-color: rgba(244, 63, 94, 0.6); }
+    .step-horizon { font-size: 10px; color: #94a3b8; font-weight: bold; }
+    .step-headline { font-size: 13px; font-weight: bold; color: #fff; margin-bottom: 5px; }
+    .step-body { font-size: 13px; line-height: 1.6; color: #e2e8f0; }
 
     /* タイムスケジュール予定表 */
     .sched-container { background: rgba(8, 22, 46, 0.9); border: 1px solid rgba(56, 189, 248, 0.55); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
@@ -155,7 +179,7 @@
     .metric-pill-label { font-size: 10px; color: #7dd3fc; }
     .metric-pill-val { font-size: 13px; font-weight: bold; color: #fbbf24; margin-top: 2px; }
     .sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 12px; background: #020c1b; padding: 4px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.35); }
-    .sub-tab-btn { padding: 8px 2px; border: none; border-radius: 6px; background: transparent; color: #7dd3fc; font-size: 11px; font-weight: bold; cursor: pointer; text-align: center; }
+    .sub-tab-btn { padding: 8px 2px; border: none; border-radius: 6px; background: transparent; color: #7dd3fc; font-size: 10px; font-weight: bold; cursor: pointer; text-align: center; }
     .sub-tab-btn.active { background: #38bdf8; color: #020813; }
     .best-days-box { background: rgba(2, 12, 27, 0.9); border: 1px solid rgba(251, 191, 36, 0.55); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
     .best-days-title { font-size: 12px; font-weight: bold; color: #fbbf24; margin-bottom: 6px; }
@@ -222,7 +246,7 @@
   <!-- アプリ本体 -->
   <div id="appMainWrapper" style="display:none;">
     <button type="button" class="lock-top-btn" onclick="lockApp()">🔒 LOCK</button>
-    <h2>⚡ J.A.R.V.I.S. 運命HUDモニター</h2>
+    <h2>⚡ J.A.R.V.I.S. 5ステップ運命HUD</h2>
 
     <!-- J.A.R.V.I.S. HUD パネル -->
     <section class="jarvis-hud">
@@ -256,7 +280,7 @@
       </div>
 
       <div id="jarvisMessage" class="jarvis-log">
-        [J.A.R.V.I.S.] 起動しました。「🎙️ 音声スキャン」で長文相談、「🌐 周囲音：OFF」で周囲の空気をリアルタイム監視できます。
+        [J.A.R.V.I.S.] 5ステップ戦略鑑定モードで起動しました。Step 1の「モヤモヤ・選択肢」を入力して実行すると、命術×卜術で腹落ちする一手を導きます。
       </div>
       <div class="jarvis-meta">
         <span id="jarvisVoiceText">🎙️ 収集音声：未取得</span>
@@ -264,23 +288,22 @@
       </div>
 
       <div id="jarvisUsageGuide" class="jarvis-log jarvis-usage" style="display:none;">
-        <strong>💡 J.A.R.V.I.S. 上手な使い方ガイド</strong><br>
-        1️⃣ <strong>長文音声スキャン：</strong>「🎙️ 音声スキャン」を押して話し、終わったら「⏹️ 話終了＆鑑定」を押すと鑑定が始まります。<br>
-        2️⃣ <strong>周囲音 ON/OFF：</strong>「🌐 周囲音：OFF」を押すとONになり、リアル波形で周囲の空気を監視します。もう一度押すとOFFになります。<br>
-        3️⃣ <strong>チェック式予定表：</strong>通勤・仕事・昼休憩・休日などをチェックして一括登録できます。<br>
-        4️⃣ <strong>カメラ自動スキャン＆タロット：</strong>「📷 カメラ」タブは起動2秒後に自動スキャン可能。「🃏 タロット」タブで5種類の本格展開が使えます。
+        <strong>💡 5ステップ戦略鑑定の使い方</strong><br>
+        1️⃣ <strong>課題構造化（Step 1）：</strong>表面的なモヤモヤと迷っている選択肢（A案 vs B案など）を入力します。曖昧なままでもAIがボトルネックを言語化します。<br>
+        2️⃣ <strong>命術→卜術の直列鑑定（Step 2〜5）：</strong>四柱推命（前提とフェーズ）→九星気学（時期・方位・戦術）→タロット（現場の盲点）→最終一手の筋道まで1本のストーリーで出力します。<br>
+        3️⃣ <strong>音声＆周囲音：</strong>「🎙️ 音声スキャン」で声入力、「🌐 周囲音：OFF」で環境音監視ができます。自動読み上げがブロックされる端末では「🔊 読み上げ」をタップしてください。
       </div>
     </section>
 
     <div class="tabs">
-      <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">🌌 総合</button>
+      <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">🌌 戦略鑑定</button>
       <button class="tab-btn" id="tabTarot" onclick="switchTab('tarot')">🃏 タロット</button>
       <button class="tab-btn" id="tabVision" onclick="switchTab('vision')">📷 カメラ</button>
       <button class="tab-btn" id="tabCompat" onclick="switchTab('compat')">💕 相性</button>
       <button class="tab-btn" id="tabRoadmap" onclick="switchTab('roadmap')">🧭 未来</button>
     </div>
 
-    <!-- タブ1：総合鑑定 -->
+    <!-- タブ1：5ステップ戦略鑑定（総合HUD） -->
     <div id="viewAll">
       <section id="karte-section" class="karte-container">
         <div class="karte-toolbar">
@@ -333,7 +356,7 @@
             </div>
           </div>
           <label for="karte-job-detail">現在の仕事内容・業務状況</label>
-          <input type="text" id="karte-job-detail" placeholder="例：平日はデータ入力、休日はAIアプリ開発など">
+          <input type="text" id="karte-job-detail" placeholder="例：平日は新業務、土日祝はフリーランス案件など">
           <label>叶えたい願望・テーマ</label>
           <div class="karte-checkbox-group" id="karte-wishes">
             <label class="karte-chip"><input type="checkbox" value="lottery"> 💰 宝くじ・臨時収入</label>
@@ -389,7 +412,7 @@
       </section>
 
       <div class="card">
-        <div class="section-title">🔮 TARGET PARAMETERS // 鑑定条件</div>
+        <div class="section-title">🔮 TARGET PARAMETERS // 5ステップ戦略鑑定</div>
         <span class="gps-badge" id="gpsStatus">📍 GPS連動：位置情報取得中...</span>
         <input type="hidden" id="name">
         <input type="hidden" id="birthday" value="1981-03-21">
@@ -410,6 +433,24 @@
           </div>
         </div>
         <input type="hidden" id="targetTime">
+
+        <!-- STEP 1：問いの焦点を絞り、課題を構造化する -->
+        <div class="step1-input-box">
+          <div class="step1-input-header">
+            <span>🎯 STEP 1｜問いの焦点・課題の構造化</span>
+            <span style="font-size:10px; color:#94a3b8;">任意（空欄でも自動構造化）</span>
+          </div>
+          <div class="step-chip-row">
+            <button type="button" class="step-preset-btn" onclick="applyStep1Preset('work')">💼 仕事・立ち回りvs別軸</button>
+            <button type="button" class="step-preset-btn" onclick="applyStep1Preset('money')">💰 金運・投資/勝負の判断</button>
+            <button type="button" class="step-preset-btn" onclick="applyStep1Preset('relation')">🤝 対人・説得/交渉の一手</button>
+            <button type="button" class="step-preset-btn" onclick="applyStep1Preset('timing')">🧭 動く時期・方位の決定</button>
+          </div>
+          <label for="surfaceIssue">① 表面的なモヤモヤ・今の状況</label>
+          <textarea id="surfaceIssue" rows="2" placeholder="例：今の仕事がしんどく、このまま続けるべきかモヤモヤしている"></textarea>
+          <label for="decisionOptions">② 検証したい選択肢・問いの焦点（A案 vs B案など）</label>
+          <input type="text" id="decisionOptions" placeholder="例：A案＝今の環境で立ち回りを変える ／ B案＝別軸（副業・転職）にリソースを移す">
+        </div>
 
         <!-- チェックマーク付きタイムスケジュール予定表 -->
         <div class="sched-container">
@@ -443,12 +484,13 @@
           <div id="schedListContainer" class="sched-list"></div>
         </div>
 
-        <button class="btn-main" id="btnRunAll" onclick="executeAllFortune()">⚡ 全占術×予定表×知識DB×別班分析を実行</button>
+        <button class="btn-main" id="btnRunAll" onclick="executeAllFortune()">⚡ 5ステップ戦略鑑定を実行（課題構造化→命術→卜術→統合）</button>
       </div>
 
+      <!-- 鑑定結果エリア -->
       <div id="allResultArea" style="display:none;">
         <div class="card">
-          <div class="section-title">🌟 STATUS MONITOR（<span id="dispDateTime"></span>）</div>
+          <div class="section-title">🌟 STRATEGY MONITOR（<span id="dispDateTime"></span>）</div>
           <div class="dashboard-grid">
             <div class="rank-banner" id="rankBannerBox">
               <div style="font-size:11px; color:#7dd3fc;">総合運命スコア</div>
@@ -468,14 +510,17 @@
           </div>
 
           <div class="sub-tabs">
-            <button type="button" class="sub-tab-btn active" id="subBtnMain" onclick="switchResultSubTab('main')">📊 運勢・別班</button>
-            <button type="button" class="sub-tab-btn" id="subBtnTime" onclick="switchResultSubTab('time')">⏰ 時間割</button>
+            <button type="button" class="sub-tab-btn active" id="subBtnMain" onclick="switchResultSubTab('main')">🗺️ 5ステップ戦略</button>
+            <button type="button" class="sub-tab-btn" id="subBtnTime" onclick="switchResultSubTab('time')">⏰ 時間割・詳細</button>
             <button type="button" class="sub-tab-btn" id="subBtnEnv" onclick="switchResultSubTab('env')">🌤️ 天気・地域</button>
             <button type="button" class="sub-tab-btn" id="subBtnDetail" onclick="switchResultSubTab('detail')">📖 取説・五格</button>
           </div>
 
-          <div id="subViewMain"><div id="allLuckContainer">AIが鑑定中...</div></div>
-          <div id="subViewTime" style="display:none;"><div id="timeScheduleContainer">最適スケジュールを構築中...</div></div>
+          <div id="subViewMain"><div id="allLuckContainer">5ステップ戦略レポートを生成中...</div></div>
+          <div id="subViewTime" style="display:none;">
+            <div id="timeScheduleContainer">最適スケジュールを構築中...</div>
+            <div id="categoryLuckContainer" style="margin-top:12px;"></div>
+          </div>
           <div id="subViewEnv" style="display:none;"><div id="envDataContainer"></div><div id="envSynchroBox" style="margin-top:10px;"></div></div>
           <div id="subViewDetail" style="display:none;">
             <div class="result-item" style="background:#020c1b; padding:10px; border-radius:6px; margin-bottom:10px;">
@@ -529,8 +574,8 @@
           <option value="choice">5枚引き：二者択一（AとBの未来比較）</option>
           <option value="celtic">10枚引き：ケルト十字（徹底深掘り）</option>
         </select>
-        <label for="tarotQuestion">占いたい質問・悩み</label>
-        <textarea id="tarotQuestion" rows="2" placeholder="例：今の副業をこのまま進めるべき？／A案とB案どちらが良い？"></textarea>
+        <label for="tarotQuestion">占いたい質問・悩み（具体的に絞るほど精度が上がります）</label>
+        <textarea id="tarotQuestion" rows="2" placeholder="例：今のタイミングで動いた場合の見落としは？／A案とB案で3ヶ月後にどう差がつくか"></textarea>
         <button type="button" class="btn-tarot" id="btnRunTarot" onclick="executeTarotFortune()">🃏 カードをシャッフルして鑑定</button>
       </div>
       <div id="tarotResultArea" class="card" style="display:none;">
@@ -687,7 +732,7 @@
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbynhr-mYks0F5HlGPN54KdH-fVSmW6VW1Y-RddjWou7uWlDbOsP9b1BDTm-rU6uKc-3/exec";
     const PASSCODE_STORAGE_KEY = "uranai_passcode_v1";
     let userLat = null, userLon = null, bioMode = 'day', bioShift = 0, appInitialized = false;
-    let lastSpeechQueue = [{ role: "jarvis", label: "J.A.R.V.I.S.", text: "システムは正常に稼働しています。音声スキャンまたは鑑定ボタンを押してください。" }];
+    let lastSpeechQueue = [{ role: "jarvis", label: "J.A.R.V.I.S.", text: "5ステップ戦略システムが稼働中です。モヤモヤや選択肢を入力して鑑定を実行してください。" }];
     let lastNogiText = "", lastFText = "", activeUtterance = null;
 
     let activeSpeechRec = null, isListeningMic = false, waveAnimId = null, collectedTranscript = "";
@@ -705,6 +750,24 @@
       const p = str.split(/[-/]/).map(Number);
       if (p.length === 3 && !isNaN(p[0]) && !isNaN(p[1]) && !isNaN(p[2])) return new Date(p[0], p[1] - 1, p[2]);
       return new Date(str);
+    }
+
+    function applyStep1Preset(type) {
+      const surfaceEl = document.getElementById("surfaceIssue");
+      const optEl = document.getElementById("decisionOptions");
+      if (type === "work") {
+        surfaceEl.value = "今の仕事や業務負担にモヤモヤがあり、どこに力を注ぐべきか迷っている";
+        optEl.value = "A案：今の環境で立ち回りを変える ／ B案：別軸（副業・案件・転職）にリソースを移す";
+      } else if (type === "money") {
+        surfaceEl.value = "収入や勝負どころのタイミングを見極めたい";
+        optEl.value = "A案：今は攻めて投資・挑戦する ／ B案：今は守りで資金と仕組みを固める";
+      } else if (type === "relation") {
+        surfaceEl.value = "相手との距離感や提案・説得の進め方に迷いがある";
+        optEl.value = "A案：正面から論理で押し切る ／ B案：相手の状況に合わせて協調・根回しから入る";
+      } else if (type === "timing") {
+        surfaceEl.value = "大きな行動や移動・契約をいつ実行すべきか判断したい";
+        optEl.value = "A案：今すぐ動く ／ B案：追い風の時期・吉方位まで待って仕掛ける";
+      }
     }
 
     function drawIdleWave() {
@@ -783,7 +846,7 @@
     }
 
     // ==========================================
-    // シンプル＆確実なキャラクター別音声読み上げ
+    // エラー可視化＆安全フォールバック付き音声読み上げ
     // ==========================================
     let jarvisVoiceContext = { transcript: "", energyScore: null, conditionLabel: "未計測", ambientNoise: null, environmentLabel: "未計測", ambientDetail: "", capturedAt: null };
 
@@ -801,53 +864,74 @@
       if (!Array.isArray(items) || items.length === 0) return;
       lastSpeechQueue = items;
       const first = items[0];
-      document.getElementById("jarvisMessage").innerText = `[${first.label || "J.A.R.V.I.S."}] ${first.text}`;
+      const msgEl = document.getElementById("jarvisMessage");
+      if (msgEl) msgEl.innerText = `[${first.label || "J.A.R.V.I.S."}] ${first.text}`;
       if (document.getElementById("jarvisVoiceMute")?.checked) return;
+
       if (!("speechSynthesis" in window)) {
-        document.getElementById("jarvisMessage").innerText = "[ERROR] このブラウザは音声読み上げに未対応です。";
+        if (msgEl) msgEl.innerText = "[TTS ERROR] このブラウザは音声読み上げに未対応です。";
         return;
       }
 
       const synth = window.speechSynthesis;
-      if (synth.speaking || synth.pending) synth.cancel();
+      try { if (synth.speaking || synth.pending) synth.cancel(); } catch (e) {}
 
-      const startPlay = () => {
-        const playIdx = (idx) => {
-          if (idx >= items.length) {
-            activeUtterance = null;
-            document.getElementById("jarvisSysState").innerText = "SYS: ONLINE // STANDBY";
-            drawIdleWave();
-            return;
-          }
-          const item = items[idx];
-          if (!item.text || item.text === "-") return playIdx(idx + 1);
+      const voices = synth.getVoices ? synth.getVoices() : [];
+      const jaVoice = voices.find(v => /ja/i.test(v.lang || "")) || null;
 
-          const uttr = new SpeechSynthesisUtterance(item.text);
-          activeUtterance = uttr;
-          uttr.lang = "ja-JP";
-          uttr.volume = 1.0;
+      const playIdx = (idx) => {
+        if (idx >= items.length) {
+          activeUtterance = null;
+          document.getElementById("jarvisSysState").innerText = "SYS: ONLINE // STANDBY";
+          drawIdleWave();
+          return;
+        }
+        const item = items[idx];
+        const cleanText = String(item.text || "").replace(/\s+/g, " ").trim();
+        if (!cleanText || cleanText === "-") return playIdx(idx + 1);
 
-          if (item.role === "nogi") { uttr.rate = 0.98; uttr.pitch = 1.0; }
-          else if (item.role === "f") { uttr.rate = 1.08; uttr.pitch = 0.7; }
-          else { uttr.rate = 1.02; uttr.pitch = 0.85; }
+        const uttr = new SpeechSynthesisUtterance(cleanText);
+        activeUtterance = uttr;
+        uttr.lang = "ja-JP";
+        if (jaVoice) uttr.voice = jaVoice;
+        uttr.volume = 1.0;
 
-          uttr.onstart = () => {
-            const roleTag = item.role === "nogi" ? "NOGI SPEAKING..." : item.role === "f" ? "F (BEPPAN) SPEAKING..." : "J.A.R.V.I.S. SPEAKING...";
-            document.getElementById("jarvisSysState").innerText = `SYS: ${roleTag}`;
-            document.getElementById("jarvisMessage").innerText = `[${item.label || "J.A.R.V.I.S."}] ${item.text}`;
-            startActiveWave(item.role === "f" ? "#f43f5e" : "#38bdf8");
-          };
-          uttr.onend = () => playIdx(idx + 1);
-          uttr.onerror = () => playIdx(idx + 1);
+        if (item.role === "nogi") { uttr.rate = 0.98; uttr.pitch = 1.0; }
+        else if (item.role === "f") { uttr.rate = 1.06; uttr.pitch = 0.72; }
+        else { uttr.rate = 1.02; uttr.pitch = 0.88; }
 
-          synth.resume();
-          synth.speak(uttr);
+        let finished = false;
+        const nextOnce = () => {
+          if (finished) return;
+          finished = true;
+          playIdx(idx + 1);
         };
-        playIdx(0);
+
+        uttr.onstart = () => {
+          const roleTag = item.role === "nogi" ? "NOGI SPEAKING..." : item.role === "f" ? "F (BEPPAN) SPEAKING..." : "J.A.R.V.I.S. SPEAKING...";
+          document.getElementById("jarvisSysState").innerText = `SYS: ${roleTag}`;
+          if (msgEl) msgEl.innerText = `[${item.label || "J.A.R.V.I.S."}] ${cleanText}`;
+          startActiveWave(item.role === "f" ? "#f43f5e" : "#38bdf8");
+        };
+        uttr.onend = nextOnce;
+        uttr.onerror = (ev) => {
+          const errCode = ev && ev.error ? ev.error : "unknown";
+          if (msgEl) msgEl.innerText = `[TTS ERROR: ${errCode}] 音声再生がブロックまたは失敗しました。「🔊 読み上げ」を手動タップしてお試しください。`;
+          activeUtterance = null;
+          document.getElementById("jarvisSysState").innerText = "SYS: TTS READY (TAP TO PLAY)";
+          drawIdleWave();
+        };
+
+        try {
+          if (synth.paused) synth.resume();
+          synth.speak(uttr);
+        } catch (err) {
+          if (msgEl) msgEl.innerText = `[TTS EXCEPTION] ${err.message}`;
+        }
       };
 
-      if (isDirectClick) startPlay();
-      else setTimeout(startPlay, 60);
+      if (isDirectClick) playIdx(0);
+      else setTimeout(() => playIdx(0), 120);
     }
 
     function jarvisSpeak(text, isDirect = false) { speakSequence([{ role: "jarvis", label: "J.A.R.V.I.S.", text }], isDirect); }
@@ -885,8 +969,11 @@
         jarvisVoiceContext.energyScore = 72;
         jarvisVoiceContext.conditionLabel = "音声入力OK";
         jarvisVoiceContext.capturedAt = new Date().toLocaleTimeString("ja-JP");
+        // Step 1のモヤモヤ欄が空なら音声内容を自動セット
+        const surfaceEl = document.getElementById("surfaceIssue");
+        if (surfaceEl && !surfaceEl.value.trim()) surfaceEl.value = collectedTranscript.trim();
         document.getElementById("jarvisEnergyVal").innerText = "⚡ 音声取得完了";
-        jarvisSpeak(`了解しました、${userName}様。内容を反映して鑑定を実行します。`, true);
+        jarvisSpeak(`了解しました、${userName}様。お話しいただいた内容をStep 1に取り込んで戦略鑑定を実行します。`, true);
         executeAllFortune();
       } else if (runFortune) {
         document.getElementById("jarvisMessage").innerText = "[J.A.R.V.I.S.] 集音を停止しました。";
@@ -911,7 +998,7 @@
       stopBtn.style.display = "inline-block";
       document.getElementById("arcReactor").classList.add("listening");
       document.getElementById("jarvisSysState").innerText = "SYS: LISTENING SPEECH...";
-      document.getElementById("jarvisMessage").innerText = `[LISTENING] ${userName}様、話し終わったら「⏹️ 話終了＆鑑定」を押してください...`;
+      document.getElementById("jarvisMessage").innerText = `[LISTENING] ${userName}様、今のモヤモヤや迷いを話して「⏹️ 話終了＆鑑定」を押してください...`;
       startActiveWave("#fb7185");
 
       const rec = new SpeechRec();
@@ -1660,36 +1747,80 @@
       return `${'★'.repeat(starCount) + '☆'.repeat(5 - starCount)} (${s}点)`;
     }
 
-    function renderAllLuckCards(cat) {
-      if (!cat) return '<div class="luck-box">鑑定データの取得に失敗しました。</div>';
-      const sc = cat.scores || { total: 80, love: 75, work: 80, money: 80, health: 80 };
+    // 5ステップ戦略レポートのメイン描画（既存GAS応答へのフォールバック付き）
+    function renderStrategyPipeline(res) {
+      const cat = res.aiCategories || {};
+      const s1Text = cat.step1Structure || (document.getElementById('surfaceIssue').value.trim()
+        ? `モヤモヤ「${document.getElementById('surfaceIssue').value.trim()}」の核心を整理し、優先順位を絞って判断します。`
+        : "表面的な不安を整理し、「今どこにリソースを集中すべきか」に焦点を絞って鑑定します。");
+      const s2Text = cat.step2Shichu || `日柱：${res.shichu?.nikkan || '-'} ／ 基準日干支：${res.shichu?.targetKanshi || '-'}。${res.shichu?.dayModeDesc || ''} ${cat.baseStrength || ''}`;
+      const s3Text = cat.step3Kyusei || `本命星：${res.honmei || '-'} ／ 吉方位：${res.directionAndFengShui?.luckyDirs || '-'} ／ 注意方位：${res.directionAndFengShui?.unluckyDirs || '-'}。${cat.directionDetailAdvice || ''}`;
+      const s4Text = cat.step4Tarot || `展開カード：${res.tarot?.name || '-'}（${res.tarot?.meaning || '-'}）。${cat.gambleReason || ''}`;
+      const s5Text = cat.step5Integration || cat.total || '-';
+
       const schedHtml = cat.scheduleAdvice && cat.scheduleAdvice !== '-'
         ? `<div class="luck-box sched"><div class="luck-title"><span>📅 予定表への運勢＆成功アドバイス</span></div><div class="luck-text">${escapeHtml(cat.scheduleAdvice)}</div></div>`
         : '';
       const beppanHtml = (cat.nogiAnalysis || cat.fAnalysis)
         ? `<div class="beppan-grid">
              <div class="nogi-card">
-               <div class="luck-title" style="color:#7dd3fc;"><span>🕊️ 乃木憂助</span><button type="button" class="mini-speak-btn" onclick="speakNogiOnly()">🔊</button></div>
+               <div class="luck-title" style="color:#7dd3fc;"><span>🕊️ 乃木憂助（調和視点）</span><button type="button" class="mini-speak-btn" onclick="speakNogiOnly()">🔊</button></div>
                <div class="luck-text">${escapeHtml(cat.nogiAnalysis || '-')}</div>
              </div>
              <div class="f-card">
-               <div class="luck-title" style="color:#fda4af;"><span>🕶️ F（別班）</span><button type="button" class="mini-speak-btn" onclick="speakFOnly()">🔊</button></div>
+               <div class="luck-title" style="color:#fda4af;"><span>🕶️ F（冷徹・合理視点）</span><button type="button" class="mini-speak-btn" onclick="speakFOnly()">🔊</button></div>
                <div class="luck-text">${escapeHtml(cat.fAnalysis || '-')}</div>
              </div>
            </div>`
         : '';
       const knHtml = cat.knowledgeAdvice && cat.knowledgeAdvice !== '-'
-        ? `<div class="luck-box knowledge"><div class="luck-title"><span>📚 J.A.R.V.I.S. 知識DBアドバイス（金運・モテ・スパイ・教養）</span></div><div class="luck-text">${escapeHtml(cat.knowledgeAdvice)}</div></div>`
+        ? `<div class="luck-box knowledge"><div class="luck-title"><span>📚 J.A.R.V.I.S. 知識DBアドバイス</span></div><div class="luck-text">${escapeHtml(cat.knowledgeAdvice)}</div></div>`
         : '';
+
       return `
-        <div class="go-sign-box">
-          <div style="font-size:12px; color:#fde047; margin-bottom:4px;"><strong>💡 勝負運の根拠：</strong>${escapeHtml(cat.gambleReason || '-')}</div>
-          <div class="action-row action-best"><strong>✅ 最優先ベストアクション：</strong><br>${escapeHtml(cat.bestAction || '-')}</div>
-          <div class="action-row action-ng"><strong>⚠️ NGアクション：</strong><br>${escapeHtml(cat.ngAction || '-')}</div>
+        <div class="strategy-pipeline">
+          <div class="step-card s1">
+            <div class="step-badge-row"><span class="step-num-badge">STEP 1｜課題の構造化</span><span class="step-horizon">顧客課題分析フェーズ</span></div>
+            <div class="step-headline">🎯 表面的なモヤモヤ → 核心ボトルネックの特定</div>
+            <div class="step-body">${escapeHtml(s1Text)}</div>
+          </div>
+
+          <div class="step-card s2">
+            <div class="step-badge-row"><span class="step-num-badge">STEP 2｜四柱推命</span><span class="step-horizon">生涯の資質・1年〜10年軸</span></div>
+            <div class="step-headline">🐉 前提条件と勝ちパターン（${escapeHtml(res.shichu?.nikkan || '-')} × ${escapeHtml(res.shichu?.targetKanshi || '-')}）</div>
+            <div class="step-body">${escapeHtml(s2Text)}</div>
+          </div>
+
+          <div class="step-card s3">
+            <div class="step-badge-row"><span class="step-num-badge">STEP 3｜九星気学</span><span class="step-horizon">月・日単位 ＆ 空間方位</span></div>
+            <div class="step-headline">🧭 時期・方位・立ち回り（${escapeHtml(res.honmei || '-')}）</div>
+            <div class="step-body">${escapeHtml(s3Text)}</div>
+          </div>
+
+          <div class="step-card s4">
+            <div class="step-badge-row"><span class="step-num-badge">STEP 4｜タロット</span><span class="step-horizon">現在〜数ヶ月先の現場スキャン</span></div>
+            <div class="step-headline">🃏 現場のリアルと盲点（${escapeHtml(res.tarot?.name || '-')}）</div>
+            <div class="step-body">${escapeHtml(s4Text)}</div>
+          </div>
+
+          <div class="step-card s5">
+            <div class="step-badge-row"><span class="step-num-badge">STEP 5｜命術 × 卜術の統合</span><span class="step-horizon">意思決定・最終一手</span></div>
+            <div class="step-headline">⚡ なぜ今この一手なのか（納得の結論）</div>
+            <div class="step-body">${escapeHtml(s5Text)}</div>
+            <div class="action-row action-best"><strong>✅ 最優先ベストアクション：</strong><br>${escapeHtml(cat.bestAction || '-')}</div>
+            <div class="action-row action-ng"><strong>⚠️ 避けるべきNGアクション：</strong><br>${escapeHtml(cat.ngAction || '-')}</div>
+          </div>
         </div>
         ${schedHtml}
         ${beppanHtml}
         ${knHtml}
+      `;
+    }
+
+    function renderCategoryLuckCards(cat) {
+      if (!cat) return '';
+      const sc = cat.scores || { total: 80, love: 75, work: 80, money: 80, health: 80 };
+      return `
         <div class="luck-box total"><div class="luck-title"><span>🌟 総合運</span><span class="star-badge">${formatStarGauge(sc.total)}</span></div><div class="luck-text">${escapeHtml(cat.total)}</div></div>
         <div class="luck-box work"><div class="luck-title"><span>💼 仕事運</span><span class="star-badge">${formatStarGauge(sc.work)}</span></div><div class="luck-text">${escapeHtml(cat.work)}</div></div>
         <div class="luck-box money"><div class="luck-title"><span>💰 金運・勝負運</span><span class="star-badge">${formatStarGauge(sc.money)}</span></div><div class="luck-text">${escapeHtml(cat.money)}</div></div>
@@ -1700,7 +1831,7 @@
 
     function renderTimeSchedule(cat) {
       const list = Array.isArray(cat.timeSchedule) ? cat.timeSchedule : [];
-      if (list.length === 0) return '<div class="luck-box">データがありません。</div>';
+      if (list.length === 0) return '<div class="luck-box">時間割データがありません。</div>';
       return `<div class="schedule-list">${list.map(item => `<div class="schedule-item"><div class="schedule-header"><span class="schedule-time">${escapeHtml(item.time || '')}</span><span class="schedule-title">${escapeHtml(item.title || '')}</span></div><div class="schedule-detail">${escapeHtml(item.detail || '')}</div></div>`).join('')}</div>`;
     }
 
@@ -1762,13 +1893,15 @@
         periodLabel: document.getElementById('allPeriod').value,
         targetDate: document.getElementById('targetDate').value,
         targetTime: document.getElementById('targetTime').value,
+        surfaceIssue: document.getElementById('surfaceIssue').value.trim(),
+        decisionOptions: document.getElementById('decisionOptions').value.trim(),
         lat: userLat, lon: userLon, karte: activeKarte, voiceContext: jarvisVoiceContext
       };
       if (!data.name || !data.birthday || !data.targetDate) return alert('カルテからお名前・生年月日を設定してください');
       const btn = document.getElementById('btnRunAll'); btn.disabled = true;
       document.getElementById('allResultArea').style.display = 'block';
       document.getElementById('dispOverallScore').innerText = '演算中';
-      document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">AIが全占術・予定表・知識DB・別班分析を統合演算中...</div>';
+      document.getElementById('allLuckContainer').innerHTML = '<div class="luck-box total">Step 1〜5（課題構造化→四柱推命→九星気学→タロット→統合戦略）を直列演算中...</div>';
       switchResultSubTab('main');
 
       callBackend('all', data, res => {
@@ -1784,9 +1917,10 @@
         document.getElementById('dispLuckyNum').innerText = cat.luckyNumbers || '-';
         document.getElementById('dispLuckyDir').innerText = res.directionAndFengShui?.luckyDirs || '-';
         drawPentagonRadar(sc);
-        document.getElementById('allLuckContainer').innerHTML = renderAllLuckCards(cat);
+        document.getElementById('allLuckContainer').innerHTML = renderStrategyPipeline(res);
         if (cat.bestAction) cacheDailyAdviceForFeedback(data.targetDate, cat.bestAction);
         document.getElementById('timeScheduleContainer').innerHTML = renderTimeSchedule(cat);
+        document.getElementById('categoryLuckContainer').innerHTML = renderCategoryLuckCards(cat);
 
         const env = res.envInfo || {};
         const newsHtml = (env.newsList || []).map(n => `<li>${escapeHtml(n)}</li>`).join('');
@@ -1799,8 +1933,9 @@
 
         const score = cat.overallScore || sc.total || 80;
         const bestAct = String(cat.bestAction || "").replace(/<[^>]+>/g, "");
+        const step5Summary = String(cat.step5Integration || bestAct).replace(/<[^>]+>/g, "");
         const queue = [
-          { role: "jarvis", label: "J.A.R.V.I.S.", text: `鑑定が完了しました。総合スコアは${score}点、${cat.overallRank || ""}です。最優先アクションをお伝えします。${bestAct}` }
+          { role: "jarvis", label: "J.A.R.V.I.S.", text: `5ステップ戦略鑑定が完了しました。総合スコアは${score}点、${cat.overallRank || ""}です。結論をお伝えします。${step5Summary}` }
         ];
         if (cat.nogiAnalysis) queue.push({ role: "nogi", label: "乃木憂助", text: `乃木です。${cat.nogiAnalysis}` });
         if (cat.fAnalysis) queue.push({ role: "f", label: "F（別班）", text: `エフだ。${cat.fAnalysis}` });
