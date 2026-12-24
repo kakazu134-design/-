@@ -8,12 +8,15 @@
     :root {
       --bg: #0f172a;
       --card: #1e293b;
+      --subbg: #0b1220;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --green: #22c55e;
       --orange: #f97316;
+      --yellow: #eab308;
       --red: #ef4444;
+      --purple: #a855f7;
       --border: #334155;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,12 +25,13 @@
       background: var(--bg);
       color: var(--text);
       padding: 14px;
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto;
       line-height: 1.5;
     }
-    h1 { font-size: 1.25rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    h2 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); }
+    h1 { font-size: 1.2rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    h2 { font-size: 0.98rem; margin-bottom: 10px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+    h3 { font-size: 0.85rem; color: var(--muted); margin: 10px 0 6px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -37,15 +41,22 @@
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .date-bar {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
     input, select, button {
       width: 100%;
       padding: 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: #0f172a;
+      background: var(--bg);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
     button {
       background: var(--accent);
@@ -58,47 +69,110 @@
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-green { background: var(--green); color: #052e16; }
     .btn-orange { background: var(--orange); color: #431407; }
-    .btn-sub { background: #334155; color: var(--text); font-weight: normal; font-size: 0.85rem; padding: 6px 10px; width: auto; margin-top: 0; }
+    .btn-purple { background: var(--purple); color: #faf5ff; }
+    .btn-sub { background: #334155; color: var(--text); font-weight: normal; font-size: 0.82rem; padding: 6px 10px; width: auto; margin-top: 0; }
+    .btn-nav { background: var(--card); color: var(--text); border: 1px solid var(--border); margin-top: 0; padding: 9px 0; }
     .btn-del { background: transparent; color: var(--red); border: 1px solid var(--border); width: auto; padding: 2px 8px; margin-top: 0; font-size: 0.8rem; }
+    .budget-banner {
+      background: linear-gradient(135deg, #0c4a6e, #1e293b);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .budget-banner.over {
+      background: linear-gradient(135deg, #7f1d1d, #1e293b);
+      border-color: var(--red);
+    }
+    .budget-val { font-size: 1.55rem; font-weight: bold; }
+    .budget-sub { font-size: 0.78rem; color: #cbd5e1; margin-top: 2px; }
     .summary-box {
       text-align: center;
-      background: #0f172a;
-      padding: 10px;
+      background: var(--bg);
+      padding: 9px 6px;
       border-radius: 8px;
       border: 1px solid var(--border);
     }
-    .summary-val { font-size: 1.2rem; font-weight: bold; }
-    .summary-lbl { font-size: 0.72rem; color: var(--muted); }
+    .summary-val { font-size: 1.15rem; font-weight: bold; }
+    .summary-lbl { font-size: 0.7rem; color: var(--muted); }
     .plus { color: var(--red); }
     .minus { color: var(--green); }
+    .pfc-bar { font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 8px; }
+    .advice-box {
+      background: var(--subbg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      margin-bottom: 8px;
+    }
+    .advice-box ul { padding-left: 18px; margin-top: 4px; }
+    .advice-box li { margin-bottom: 4px; }
+    .advice-title { font-weight: bold; color: var(--yellow); margin-bottom: 4px; font-size: 0.84rem; }
+    .fav-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .fav-chip {
+      width: auto;
+      margin-top: 0;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      background: #1e3a5f;
+      color: #e0f2fe;
+      border: 1px solid #0284c7;
+      border-radius: 999px;
+      font-weight: normal;
+    }
+    .water-bar-bg {
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 6px 0 8px;
+    }
+    .water-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      width: 0%;
+      transition: width 0.25s;
+    }
     .log-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 8px 0;
       border-bottom: 1px solid var(--border);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+      gap: 8px;
     }
     .log-item:last-child { border-bottom: none; }
     .badge {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       padding: 2px 6px;
       border-radius: 4px;
       background: #334155;
       color: var(--accent);
-      margin-right: 6px;
+      margin-right: 5px;
     }
-    .status { font-size: 0.82rem; color: var(--accent); margin-top: 8px; min-height: 1.2em; }
-    .hidden { display: none; }
-    .pfc-bar { font-size: 0.8rem; color: var(--muted); text-align: center; margin-top: 8px; }
     .training-list {
       margin-top: 10px;
-      background: #0f172a;
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 10px;
     }
+    .status { font-size: 0.8rem; color: var(--accent); margin-top: 8px; min-height: 1.2em; white-space: pre-wrap; }
     .hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+    .hidden { display: none; }
+    canvas {
+      width: 100%;
+      height: 190px;
+      background: var(--subbg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -107,12 +181,19 @@
     <button class="btn-sub" onclick="toggleSettings()">⚙️ 設定</button>
   </h1>
 
+  <!-- 日別切替バー -->
+  <div class="date-bar">
+    <button class="btn-nav" onclick="shiftDate(-1)">◀</button>
+    <input type="date" id="targetDate" onchange="onDateChange()" />
+    <button class="btn-nav" onclick="shiftDate(1)">▶</button>
+  </div>
+
   <!-- 設定エリア -->
   <div id="settingsCard" class="card">
-    <h2>⚙️ 初期設定（ブラウザに保存）</h2>
+    <h2>⚙️ 初期設定＆目標（ブラウザ保存）</h2>
     <div style="margin-bottom: 10px;">
       <label>GAS ウェブアプリURL</label>
-      <input type="url" id="gasUrl" placeholder="https://script.google.com/macros/s/..." />
+      <input type="url" id="gasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
     </div>
     <div class="grid-2" style="margin-bottom: 10px;">
       <div>
@@ -127,22 +208,42 @@
         </select>
       </div>
     </div>
-    <div class="grid-2">
+    <div class="grid-2" style="margin-bottom: 10px;">
       <div>
         <label>身長 (cm)</label>
         <input type="number" id="height" value="170" step="0.1" />
       </div>
       <div>
-        <label>体重 (kg)</label>
-        <input type="number" id="weight" value="70" step="0.1" />
+        <label>基準体重 (kg)</label>
+        <input type="number" id="baseWeight" value="70" step="0.1" />
+      </div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label>🎯 目標体重 (kg)</label>
+        <input type="number" id="goalWeight" value="65" step="0.1" />
+      </div>
+      <div>
+        <label>📅 目標期限</label>
+        <input type="date" id="goalDate" />
       </div>
     </div>
     <button class="btn-green" onclick="saveSettings()">設定を保存して閉じる</button>
   </div>
 
-  <!-- 本日の収支ダッシュボード -->
+  <!-- 本日の収支＆残り予算ダッシュボード -->
   <div class="card">
-    <h2>📊 本日のカロリー収支</h2>
+    <h2>
+      <span>📊 カロリー収支＆残り予算</span>
+      <span id="dateLabel" style="font-size:0.78rem;color:var(--muted);"></span>
+    </h2>
+
+    <div id="budgetBanner" class="budget-banner">
+      <div style="font-size:0.78rem;color:#cbd5e1;">目標達成まで・今日の残り食事予算</div>
+      <div class="budget-val" id="dispBudget">あと 0 kcal</div>
+      <div class="budget-sub" id="dispGoalPlan">目標設定をすると1日の適正マイナス収支を逆算します</div>
+    </div>
+
     <div class="grid-3">
       <div class="summary-box">
         <div class="summary-lbl">摂取カロリー</div>
@@ -150,7 +251,7 @@
         <div class="summary-lbl">kcal</div>
       </div>
       <div class="summary-box">
-        <div class="summary-lbl">総消費(基礎+運動)</div>
+        <div class="summary-lbl">総消費(基礎+睡眠+運動)</div>
         <div class="summary-val" id="dispOut">0</div>
         <div class="summary-lbl">kcal</div>
       </div>
@@ -160,52 +261,123 @@
         <div class="summary-lbl">kcal</div>
       </div>
     </div>
-    <div class="pfc-bar" id="dispPfc">P: 0g / F: 0g / C: 0g（基礎代謝: 0 kcal）</div>
+    <div class="pfc-bar" id="dispPfc">P: 0g / F: 0g / C: 0g</div>
+    <div class="pfc-bar" id="dispBurnDetail">基礎代謝: 0 / 睡眠: 0 / 歩数: 0 / 運動: 0 kcal</div>
   </div>
 
-  <!-- 食事スキャン＆フリーワード入力 -->
+  <!-- 不足栄養素＆時間帯アドバイス -->
+  <div class="card">
+    <h2>💡 栄養＆食べる時間帯アドバイス</h2>
+    <div id="nutritionAdvice" class="advice-box"></div>
+    <div id="timingAdvice" class="advice-box"></div>
+    <button class="btn-purple" id="btnAiAdvice" onclick="requestAiAdvice()">🤖 AIに今日の詳細アドバイスをもらう</button>
+    <div class="status" id="aiAdviceOutput"></div>
+  </div>
+
+  <!-- 食事スキャン＆フリーワード＆マイ定番 -->
   <div class="card">
     <h2>🍽️ 食事を記録（写真は残りません）</h2>
 
-    <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleCameraScan(event)" />
-    <button class="btn-orange" id="btnCamera" onclick="document.getElementById('cameraInput').click()">
-      📷 カメラで食品スキャン（テキスト化）
-    </button>
-
-    <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;" />
-
-    <label>✍️ フリーワードで食べたものを入力</label>
-    <input type="text" id="foodText" placeholder="例：唐揚げ弁当、カップ麺とオクラ納豆" />
-    <div class="grid-2" style="margin-top: 6px;">
-      <button id="btnAiText" onclick="handleFreeTextAI()">🤖 AIで自動計算</button>
-      <button class="btn-green" onclick="toggleManual()">🔢 手動で数値入力</button>
+    <div class="grid-2" style="margin-bottom: 8px; align-items: end;">
+      <div>
+        <label>食べた時刻</label>
+        <input type="time" id="mealTime" onchange="updateAdvice()" />
+      </div>
+      <div>
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleCameraScan(event)" />
+        <button class="btn-orange" style="margin-top:0;" id="btnCamera" onclick="document.getElementById('cameraInput').click()">
+          📷 カメラスキャン
+        </button>
+      </div>
     </div>
 
+    <label>✍️ フリーワードで食べたものを入力（Enterで自動計算＆保存）</label>
+    <input type="text" id="foodText" placeholder="例：唐揚げ弁当、サラダチキンと納豆" onkeydown="if(event.key==='Enter') handleFreeTextAI()" />
+    <div class="grid-2" style="margin-top: 6px;">
+      <button id="btnAiText" onclick="handleFreeTextAI()">🤖 AIで自動計算＆保存</button>
+      <button class="btn-green" onclick="toggleManual()">🔢 手動入力 / 定番登録</button>
+    </div>
+
+    <!-- 手動入力＆定番登録エリア -->
     <div id="manualArea" class="hidden" style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);">
-      <div class="grid-2">
+      <div class="grid-2" style="margin-bottom: 8px;">
         <div>
           <label>カロリー (kcal)</label>
-          <input type="number" id="manualKcal" placeholder="例: 450" />
+          <input type="number" id="manualKcal" placeholder="例: 350" />
         </div>
         <div>
-          <label>タンパク質 P (g・任意)</label>
+          <label>タンパク質 P (g)</label>
           <input type="number" id="manualP" placeholder="0" />
         </div>
       </div>
-      <button class="btn-green" onclick="saveManualMeal()">手動で記録する</button>
+      <div class="grid-2">
+        <div>
+          <label>脂質 F (g)</label>
+          <input type="number" id="manualF" placeholder="0" />
+        </div>
+        <div>
+          <label>炭水化物 C (g)</label>
+          <input type="number" id="manualC" placeholder="0" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top: 6px;">
+        <button class="btn-green" onclick="saveManualMeal()">手動で記録する</button>
+        <button class="btn-sub" style="width:100%;margin-top:8px;" onclick="addFavoriteFromManual()">⭐ マイ定番に追加</button>
+      </div>
     </div>
+
+    <h3>⭐ マイ定番（ワンタップ記録）</h3>
+    <div id="favList" class="fav-wrap"></div>
 
     <div class="status" id="mealStatus"></div>
   </div>
 
-  <!-- 歩数・トレーニング記録（回数・時間・距離ハイブリッド対応） -->
+  <!-- 体重・睡眠・歩数・水分・トレーニング記録 -->
   <div class="card">
-    <h2>🏃 歩数・トレーニングを記録</h2>
-    <div style="margin-bottom: 12px;">
-      <label>本日の歩数</label>
-      <input type="number" id="steps" value="5000" step="100" oninput="saveStepsAndUpdate()" />
+    <h2>🏃 体重・睡眠・水分・トレーニング</h2>
+
+    <div class="grid-2" style="margin-bottom: 10px;">
+      <div>
+        <label>この日の体重 (kg)</label>
+        <input type="number" id="dayWeight" step="0.1" oninput="saveDayMetrics()" />
+      </div>
+      <div>
+        <label>本日の歩数</label>
+        <input type="number" id="steps" value="5000" step="100" oninput="saveDayMetrics()" />
+      </div>
     </div>
 
+    <div class="grid-2" style="margin-bottom: 10px;">
+      <div>
+        <label>😴 睡眠時間（時間）</label>
+        <input type="number" id="sleepHours" value="7" min="0" max="24" step="0.5" oninput="saveDayMetrics()" />
+      </div>
+      <div>
+        <label>体調・空腹メモ</label>
+        <select id="condition" onchange="saveDayMetrics()">
+          <option value="絶好調">絶好調</option>
+          <option value="普通" selected>普通</option>
+          <option value="疲れ気味">疲れ気味</option>
+          <option value="空腹強め">空腹強め</option>
+          <option value="寝不足">寝不足</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 水分トラッカー -->
+    <div style="margin-bottom: 12px;">
+      <label id="waterLabel">💧 水分摂取: 0 ml / 目標 2100 ml</label>
+      <div class="water-bar-bg"><div id="waterFill" class="water-bar-fill"></div></div>
+      <div class="grid-3">
+        <button class="btn-sub" style="width:100%;" onclick="addWater(200)">+200ml</button>
+        <button class="btn-sub" style="width:100%;" onclick="addWater(500)">+500ml</button>
+        <button class="btn-sub" style="width:100%;" onclick="addWater(-200)">-200ml</button>
+      </div>
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid var(--border); margin: 12px 0;" />
+
+    <!-- トレーニング種目 -->
     <div style="margin-bottom: 10px;">
       <label>トレーニング種目</label>
       <select id="trainingType">
@@ -224,7 +396,7 @@
           <option value="jog" data-rep="0" data-mets="7.0" data-dist="1.0">ジョギング</option>
           <option value="run" data-rep="0" data-mets="8.5" data-dist="1.0">ランニング・HIIT</option>
           <option value="cycle" data-rep="0" data-mets="4.5" data-dist="0.35">サイクリング</option>
-          <option value="yoga" data-rep="0" data-mets="2.5" data-dist="0">ストレッチ・ヨガ</option>
+          <option value="yoga" data-rep="0" data-mets="3.5" data-dist="0">ストレッチ・ヨガ</option>
         </optgroup>
       </select>
     </div>
@@ -247,32 +419,85 @@
 
     <button class="btn-green" onclick="addTraining()">＋ トレーニングを追加</button>
 
-    <!-- 追加済みトレーニングリスト -->
     <div id="trainingListBox" class="training-list hidden">
       <div id="trainingList"></div>
     </div>
 
-    <button onclick="saveActivity()" style="margin-top: 12px;">運動データをシートに保存</button>
+    <button onclick="saveDayToSheet()" style="margin-top: 12px;">💾 この日の記録＆日別サマリーをシートに保存</button>
     <div class="status" id="actStatus"></div>
   </div>
 
-  <!-- 本日の食事履歴 -->
+  <!-- 週間リカバリー＆7日移動平均体重グラフ -->
   <div class="card">
-    <h2>📝 本日の食事リスト</h2>
+    <h2>
+      <span>📈 週間収支＆体重7日平均</span>
+      <button class="btn-sub" onclick="syncHistoryFromSheet()">🔄 シート同期</button>
+    </h2>
+    <div id="weeklyRecoveryBox" class="advice-box"></div>
+    <canvas id="weightChart" width="520" height="190"></canvas>
+    <div class="hint" id="chartHint">青点：日別体重 / 緑線：7日移動平均 / 黄破線：目標体重</div>
+  </div>
+
+  <!-- 食事リスト -->
+  <div class="card">
+    <h2>📝 この日の食事リスト</h2>
     <div id="logList">まだ記録がありません</div>
   </div>
 
   <script>
-    const TODAY = new Date().toISOString().slice(0, 10);
+    const DEFAULT_FAVS = [
+      { name: "プロテイン1杯", calories: 120, p: 22, f: 1.5, c: 4 },
+      { name: "サラダチキン", calories: 115, p: 24, f: 1.2, c: 1 },
+      { name: "ゆで卵1個", calories: 75, p: 6.5, f: 5.2, c: 0.2 },
+      { name: "納豆1パック", calories: 100, p: 8.3, f: 5.0, c: 6.0 },
+      { name: "白米(150g)", calories: 234, p: 3.8, f: 0.5, c: 55.7 }
+    ];
+
+    let currentDate = getLocalDateStr(new Date());
+    let sheetHistory = [];
 
     window.onload = () => {
+      initDefaultDates();
       loadSettings();
-      const savedSteps = localStorage.getItem("diet_steps_" + TODAY);
-      if (savedSteps !== null) document.getElementById("steps").value = savedSteps;
-      renderTrainings();
-      renderLogs();
-      updateDashboard();
+      document.getElementById("targetDate").value = currentDate;
+      document.getElementById("mealTime").value = getNowTimeStr();
+      renderFavorites();
+      loadDayState(currentDate);
+      refreshWeeklyAndChart();
     };
+
+    function getLocalDateStr(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getNowTimeStr() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function initDefaultDates() {
+      const d = new Date();
+      d.setDate(d.getDate() + 90);
+      document.getElementById("goalDate").value = getLocalDateStr(d);
+    }
+
+    function shiftDate(delta) {
+      const parts = currentDate.split("-").map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2] + delta);
+      currentDate = getLocalDateStr(d);
+      document.getElementById("targetDate").value = currentDate;
+      loadDayState(currentDate);
+    }
+
+    function onDateChange() {
+      const val = document.getElementById("targetDate").value;
+      if (!val) return;
+      currentDate = val;
+      loadDayState(currentDate);
+    }
 
     function toggleSettings() {
       document.getElementById("settingsCard").classList.toggle("hidden");
@@ -282,55 +507,512 @@
       document.getElementById("manualArea").classList.toggle("hidden");
     }
 
+    function getSettings() {
+      const raw = localStorage.getItem("diet_cfg");
+      const fallbackGoal = (() => {
+        const d = new Date();
+        d.setDate(d.getDate() + 90);
+        return getLocalDateStr(d);
+      })();
+      if (!raw) {
+        return { gasUrl: "", age: 45, gender: "male", height: 170, baseWeight: 70, goalWeight: 65, goalDate: fallbackGoal };
+      }
+      const cfg = JSON.parse(raw);
+      return {
+        gasUrl: cfg.gasUrl || "",
+        age: Number(cfg.age) || 45,
+        gender: cfg.gender || "male",
+        height: Number(cfg.height) || 170,
+        baseWeight: Number(cfg.baseWeight || cfg.weight) || 70,
+        goalWeight: Number(cfg.goalWeight) || 65,
+        goalDate: cfg.goalDate || fallbackGoal
+      };
+    }
+
     function saveSettings() {
       const cfg = {
         gasUrl: document.getElementById("gasUrl").value.trim(),
         age: Number(document.getElementById("age").value) || 45,
         gender: document.getElementById("gender").value,
         height: Number(document.getElementById("height").value) || 170,
-        weight: Number(document.getElementById("weight").value) || 70
+        baseWeight: Number(document.getElementById("baseWeight").value) || 70,
+        goalWeight: Number(document.getElementById("goalWeight").value) || 65,
+        goalDate: document.getElementById("goalDate").value
       };
       localStorage.setItem("diet_cfg", JSON.stringify(cfg));
       document.getElementById("settingsCard").classList.add("hidden");
-      updateDashboard();
+      if (!document.getElementById("dayWeight").value) {
+        document.getElementById("dayWeight").value = cfg.baseWeight;
+      }
+      saveDayMetrics();
       alert("設定を保存しました！");
     }
 
     function loadSettings() {
-      const raw = localStorage.getItem("diet_cfg");
-      if (!raw) return;
-      const cfg = JSON.parse(raw);
-      document.getElementById("gasUrl").value = cfg.gasUrl || "";
-      document.getElementById("age").value = cfg.age || 45;
-      document.getElementById("gender").value = cfg.gender || "male";
-      document.getElementById("height").value = cfg.height || 170;
-      document.getElementById("weight").value = cfg.weight || 70;
+      const cfg = getSettings();
+      document.getElementById("gasUrl").value = cfg.gasUrl;
+      document.getElementById("age").value = cfg.age;
+      document.getElementById("gender").value = cfg.gender;
+      document.getElementById("height").value = cfg.height;
+      document.getElementById("baseWeight").value = cfg.baseWeight;
+      document.getElementById("goalWeight").value = cfg.goalWeight;
+      document.getElementById("goalDate").value = cfg.goalDate;
       if (cfg.gasUrl) {
         document.getElementById("settingsCard").classList.add("hidden");
       }
     }
 
-    function saveStepsAndUpdate() {
-      localStorage.setItem("diet_steps_" + TODAY, document.getElementById("steps").value);
-      updateDashboard();
+    // ==========================================
+    // 日別データ管理（localStorage）
+    // ==========================================
+    function getDayKey(date) {
+      return "diet_day_" + date;
     }
 
-    function getTodayLogs() {
-      return JSON.parse(localStorage.getItem("diet_logs_" + TODAY) || "[]");
+    function getDayData(date) {
+      const cfg = getSettings();
+      const raw = localStorage.getItem(getDayKey(date));
+      if (raw) {
+        const d = JSON.parse(raw);
+        return {
+          weight: Number(d.weight) || cfg.baseWeight,
+          steps: Number(d.steps) || 0,
+          sleepHours: d.sleepHours !== undefined ? Number(d.sleepHours) : 7,
+          waterMl: Number(d.waterMl) || 0,
+          condition: d.condition || "普通",
+          meals: Array.isArray(d.meals) ? d.meals : [],
+          trainings: Array.isArray(d.trainings) ? d.trainings : []
+        };
+      }
+      // 旧キーの互換読み込み
+      const oldMeals = JSON.parse(localStorage.getItem("diet_logs_" + date) || "[]");
+      const oldTrainings = JSON.parse(localStorage.getItem("diet_trainings_" + date) || "[]");
+      const oldSteps = localStorage.getItem("diet_steps_" + date);
+      return {
+        weight: cfg.baseWeight,
+        steps: oldSteps !== null ? Number(oldSteps) : 5000,
+        sleepHours: 7,
+        waterMl: 0,
+        condition: "普通",
+        meals: oldMeals,
+        trainings: oldTrainings
+      };
     }
 
-    function addTodayLog(item) {
-      const logs = getTodayLogs();
-      logs.unshift(item);
-      localStorage.setItem("diet_logs_" + TODAY, JSON.stringify(logs));
+    function setDayData(date, data) {
+      localStorage.setItem(getDayKey(date), JSON.stringify(data));
+    }
+
+    function loadDayState(date) {
+      const d = getDayData(date);
+      document.getElementById("dateLabel").textContent = date;
+      document.getElementById("dayWeight").value = d.weight;
+      document.getElementById("steps").value = d.steps;
+      document.getElementById("sleepHours").value = d.sleepHours;
+      document.getElementById("condition").value = d.condition;
+      document.getElementById("aiAdviceOutput").textContent = "";
+      renderWater(d.waterMl, d.weight);
+      renderTrainings();
       renderLogs();
       updateDashboard();
+      refreshWeeklyAndChart();
     }
 
-    function getTodayTrainings() {
-      return JSON.parse(localStorage.getItem("diet_trainings_" + TODAY) || "[]");
+    function saveDayMetrics() {
+      const d = getDayData(currentDate);
+      d.weight = Number(document.getElementById("dayWeight").value) || getSettings().baseWeight;
+      d.steps = Number(document.getElementById("steps").value) || 0;
+      d.sleepHours = Number(document.getElementById("sleepHours").value) || 0;
+      d.condition = document.getElementById("condition").value;
+      setDayData(currentDate, d);
+      renderWater(d.waterMl, d.weight);
+      updateDashboard();
+      refreshWeeklyAndChart();
     }
 
+    function addWater(delta) {
+      const d = getDayData(currentDate);
+      d.waterMl = Math.max(0, (d.waterMl || 0) + delta);
+      setDayData(currentDate, d);
+      renderWater(d.waterMl, d.weight);
+      updateAdvice();
+    }
+
+    function renderWater(waterMl, weight) {
+      const goal = Math.round((weight || 70) * 33);
+      const pct = Math.min(100, Math.round((waterMl / goal) * 100));
+      document.getElementById("waterLabel").textContent = `💧 水分摂取: ${waterMl} ml / 目標 ${goal} ml (${pct}%)`;
+      document.getElementById("waterFill").style.width = pct + "%";
+    }
+
+    // ==========================================
+    // 基礎代謝・消費カロリー・目標逆算
+    // ==========================================
+    function calcSummaryForDate(date) {
+      const cfg = getSettings();
+      const d = getDayData(date);
+      const weight = d.weight || cfg.baseWeight;
+
+      const bmr = cfg.gender === "male"
+        ? Math.round(13.397 * weight + 4.799 * cfg.height - 5.677 * cfg.age + 88.362)
+        : Math.round(9.247 * weight + 3.098 * cfg.height - 4.33 * cfg.age + 447.593);
+
+      const sleepMin = Math.round((d.sleepHours || 0) * 60);
+      // 睡眠の消費カロリー（0.9 METs × 体重 × 時間 × 1.05）
+      const sleepKcal = Math.round(0.9 * weight * (sleepMin / 60) * 1.05);
+      const stepsKcal = Math.round(weight * (d.steps || 0) * 0.0005);
+      const trainingKcal = d.trainings.reduce((s, t) => s + (Number(t.kcal) || 0), 0);
+      const totalOut = bmr + sleepKcal + stepsKcal + trainingKcal;
+
+      let totalIn = 0, p = 0, f = 0, c = 0;
+      d.meals.forEach(m => {
+        totalIn += Number(m.calories) || 0;
+        p += Number(m.p) || 0;
+        f += Number(m.f) || 0;
+        c += Number(m.c) || 0;
+      });
+
+      // 目標体重と期限から1日の目標マイナス収支を逆算（体脂肪1kg = 7,200kcal）
+      let targetDeficit = 0;
+      let daysLeft = 0;
+      if (cfg.goalWeight > 0 && cfg.goalDate) {
+        const diffKg = weight - cfg.goalWeight;
+        const todayMs = new Date(date + "T00:00:00").getTime();
+        const goalMs = new Date(cfg.goalDate + "T00:00:00").getTime();
+        daysLeft = Math.max(1, Math.ceil((goalMs - todayMs) / 86400000));
+        if (diffKg > 0) {
+          targetDeficit = Math.round((diffKg * 7200) / daysLeft);
+        }
+      }
+
+      const safeDeficit = Math.min(targetDeficit, 1000);
+      const targetIntake = Math.max(1200, totalOut - safeDeficit);
+      const remainingBudget = targetIntake - totalIn;
+      const diff = totalIn - totalOut;
+
+      const trainingText = d.trainings.length > 0
+        ? d.trainings.map(t => `${t.name}(${t.detailStr || (t.amount + t.unit)})`).join(" / ")
+        : "なし";
+
+      const mealsSummary = d.meals.length > 0
+        ? d.meals.map(m => `${m.mealTime ? m.mealTime + " " : ""}${m.name}(${m.calories}kcal)`).join(", ")
+        : "";
+
+      return {
+        date, weight, bmr, sleepMin, sleepKcal, steps: d.steps, stepsKcal,
+        trainingKcal, trainingText, totalOut, totalIn, diff,
+        p: Math.round(p), f: Math.round(f), c: Math.round(c),
+        waterMl: d.waterMl, condition: d.condition, mealsSummary,
+        targetDeficit, safeDeficit, daysLeft, targetIntake, remainingBudget,
+        goalWeight: cfg.goalWeight
+      };
+    }
+
+    function updateDashboard() {
+      const s = calcSummaryForDate(currentDate);
+
+      document.getElementById("dispIn").textContent = s.totalIn;
+      document.getElementById("dispOut").textContent = s.totalOut;
+      const diffEl = document.getElementById("dispDiff");
+      diffEl.textContent = (s.diff > 0 ? "+" : "") + s.diff;
+      diffEl.className = "summary-val " + (s.diff <= 0 ? "minus" : "plus");
+
+      const banner = document.getElementById("budgetBanner");
+      const budgetEl = document.getElementById("dispBudget");
+      if (s.remainingBudget >= 0) {
+        banner.classList.remove("over");
+        budgetEl.textContent = `あと ${s.remainingBudget} kcal 食べてOK`;
+      } else {
+        banner.classList.add("over");
+        budgetEl.textContent = `予算を ${Math.abs(s.remainingBudget)} kcal オーバー`;
+      }
+
+      if (s.targetDeficit > 0) {
+        const warn = s.targetDeficit > 1000 ? "（無理のない上限1,000kcalで調整）" : "";
+        document.getElementById("dispGoalPlan").textContent =
+          `目標 ${s.goalWeight}kg まで残り${s.daysLeft}日 → 1日 -${s.safeDeficit}kcal（摂取目安 ${s.targetIntake}kcal）${warn}`;
+      } else {
+        document.getElementById("dispGoalPlan").textContent =
+          `維持モード（摂取目安 ${s.targetIntake}kcal）`;
+      }
+
+      const targetP = Math.round(s.weight * 1.4);
+      const targetF = Math.round((s.targetIntake * 0.25) / 9);
+      const targetC = Math.max(50, Math.round((s.targetIntake - targetP * 4 - targetF * 9) / 4));
+
+      document.getElementById("dispPfc").textContent =
+        `P: ${s.p}/${targetP}g ・ F: ${s.f}/${targetF}g ・ C: ${s.c}/${targetC}g`;
+      document.getElementById("dispBurnDetail").textContent =
+        `基礎代謝 ${s.bmr} + 睡眠 ${s.sleepKcal} + 歩数 ${s.stepsKcal} + 運動 ${s.trainingKcal} kcal`;
+
+      updateAdvice(s, { targetP, targetF, targetC });
+    }
+
+    // ==========================================
+    // 不足栄養素＆時間帯アドバイス（リアルタイム）
+    // ==========================================
+    function updateAdvice(summaryObj, pfcTargets) {
+      const s = summaryObj || calcSummaryForDate(currentDate);
+      const targetP = pfcTargets ? pfcTargets.targetP : Math.round(s.weight * 1.4);
+      const targetF = pfcTargets ? pfcTargets.targetF : Math.round((s.targetIntake * 0.25) / 9);
+      const targetC = pfcTargets ? pfcTargets.targetC : Math.max(50, Math.round((s.targetIntake - targetP * 4 - targetF * 9) / 4));
+
+      const nutItems = [];
+      const lackP = targetP - s.p;
+      if (lackP > 15) {
+        nutItems.push(`<strong>タンパク質があと約 ${lackP}g 不足</strong>：筋肉と代謝を落とさないため、<b>鶏むね肉・サラダチキン・卵・納豆・ツナ水煮・ギリシャヨーグルト</b>を追加すると効果的です。`);
+      } else {
+        nutItems.push(`<strong>タンパク質は順調</strong>（${s.p}g達成）。このペースを維持しましょう。`);
+      }
+
+      if (s.f > targetF + 10) {
+        nutItems.push(`<strong>脂質が +${s.f - targetF}g オーバー気味</strong>：次の食事は揚げ物・マヨ・ドレッシングを控え、<b>焼き魚・蒸し鶏・海藻サラダ・豆腐</b>に切り替えると調整できます。`);
+      }
+
+      if (s.c < targetC * 0.4 && s.totalIn > 0) {
+        nutItems.push(`<strong>糖質・食物繊維が少なめ</strong>：極端な糖質オフは代謝低下の原因に。<b>玄米・オートミール・さつまいも・ブロッコリー・オクラ・きのこ</b>を適量取りましょう。`);
+      }
+
+      const waterGoal = Math.round(s.weight * 33);
+      if (s.waterMl < waterGoal * 0.6) {
+        nutItems.push(`<strong>水分が不足気味</strong>（現在 ${s.waterMl}ml）：水分不足は「ニセの空腹」や代謝低下の原因。あと ${waterGoal - s.waterMl}ml を目安にこまめに補給を。`);
+      }
+
+      if (s.sleepMin < 360) {
+        nutItems.push(`<strong>睡眠6時間未満</strong>：睡眠不足は食欲増進ホルモンが増えやすい状態です。今夜は早めに休むのが最大のダイエット対策になります。`);
+      }
+
+      document.getElementById("nutritionAdvice").innerHTML =
+        `<div class="advice-title">🥗 不足栄養素＆おすすめ食材</div><ul>${nutItems.map(i => `<li>${i}</li>`).join("")}</ul>`;
+
+      // 時間帯別アドバイス＆食べた場合の増加目安
+      const timeVal = document.getElementById("mealTime").value || getNowTimeStr();
+      const hour = Number(timeVal.split(":")[0]);
+      let timingHtml = "";
+
+      if (hour >= 6 && hour < 11) {
+        timingHtml = `<li><strong>現在 ${timeVal}（朝のゴールデンタイム）</strong>：起床後1〜2時間以内に<b>タンパク質＋適量の糖質</b>を食べると体内時計と代謝スイッチが入ります。</li>`;
+      } else if (hour >= 11 && hour < 15) {
+        timingHtml = `<li><strong>現在 ${timeVal}（最も太りにくい時間帯）</strong>：脂肪を蓄えるタンパク質(BMAL1)が少ない時間。しっかり食べるならこの時間帯がベストです。</li>`;
+      } else if (hour >= 15 && hour < 20) {
+        timingHtml = `<li><strong>現在 ${timeVal}（夕方〜夕食）</strong>：19〜20時頃までに済ませると理想的。主菜（肉・魚・大豆）＋野菜中心、炭水化物は控えめに。</li>`;
+      } else if (hour >= 20 && hour < 22) {
+        timingHtml = `<li><strong>現在 ${timeVal}（就寝3時間前ライン）</strong>：消化の軽い<b>豆腐・味噌汁・ゆで卵・サラダチキン</b>程度に抑えると翌朝の体重増加を防げます。</li>`;
+      } else {
+        timingHtml = `<li><strong>現在 ${timeVal}（要注意：深夜・就寝直前）</strong>：脂肪合成が最も活発な時間帯です。この時間に <b>500kcal（ラーメン・菓子パン・揚げ物など）</b> を食べると、消費されず<b>体脂肪換算で約55〜70g相当の増加要因</b>になり、塩分・水分で翌朝の体重が<b>一時的に +0.3〜0.6kg 増えやすく</b>なります。どうしても空腹なら温かいスープかプロテイン（100〜150kcal）に留めましょう。</li>`;
+      }
+
+      timingHtml += `<li><strong>ベストな食事間隔の目安</strong>：朝食(起床1〜2h以内) → 昼食(12〜14時) → 夕食(就寝3時間前まで)。同じカロリーでも「22時以降に300kcal」を昼へ移すだけで1ヶ月で体脂肪約1kg分の差がつきやすくなります。</li>`;
+
+      document.getElementById("timingAdvice").innerHTML =
+        `<div class="advice-title">⏰ 食べる時間帯＆増加リスク目安</div><ul>${timingHtml}</ul>`;
+    }
+
+    async function requestAiAdvice() {
+      const btn = document.getElementById("btnAiAdvice");
+      const out = document.getElementById("aiAdviceOutput");
+      btn.disabled = true;
+      out.textContent = "🤖 今日の記録をもとにAIがアドバイスを作成中...";
+      try {
+        const s = calcSummaryForDate(currentDate);
+        const res = await postToGAS({
+          type: "ai_advice",
+          date: currentDate,
+          currentTime: getNowTimeStr(),
+          ...s
+        });
+        if (res.status !== "ok") throw new Error(res.message);
+        out.textContent = res.advice;
+      } catch (e) {
+        out.textContent = "❌ エラー: " + e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ==========================================
+    // マイ定番（ワンタップ記録）
+    // ==========================================
+    function getFavorites() {
+      const raw = localStorage.getItem("diet_favorites");
+      return raw ? JSON.parse(raw) : DEFAULT_FAVS;
+    }
+
+    function saveFavorites(favs) {
+      localStorage.setItem("diet_favorites", JSON.stringify(favs));
+      renderFavorites();
+    }
+
+    function renderFavorites() {
+      const favs = getFavorites();
+      const wrap = document.getElementById("favList");
+      wrap.innerHTML = favs.map((f, i) => `
+        <button class="fav-chip" onclick="recordFavorite(${i})" title="タップで記録">
+          ＋ ${escapeHtml(f.name)} (${f.calories}kcal)
+        </button>
+      `).join("");
+    }
+
+    function addFavoriteFromManual() {
+      const name = document.getElementById("foodText").value.trim();
+      const calories = Number(document.getElementById("manualKcal").value);
+      const p = Number(document.getElementById("manualP").value) || 0;
+      const f = Number(document.getElementById("manualF").value) || 0;
+      const c = Number(document.getElementById("manualC").value) || 0;
+      if (!name || !calories) return alert("料理名とカロリーを入力してからマイ定番に追加してください");
+      const favs = getFavorites();
+      favs.push({ name, calories, p, f, c });
+      saveFavorites(favs);
+      alert(`「${name}」をマイ定番に追加しました！`);
+    }
+
+    async function recordFavorite(index) {
+      const fav = getFavorites()[index];
+      if (!fav) return;
+      const status = document.getElementById("mealStatus");
+      const mealTime = document.getElementById("mealTime").value || getNowTimeStr();
+      const meal = { ...fav, method: "定番", mealTime };
+
+      addMealLocal(meal);
+      status.textContent = `💾 「${meal.name}」をシートに保存中...`;
+      try {
+        await postToGASIfConfigured({ type: "meal", date: currentDate, ...meal });
+        await syncDailySummarySilent();
+        status.textContent = `✅ 定番「${meal.name} (${meal.calories}kcal)」を記録しました！`;
+      } catch (e) {
+        status.textContent = `⚠️ ローカルには保存済み（シート送信エラー: ${e.message}）`;
+      }
+    }
+
+    // ==========================================
+    // 食事記録（カメラ・AIテキスト・手動）
+    // ==========================================
+    function addMealLocal(meal) {
+      const d = getDayData(currentDate);
+      d.meals.unshift(meal);
+      setDayData(currentDate, d);
+      renderLogs();
+      updateDashboard();
+      refreshWeeklyAndChart();
+    }
+
+    function removeMeal(index) {
+      const d = getDayData(currentDate);
+      d.meals.splice(index, 1);
+      setDayData(currentDate, d);
+      renderLogs();
+      updateDashboard();
+      refreshWeeklyAndChart();
+      syncDailySummarySilent();
+    }
+
+    function renderLogs() {
+      const d = getDayData(currentDate);
+      const container = document.getElementById("logList");
+      if (d.meals.length === 0) {
+        container.innerHTML = "<div style='color:#94a3b8;font-size:0.84rem;'>まだ記録がありません</div>";
+        return;
+      }
+      container.innerHTML = d.meals.map((item, i) => `
+        <div class="log-item">
+          <div>
+            <span class="badge">${escapeHtml(item.method || "食事")}</span>
+            ${item.mealTime ? `<span style="font-size:0.74rem;color:#94a3b8;margin-right:4px;">${escapeHtml(item.mealTime)}</span>` : ""}
+            <strong>${escapeHtml(item.name)}</strong>
+            <div style="font-size:0.74rem;color:#94a3b8;">P:${item.p || 0}g / F:${item.f || 0}g / C:${item.c || 0}g</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <span style="font-weight:bold;color:#38bdf8;">${item.calories} kcal</span>
+            <button class="btn-del" onclick="removeMeal(${i})">×</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function handleCameraScan(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const status = document.getElementById("mealStatus");
+      const mealTime = document.getElementById("mealTime").value || getNowTimeStr();
+      status.textContent = "📷 AI解析中（写真は保存されません）...";
+
+      try {
+        const base64 = await resizeImageToBase64(file, 800);
+        event.target.value = ""; // メモリから即破棄
+
+        const res = await postToGAS({
+          type: "analyze_camera",
+          date: currentDate,
+          mealTime,
+          image: base64
+        });
+        if (res.status !== "ok") throw new Error(res.message);
+
+        addMealLocal(res.meal);
+        await syncDailySummarySilent();
+        status.textContent = `✅ 「${res.meal.name} (${res.meal.calories}kcal)」を自動計算＆保存しました！`;
+      } catch (e) {
+        status.textContent = "❌ エラー: " + e.message;
+      }
+    }
+
+    async function handleFreeTextAI() {
+      const text = document.getElementById("foodText").value.trim();
+      if (!text) return alert("食べたものを入力してください");
+      const status = document.getElementById("mealStatus");
+      const mealTime = document.getElementById("mealTime").value || getNowTimeStr();
+      status.textContent = "🤖 AIでカロリー計算＆自動保存中...";
+
+      try {
+        const res = await postToGAS({
+          type: "analyze_text",
+          date: currentDate,
+          mealTime,
+          text
+        });
+        if (res.status !== "ok") throw new Error(res.message);
+
+        addMealLocal(res.meal);
+        document.getElementById("foodText").value = "";
+        await syncDailySummarySilent();
+        status.textContent = `✅ 「${res.meal.name} (${res.meal.calories}kcal)」を自動計算＆保存しました！`;
+      } catch (e) {
+        status.textContent = "❌ エラー: " + e.message;
+      }
+    }
+
+    async function saveManualMeal() {
+      const name = document.getElementById("foodText").value.trim() || "食事";
+      const calories = Number(document.getElementById("manualKcal").value);
+      const p = Number(document.getElementById("manualP").value) || 0;
+      const f = Number(document.getElementById("manualF").value) || 0;
+      const c = Number(document.getElementById("manualC").value) || 0;
+      if (!calories) return alert("カロリーを入力してください");
+
+      const status = document.getElementById("mealStatus");
+      const mealTime = document.getElementById("mealTime").value || getNowTimeStr();
+      const meal = { name, calories, p, f, c, method: "手動", mealTime };
+      status.textContent = "💾 保存中...";
+
+      try {
+        addMealLocal(meal);
+        await postToGASIfConfigured({ type: "meal", date: currentDate, ...meal });
+        await syncDailySummarySilent();
+        document.getElementById("foodText").value = "";
+        document.getElementById("manualKcal").value = "";
+        document.getElementById("manualP").value = "";
+        document.getElementById("manualF").value = "";
+        document.getElementById("manualC").value = "";
+        document.getElementById("manualArea").classList.add("hidden");
+        status.textContent = `✅ 「${name} (${calories}kcal)」を記録しました！`;
+      } catch (e) {
+        status.textContent = "❌ エラー: " + e.message;
+      }
+    }
+
+    // ==========================================
+    // トレーニング追加・削除（回数/時間/距離）
+    // ==========================================
     function addTraining() {
       const sel = document.getElementById("trainingType");
       const opt = sel.options[sel.selectedIndex];
@@ -347,10 +1029,10 @@
         return alert("回数・時間・距離のいずれかを入力してください");
       }
 
-      const weight = Number(document.getElementById("weight").value) || 70;
+      const d = getDayData(currentDate);
+      const weight = d.weight || getSettings().baseWeight;
       let kcal = 0;
 
-      // 優先順位：距離(対応種目) ＞ 時間 ＞ 回数
       if (dist > 0 && distRate > 0) {
         kcal = Math.max(1, Math.round(weight * dist * distRate));
       } else if (min > 0) {
@@ -358,51 +1040,49 @@
       } else if (reps > 0) {
         const effectiveRepRate = repRate > 0 ? repRate : 0.35;
         kcal = Math.max(1, Math.round(effectiveRepRate * (weight / 70) * reps));
-      } else if (dist > 0) {
-        // 距離非対応種目に距離だけ入れた場合のフォールバック
+      } else {
         kcal = Math.max(1, Math.round(weight * dist * 0.8));
       }
 
-      // 表示用ラベルを組み立て
       const details = [];
       if (reps > 0) details.push(`${reps}回`);
       if (min > 0) details.push(`${min}分`);
       if (dist > 0) details.push(`${dist}km`);
       const detailStr = details.join(" / ");
 
-      const list = getTodayTrainings();
-      list.push({ name, detailStr, kcal });
-      localStorage.setItem("diet_trainings_" + TODAY, JSON.stringify(list));
+      d.trainings.push({ name, detailStr, kcal });
+      setDayData(currentDate, d);
 
-      // 入力欄をクリア
       document.getElementById("trainingReps").value = "";
       document.getElementById("trainingMin").value = "";
       document.getElementById("trainingDist").value = "";
 
       renderTrainings();
       updateDashboard();
+      refreshWeeklyAndChart();
     }
 
     function removeTraining(index) {
-      const list = getTodayTrainings();
-      list.splice(index, 1);
-      localStorage.setItem("diet_trainings_" + TODAY, JSON.stringify(list));
+      const d = getDayData(currentDate);
+      d.trainings.splice(index, 1);
+      setDayData(currentDate, d);
       renderTrainings();
       updateDashboard();
+      refreshWeeklyAndChart();
     }
 
     function renderTrainings() {
-      const list = getTodayTrainings();
+      const d = getDayData(currentDate);
       const box = document.getElementById("trainingListBox");
       const container = document.getElementById("trainingList");
-      if (list.length === 0) {
+      if (d.trainings.length === 0) {
         box.classList.add("hidden");
         return;
       }
       box.classList.remove("hidden");
-      container.innerHTML = list.map((t, i) => `
+      container.innerHTML = d.trainings.map((t, i) => `
         <div class="log-item">
-          <div><strong>${t.name}</strong> ${t.detailStr || (t.amount + t.unit)}</div>
+          <div><strong>${escapeHtml(t.name)}</strong> ${escapeHtml(t.detailStr || (t.amount + t.unit))}</div>
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="color:#22c55e;font-weight:bold;">-${t.kcal} kcal</span>
             <button class="btn-del" onclick="removeTraining(${i})">×</button>
@@ -411,172 +1091,259 @@
       `).join("");
     }
 
-    function calcBMR() {
-      const age = Number(document.getElementById("age").value) || 45;
-      const weight = Number(document.getElementById("weight").value) || 70;
-      const height = Number(document.getElementById("height").value) || 170;
-      const gender = document.getElementById("gender").value;
-      if (gender === "male") {
-        return Math.round(13.397 * weight + 4.799 * height - 5.677 * age + 88.362);
-      } else {
-        return Math.round(9.247 * weight + 3.098 * height - 4.33 * age + 447.593);
-      }
-    }
-
-    function calcActivity() {
-      const weight = Number(document.getElementById("weight").value) || 70;
-      const steps = Number(document.getElementById("steps").value) || 0;
-      const stepsKcal = Math.round(weight * steps * 0.0005);
-
-      const list = getTodayTrainings();
-      const trainingKcal = list.reduce((sum, t) => sum + t.kcal, 0);
-      const trainingText = list.length > 0
-        ? list.map(t => `${t.name}(${t.detailStr || (t.amount + t.unit)})`).join(" / ")
-        : "なし";
-
-      return { steps, stepsKcal, trainingKcal, trainingText };
-    }
-
-    function updateDashboard() {
-      const bmr = calcBMR();
-      const act = calcActivity();
-      const totalOut = bmr + act.stepsKcal + act.trainingKcal;
-
-      const logs = getTodayLogs();
-      let totalIn = 0, p = 0, f = 0, c = 0;
-      logs.forEach(item => {
-        totalIn += Number(item.calories) || 0;
-        p += Number(item.p) || 0;
-        f += Number(item.f) || 0;
-        c += Number(item.c) || 0;
-      });
-
-      const diff = totalIn - totalOut;
-      document.getElementById("dispIn").textContent = totalIn;
-      document.getElementById("dispOut").textContent = totalOut;
-      const diffEl = document.getElementById("dispDiff");
-      diffEl.textContent = (diff > 0 ? "+" : "") + diff;
-      diffEl.className = "summary-val " + (diff <= 0 ? "minus" : "plus");
-      document.getElementById("dispPfc").textContent =
-        `P: ${Math.round(p)}g / F: ${Math.round(f)}g / C: ${Math.round(c)}g（基礎代謝: ${bmr} kcal）`;
-    }
-
-    function renderLogs() {
-      const logs = getTodayLogs();
-      const container = document.getElementById("logList");
-      if (logs.length === 0) {
-        container.innerHTML = "<div style='color:#94a3b8;font-size:0.85rem;'>まだ記録がありません</div>";
-        return;
-      }
-      container.innerHTML = logs.map(item => `
-        <div class="log-item">
-          <div>
-            <span class="badge">${item.method}</span>
-            <strong>${item.name}</strong>
-            <div style="font-size:0.75rem;color:#94a3b8;">P:${item.p}g / F:${item.f}g / C:${item.c}g</div>
-          </div>
-          <div style="font-weight:bold;color:#38bdf8;">${item.calories} kcal</div>
-        </div>
-      `).join("");
-    }
-
-    async function handleCameraScan(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const status = document.getElementById("mealStatus");
-      status.textContent = "📷 AI解析中（写真は保存されません）...";
-
-      try {
-        const base64 = await resizeImageToBase64(file, 800);
-        event.target.value = "";
-
-        const res = await postToGAS({ type: "analyze_camera", image: base64 });
-        if (res.status !== "ok") throw new Error(res.message);
-
-        addTodayLog(res.meal);
-        status.textContent = `✅ 「${res.meal.name} (${res.meal.calories}kcal)」を記録しました！`;
-      } catch (e) {
-        status.textContent = "❌ エラー: " + e.message;
-      }
-    }
-
-    async function handleFreeTextAI() {
-      const text = document.getElementById("foodText").value.trim();
-      if (!text) return alert("食べたものを入力してください");
-      const status = document.getElementById("mealStatus");
-      status.textContent = "🤖 カロリーを計算中...";
-
-      try {
-        const res = await postToGAS({ type: "analyze_text", text });
-        if (res.status !== "ok") throw new Error(res.message);
-
-        addTodayLog(res.meal);
-        document.getElementById("foodText").value = "";
-        status.textContent = `✅ 「${res.meal.name} (${res.meal.calories}kcal)」を記録しました！`;
-      } catch (e) {
-        status.textContent = "❌ エラー: " + e.message;
-      }
-    }
-
-    async function saveManualMeal() {
-      const name = document.getElementById("foodText").value.trim() || "食事";
-      const calories = Number(document.getElementById("manualKcal").value);
-      const p = Number(document.getElementById("manualP").value) || 0;
-      if (!calories) return alert("カロリーを入力してください");
-
-      const status = document.getElementById("mealStatus");
-      status.textContent = "💾 保存中...";
-      try {
-        const meal = { name, calories, p, f: 0, c: 0, method: "手動" };
-        await postToGAS({ type: "meal", ...meal });
-        addTodayLog(meal);
-        document.getElementById("foodText").value = "";
-        document.getElementById("manualKcal").value = "";
-        document.getElementById("manualP").value = "";
-        document.getElementById("manualArea").classList.add("hidden");
-        status.textContent = `✅ 「${name} (${calories}kcal)」を記録しました！`;
-      } catch (e) {
-        status.textContent = "❌ エラー: " + e.message;
-      }
-    }
-
-    async function saveActivity() {
+    // ==========================================
+    // シート保存＆過去履歴同期
+    // ==========================================
+    async function saveDayToSheet() {
       const status = document.getElementById("actStatus");
-      status.textContent = "💾 スプレッドシートへ送信中...";
-      const bmr = calcBMR();
-      const act = calcActivity();
-
-      const payload = {
-        type: "activity",
-        age: document.getElementById("age").value,
-        weight: document.getElementById("weight").value,
-        height: document.getElementById("height").value,
-        gender: document.getElementById("gender").value === "male" ? "男性" : "女性",
-        bmr,
-        steps: act.steps,
-        stepsKcal: act.stepsKcal,
-        trainingText: act.trainingText,
-        trainingKcal: act.trainingKcal,
-        totalBurned: bmr + act.stepsKcal + act.trainingKcal
-      };
+      status.textContent = "💾 スプレッドシートへ保存中...";
+      const cfg = getSettings();
+      const s = calcSummaryForDate(currentDate);
 
       try {
-        const res = await postToGAS(payload);
-        if (res.status !== "ok") throw new Error(res.message);
-        status.textContent = "✅ 運動データをスプレッドシートに保存しました！";
+        const res1 = await postToGAS({
+          type: "activity",
+          date: currentDate,
+          age: cfg.age,
+          weight: s.weight,
+          height: cfg.height,
+          gender: cfg.gender === "male" ? "男性" : "女性",
+          bmr: s.bmr,
+          steps: s.steps,
+          stepsKcal: s.stepsKcal,
+          sleepMin: s.sleepMin,
+          sleepKcal: s.sleepKcal,
+          waterMl: s.waterMl,
+          condition: s.condition,
+          trainingText: s.trainingText,
+          trainingKcal: s.trainingKcal,
+          totalBurned: s.totalOut
+        });
+        if (res1.status !== "ok") throw new Error(res1.message);
+
+        const res2 = await postToGAS({
+          type: "daily_summary",
+          date: currentDate,
+          ...s
+        });
+        if (res2.status !== "ok") throw new Error(res2.message);
+
+        status.textContent = `✅ ${currentDate} の記録と日別サマリーをシートに保存しました！`;
+        refreshWeeklyAndChart();
       } catch (e) {
         status.textContent = "❌ 送信エラー: " + e.message;
       }
     }
 
+    async function syncDailySummarySilent() {
+      const cfg = getSettings();
+      if (!cfg.gasUrl) return;
+      const s = calcSummaryForDate(currentDate);
+      try {
+        await postToGAS({ type: "daily_summary", date: currentDate, ...s });
+      } catch (_) {}
+    }
+
+    async function syncHistoryFromSheet() {
+      const box = document.getElementById("weeklyRecoveryBox");
+      box.innerHTML = "🔄 シートから過去データを読み込み中...";
+      try {
+        const res = await postToGAS({ type: "get_history", days: 30 });
+        if (res.status !== "ok") throw new Error(res.message);
+        sheetHistory = res.history || [];
+        refreshWeeklyAndChart();
+      } catch (e) {
+        box.innerHTML = `<span style="color:#ef4444;">同期エラー: ${escapeHtml(e.message)}</span>`;
+      }
+    }
+
+    // ==========================================
+    // 週間収支・リカバリー＆7日移動平均グラフ
+    // ==========================================
+    function getMergedHistory() {
+      const map = new Map();
+      sheetHistory.forEach(h => {
+        if (h.date) map.set(h.date, { ...h });
+      });
+
+      // ローカルに保存されている日別データもマージ
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith("diet_day_")) {
+          const date = key.replace("diet_day_", "");
+          const s = calcSummaryForDate(date);
+          map.set(date, {
+            date,
+            weight: s.weight,
+            totalIn: s.totalIn,
+            totalOut: s.totalOut,
+            diff: s.diff,
+            targetDeficit: s.safeDeficit
+          });
+        }
+      }
+
+      const arr = Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
+      return arr.slice(-30);
+    }
+
+    function refreshWeeklyAndChart() {
+      const history = getMergedHistory();
+      const last7 = history.slice(-7);
+      const box = document.getElementById("weeklyRecoveryBox");
+
+      if (last7.length === 0) {
+        box.innerHTML = "データが増えると、ここに直近7日間の収支とリカバリー計画が表示されます。";
+      } else {
+        const sumDiff = last7.reduce((s, h) => s + (Number(h.diff) || 0), 0);
+        const goalWeekly = -last7.reduce((s, h) => s + (Number(h.targetDeficit) || 0), 0);
+        const gap = sumDiff - goalWeekly;
+        const estFatKg = (sumDiff / 7200).toFixed(2);
+
+        let recoveryMsg = "";
+        if (gap > 150) {
+          const perDay = Math.round(gap / 3);
+          recoveryMsg = `予定より <b>+${gap}kcal</b> オーバー中 → 明日から3日間、1日あたり <b>-${perDay}kcal</b> 抑えれば予定通りに戻せます！`;
+        } else {
+          recoveryMsg = `予定通り順調です！このペースで体脂肪換算 <b>${estFatKg}kg</b> の変化が見込めます。`;
+        }
+
+        // 目標達成予測日の計算
+        let etaText = "";
+        const cfg = getSettings();
+        const latestWeight = last7[last7.length - 1].weight;
+        const avgDailyDeficit = -(sumDiff / last7.length);
+        if (cfg.goalWeight > 0 && latestWeight > cfg.goalWeight && avgDailyDeficit > 50) {
+          const neededKcal = (latestWeight - cfg.goalWeight) * 7200;
+          const daysNeeded = Math.ceil(neededKcal / avgDailyDeficit);
+          const etaDate = new Date();
+          etaDate.setDate(etaDate.getDate() + daysNeeded);
+          etaText = `<br>🔮 現在のペースでの目標達成予測：<b>${getLocalDateStr(etaDate)}</b>（約${daysNeeded}日後）`;
+        }
+
+        box.innerHTML = `
+          <div class="advice-title">📅 直近${last7.length}日間の週間収支＆リカバリー</div>
+          合計収支：<b>${sumDiff > 0 ? "+" : ""}${sumDiff} kcal</b>（目標：${goalWeekly} kcal）<br>
+          ${recoveryMsg}${etaText}
+        `;
+      }
+
+      drawWeightChart(history.slice(-14));
+    }
+
+    function drawWeightChart(rows) {
+      const canvas = document.getElementById("weightChart");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const valid = rows.filter(r => r.weight > 0);
+      if (valid.length === 0) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "14px sans-serif";
+        ctx.fillText("体重データがありません", 20, H / 2);
+        return;
+      }
+
+      const cfg = getSettings();
+      const ma7 = valid.map((_, idx) => {
+        const slice = valid.slice(Math.max(0, idx - 6), idx + 1);
+        return slice.reduce((s, x) => s + x.weight, 0) / slice.length;
+      });
+
+      const allVals = valid.map(r => r.weight).concat(ma7);
+      if (cfg.goalWeight > 0) allVals.push(cfg.goalWeight);
+      const minW = Math.floor(Math.min(...allVals) - 1);
+      const maxW = Math.ceil(Math.max(...allVals) + 1);
+      const range = Math.max(1, maxW - minW);
+
+      const padL = 42, padR = 16, padT = 18, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xPos = (i) => valid.length === 1 ? padL + plotW / 2 : padL + (i / (valid.length - 1)) * plotW;
+      const yPos = (w) => padT + ((maxW - w) / range) * plotH;
+
+      // グリッド線
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (g / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        const val = (maxW - (g / 4) * range).toFixed(1);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px sans-serif";
+        ctx.fillText(val, 4, y + 4);
+      }
+
+      // 目標体重ライン（黄破線）
+      if (cfg.goalWeight >= minW && cfg.goalWeight <= maxW) {
+        const gy = yPos(cfg.goalWeight);
+        ctx.save();
+        ctx.strokeStyle = "#eab308";
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(W - padR, gy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 7日移動平均ライン（緑線）
+      ctx.strokeStyle = "#22c55e";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ma7.forEach((v, i) => {
+        const x = xPos(i), y = yPos(v);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // 日別体重（青点）＆日付ラベル
+      valid.forEach((r, i) => {
+        const x = xPos(i), y = yPos(r.weight);
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (i === 0 || i === valid.length - 1 || i % Math.ceil(valid.length / 5) === 0) {
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "10px sans-serif";
+          ctx.fillText(r.date.slice(5), x - 14, H - 8);
+        }
+      });
+    }
+
+    // ==========================================
+    // 通信・ユーティリティ
+    // ==========================================
     async function postToGAS(payload) {
-      const gasUrl = document.getElementById("gasUrl").value.trim();
-      if (!gasUrl) throw new Error("設定からGAS ウェブアプリURLを入力してください");
+      const gasUrl = getSettings().gasUrl;
+      if (!gasUrl) throw new Error("⚙️ 設定からGAS ウェブアプリURLを入力してください");
       const res = await fetch(gasUrl, {
         method: "POST",
         body: JSON.stringify(payload)
       });
       return await res.json();
+    }
+
+    async function postToGASIfConfigured(payload) {
+      if (!getSettings().gasUrl) return null;
+      return await postToGAS(payload);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function resizeImageToBase64(file, maxSize) {
