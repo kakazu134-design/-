@@ -211,11 +211,11 @@
     <button class="btn-nav" onclick="shiftDate(1)">▶</button>
   </div>
 
-  <!-- 現在地の天気バー（自動取得） -->
+  <!-- 現在地の天気バー（自動取得＆シート自動保存） -->
   <div class="weather-bar">
     <div>
       <div id="weatherMain">🌤️ 現在地の天気を取得中...</div>
-      <div id="weatherTip" class="weather-tip">位置情報を許可すると気温・天気に合わせた運動ヒントを表示します</div>
+      <div id="weatherTip" class="weather-tip">位置情報を許可すると気温・天気を自動取得＆シートへ記録します</div>
     </div>
     <button class="btn-sub" onclick="fetchWeather()">🔄 更新</button>
   </div>
@@ -379,7 +379,7 @@
       </div>
     </div>
 
-    <!-- 就寝時間・起床時間（睡眠時間を自動計算） -->
+    <!-- 就寝時間・起床時間（睡眠時間を自動計算＆日別サマリー自動同期） -->
     <div class="grid-2" style="margin-bottom: 8px;">
       <div>
         <label>🌙 就寝時間</label>
@@ -494,6 +494,7 @@
 
     let currentDate = getLocalDateStr(new Date());
     let sheetHistory = [];
+    let autoSyncTimer = null;
 
     window.onload = () => {
       initDefaultDates();
@@ -507,7 +508,7 @@
     };
 
     // ==========================================
-    // 現在地の天気自動取得（Open-Meteo・APIキー不要）
+    // 現在地の天気自動取得（Open-Meteo）＆日別サマリーへ自動保存
     // ==========================================
     function fetchWeather() {
       const mainEl = document.getElementById("weatherMain");
@@ -531,31 +532,58 @@
             const json = await res.json();
             const cur = json.current;
             const info = decodeWeatherCode(cur.weather_code);
-            const temp = cur.temperature_2m;
+            const temp = Number(cur.temperature_2m);
             const hum = cur.relative_humidity_2m;
+            const weatherLabel = `${info.icon} ${info.label}`;
 
-            mainEl.textContent = `📍 現在地：${info.icon} ${info.label} ／ ${temp}℃（湿度 ${hum}%）`;
+            // 本日分のローカルデータへ天気・気温を保存し、シートの日別サマリーへ自動反映
+            const todayStr = getLocalDateStr(new Date());
+            const todayData = getDayData(todayStr);
+            todayData.weather = weatherLabel;
+            todayData.temp = temp;
+            setDayData(todayStr, todayData);
 
-            let tip = "ウォーキングやランニング日和です！";
-            if (info.isRain) {
-              tip = "雨模様なので、室内で腹筋・背筋・スクワットなど自重トレがおすすめ！";
-            } else if (temp >= 28 || (temp >= 25 && hum >= 75)) {
-              tip = "暑さ・湿度が高めです。水分をいつもより +400ml 多めに補給しましょう！";
-            } else if (temp <= 10) {
-              tip = "冷え込むので運動前のストレッチ＆温かい汁物で代謝を上げましょう！";
-            }
-            tipEl.textContent = tip;
+            renderWeatherBanner(todayStr, weatherLabel, temp, hum, info.isRain);
+            await syncDailySummarySilent(todayStr);
           } catch (e) {
             mainEl.textContent = "⚠️ 天気の取得に失敗しました";
             tipEl.textContent = "通信環境を確認して「🔄 更新」を押してください";
           }
         },
-        (err) => {
+        () => {
           mainEl.textContent = "📍 位置情報がオフのため天気を取得できません";
           tipEl.textContent = "ブラウザの位置情報を許可してから「🔄 更新」を押してください";
         },
         { timeout: 10000 }
       );
+    }
+
+    function renderWeatherBanner(dateStr, weatherLabel, temp, hum, isRain) {
+      const mainEl = document.getElementById("weatherMain");
+      const tipEl = document.getElementById("weatherTip");
+      const todayStr = getLocalDateStr(new Date());
+
+      if (dateStr === todayStr) {
+        const humText = hum !== undefined ? `（湿度 ${hum}%）` : "";
+        mainEl.textContent = `📍 本日の天気：${weatherLabel} ／ ${temp}℃${humText}`;
+      } else if (weatherLabel) {
+        const tempText = temp !== "" && temp !== undefined ? ` ／ ${temp}℃` : "";
+        mainEl.textContent = `📅 ${dateStr} の記録天気：${weatherLabel}${tempText}`;
+      } else {
+        mainEl.textContent = `📅 ${dateStr} の天気記録なし`;
+      }
+
+      if (isRain === true) {
+        tipEl.textContent = "雨模様なので、室内で腹筋・背筋・スクワットなど自重トレがおすすめ！";
+      } else if (temp !== "" && Number(temp) >= 28) {
+        tipEl.textContent = "暑さが高めです。水分をいつもより +400ml 多めに補給しましょう！";
+      } else if (temp !== "" && Number(temp) <= 10) {
+        tipEl.textContent = "冷え込むので運動前のストレッチ＆温かい汁物で代謝を上げましょう！";
+      } else if (weatherLabel) {
+        tipEl.textContent = "ウォーキングやランニング日和です！（日別サマリーへ自動記録済み）";
+      } else {
+        tipEl.textContent = "「🔄 更新」を押すと本日の現在地天気を取得します";
+      }
     }
 
     function decodeWeatherCode(code) {
@@ -584,7 +612,6 @@
       return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     }
 
-    // 就寝時間・起床時間から睡眠分数（日跨ぎ対応）を計算
     function calcSleepMinutes(bedTime, wakeTime) {
       if (!bedTime || !wakeTime) return 0;
       const [bh, bm] = bedTime.split(":").map(Number);
@@ -598,7 +625,6 @@
       return diff;
     }
 
-    // 指定時刻のN時間前を "HH:MM" で返す
     function subtractHoursFromTime(timeStr, hours) {
       if (!timeStr) return "20:00";
       const [h, m] = timeStr.split(":").map(Number);
@@ -718,6 +744,8 @@
           sleepMin,
           waterMl: Number(d.waterMl) || 0,
           condition: d.condition || "普通",
+          weather: d.weather || "",
+          temp: (d.temp !== undefined && d.temp !== null && d.temp !== "") ? Number(d.temp) : "",
           meals: Array.isArray(d.meals) ? d.meals : [],
           trainings: Array.isArray(d.trainings) ? d.trainings : []
         };
@@ -733,6 +761,8 @@
         sleepMin: 420,
         waterMl: 0,
         condition: "普通",
+        weather: "",
+        temp: "",
         meals: oldMeals,
         trainings: oldTrainings
       };
@@ -751,6 +781,11 @@
       document.getElementById("wakeTime").value = d.wakeTime;
       document.getElementById("condition").value = d.condition;
       document.getElementById("aiAdviceOutput").textContent = "";
+
+      if (d.weather || date !== getLocalDateStr(new Date())) {
+        renderWeatherBanner(date, d.weather, d.temp);
+      }
+
       renderWater(d.waterMl, d.weight);
       renderTrainings();
       renderLogs();
@@ -771,6 +806,20 @@
       renderWater(d.waterMl, d.weight);
       updateDashboard();
       refreshWeeklyAndChart();
+      scheduleSummarySync(currentDate);
+    }
+
+    // 入力変更から1.5秒後に自動で日別サマリーへ同期
+    function scheduleSummarySync(targetDate) {
+      if (!getSettings().gasUrl) return;
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(async () => {
+        const ok = await syncDailySummarySilent(targetDate);
+        if (ok) {
+          document.getElementById("actStatus").textContent =
+            `☁️ ${targetDate} の日別サマリー（就寝・起床・天気・気温含む）を自動同期しました`;
+        }
+      }, 1500);
     }
 
     function addWater(delta) {
@@ -779,6 +828,7 @@
       setDayData(currentDate, d);
       renderWater(d.waterMl, d.weight);
       updateAdvice();
+      scheduleSummarySync(currentDate);
     }
 
     function renderWater(waterMl, weight) {
@@ -801,7 +851,6 @@
         : Math.round(9.247 * weight + 3.098 * cfg.height - 4.33 * cfg.age + 447.593);
 
       const sleepMin = d.sleepMin || calcSleepMinutes(d.bedTime, d.wakeTime);
-      // 睡眠の消費カロリー（0.9 METs × 体重 × 時間 × 1.05）
       const sleepKcal = Math.round(0.9 * weight * (sleepMin / 60) * 1.05);
       const stepsKcal = Math.round(weight * (d.steps || 0) * 0.0005);
       const trainingKcal = d.trainings.reduce((s, t) => s + (Number(t.kcal) || 0), 0);
@@ -846,6 +895,7 @@
         trainingKcal, trainingText, totalOut, totalIn, diff,
         p: Math.round(p), f: Math.round(f), c: Math.round(c),
         waterMl: d.waterMl, condition: d.condition, mealsSummary,
+        weather: d.weather || "", temp: d.temp,
         targetDeficit, safeDeficit, daysLeft, targetIntake, remainingBudget,
         goalWeight: cfg.goalWeight
       };
@@ -854,7 +904,6 @@
     function updateDashboard() {
       const s = calcSummaryForDate(currentDate);
 
-      // 睡眠自動計算の表示を更新
       const sh = Math.floor(s.sleepMin / 60);
       const sm = s.sleepMin % 60;
       document.getElementById("sleepCalcDisplay").textContent =
@@ -898,7 +947,7 @@
     }
 
     // ==========================================
-    // 不足栄養素＆時間帯アドバイス（就寝時間と連動）
+    // 不足栄養素＆時間帯アドバイス
     // ==========================================
     function updateAdvice(summaryObj, pfcTargets) {
       const s = summaryObj || calcSummaryForDate(currentDate);
@@ -1026,7 +1075,7 @@
       status.textContent = `💾 「${meal.name}」をシートに保存中...`;
       try {
         await postToGASIfConfigured({ type: "meal", date: currentDate, ...meal });
-        await syncDailySummarySilent();
+        await syncDailySummarySilent(currentDate);
         status.textContent = `✅ 定番「${meal.name} (${meal.calories}kcal)」を記録しました！`;
       } catch (e) {
         status.textContent = `⚠️ ローカルには保存済み（シート送信エラー: ${e.message}）`;
@@ -1052,7 +1101,7 @@
       renderLogs();
       updateDashboard();
       refreshWeeklyAndChart();
-      syncDailySummarySilent();
+      syncDailySummarySilent(currentDate);
     }
 
     function renderLogs() {
@@ -1098,7 +1147,7 @@
         if (res.status !== "ok") throw new Error(res.message);
 
         addMealLocal(res.meal);
-        await syncDailySummarySilent();
+        await syncDailySummarySilent(currentDate);
         status.textContent = `✅ 「${res.meal.name} (${res.meal.calories}kcal)」を自動計算＆保存しました！`;
       } catch (e) {
         status.textContent = "❌ エラー: " + e.message;
@@ -1123,7 +1172,7 @@
 
         addMealLocal(res.meal);
         document.getElementById("foodText").value = "";
-        await syncDailySummarySilent();
+        await syncDailySummarySilent(currentDate);
         status.textContent = `✅ 「${res.meal.name} (${res.meal.calories}kcal)」を自動計算＆保存しました！`;
       } catch (e) {
         status.textContent = "❌ エラー: " + e.message;
@@ -1146,7 +1195,7 @@
       try {
         addMealLocal(meal);
         await postToGASIfConfigured({ type: "meal", date: currentDate, ...meal });
-        await syncDailySummarySilent();
+        await syncDailySummarySilent(currentDate);
         document.getElementById("foodText").value = "";
         document.getElementById("manualKcal").value = "";
         document.getElementById("manualP").value = "";
@@ -1209,6 +1258,7 @@
       renderTrainings();
       updateDashboard();
       refreshWeeklyAndChart();
+      scheduleSummarySync(currentDate);
     }
 
     function removeTraining(index) {
@@ -1218,6 +1268,7 @@
       renderTrainings();
       updateDashboard();
       refreshWeeklyAndChart();
+      scheduleSummarySync(currentDate);
     }
 
     function renderTrainings() {
@@ -1266,7 +1317,11 @@
           condition: s.condition,
           trainingText: s.trainingText,
           trainingKcal: s.trainingKcal,
-          totalBurned: s.totalOut
+          totalBurned: s.totalOut,
+          bedTime: s.bedTime,
+          wakeTime: s.wakeTime,
+          weather: s.weather,
+          temp: s.temp
         });
         if (res1.status !== "ok") throw new Error(res1.message);
 
@@ -1277,20 +1332,24 @@
         });
         if (res2.status !== "ok") throw new Error(res2.message);
 
-        status.textContent = `✅ ${currentDate} の記録と日別サマリーをシートに保存しました！`;
+        status.textContent = `✅ ${currentDate} の記録（就寝・起床・天気・気温含む）をシートに保存しました！`;
         refreshWeeklyAndChart();
       } catch (e) {
         status.textContent = "❌ 送信エラー: " + e.message;
       }
     }
 
-    async function syncDailySummarySilent() {
+    async function syncDailySummarySilent(dateStr) {
+      const target = dateStr || currentDate;
       const cfg = getSettings();
-      if (!cfg.gasUrl) return;
-      const s = calcSummaryForDate(currentDate);
+      if (!cfg.gasUrl) return false;
+      const s = calcSummaryForDate(target);
       try {
-        await postToGAS({ type: "daily_summary", date: currentDate, ...s });
-      } catch (_) {}
+        const res = await postToGAS({ type: "daily_summary", date: target, ...s });
+        return res && res.status === "ok";
+      } catch (_) {
+        return false;
+      }
     }
 
     async function syncHistoryFromSheet() {
@@ -1300,6 +1359,24 @@
         const res = await postToGAS({ type: "get_history", days: 30 });
         if (res.status !== "ok") throw new Error(res.message);
         sheetHistory = res.history || [];
+
+        // シート側の就寝・起床・天気・気温をローカルへ補完
+        sheetHistory.forEach(h => {
+          if (!h.date) return;
+          const d = getDayData(h.date);
+          let updated = false;
+          if (!d.weather && h.weather) { d.weather = h.weather; updated = true; }
+          if (d.temp === "" && h.temp !== "" && h.temp !== undefined) { d.temp = h.temp; updated = true; }
+          if (h.bedTime && h.wakeTime && !localStorage.getItem(getDayKey(h.date))) {
+            d.bedTime = h.bedTime;
+            d.wakeTime = h.wakeTime;
+            d.sleepMin = calcSleepMinutes(d.bedTime, d.wakeTime);
+            updated = true;
+          }
+          if (updated) setDayData(h.date, d);
+        });
+
+        loadDayState(currentDate);
         refreshWeeklyAndChart();
       } catch (e) {
         box.innerHTML = `<span style="color:#ef4444;">同期エラー: ${escapeHtml(e.message)}</span>`;
