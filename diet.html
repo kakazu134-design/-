@@ -41,6 +41,7 @@
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
     .date-bar {
       display: grid;
       grid-template-columns: 44px 1fr 44px;
@@ -83,9 +84,11 @@
     .btn-green { background: var(--green); color: #052e16; }
     .btn-orange { background: var(--orange); color: #431407; }
     .btn-purple { background: var(--purple); color: #faf5ff; }
+    .btn-yellow { background: var(--yellow); color: #422006; }
     .btn-sub { background: #334155; color: var(--text); font-weight: normal; font-size: 0.82rem; padding: 6px 10px; width: auto; margin-top: 0; flex-shrink: 0; }
     .btn-nav { background: var(--card); color: var(--text); border: 1px solid var(--border); margin-top: 0; padding: 9px 0; }
     .btn-del { background: transparent; color: var(--red); border: 1px solid var(--border); width: auto; padding: 2px 8px; margin-top: 0; font-size: 0.8rem; }
+    .btn-ratio { background: #1e3a5f; color: #e0f2fe; border: 1px solid #0284c7; padding: 6px 2px; font-size: 0.76rem; margin-top: 4px; }
     .budget-banner {
       background: linear-gradient(135deg, #0c4a6e, #1e293b);
       border: 1px solid var(--accent);
@@ -111,8 +114,8 @@
     .summary-lbl { font-size: 0.7rem; color: var(--muted); }
     .plus { color: var(--red); }
     .minus { color: var(--green); }
-    .pfc-bar { font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 8px; }
-    .sleep-result {
+    .pfc-bar { font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 6px; }
+    .info-pill {
       background: var(--subbg);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -122,6 +125,22 @@
       margin-bottom: 10px;
       text-align: center;
     }
+    .scan-confirm {
+      background: #0c1f38;
+      border: 1px solid var(--orange);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+    }
+    .scan-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      margin: 8px 0;
+      font-size: 0.88rem;
+    }
     .advice-box {
       background: var(--subbg);
       border: 1px solid var(--border);
@@ -129,6 +148,10 @@
       padding: 10px 12px;
       font-size: 0.83rem;
       margin-bottom: 8px;
+    }
+    .advice-box.warn {
+      border-color: var(--orange);
+      background: #23140b;
     }
     .advice-box ul { padding-left: 18px; margin-top: 4px; }
     .advice-box li { margin-bottom: 4px; }
@@ -142,6 +165,17 @@
       background: #1e3a5f;
       color: #e0f2fe;
       border: 1px solid #0284c7;
+      border-radius: 999px;
+      font-weight: normal;
+    }
+    .snack-chip {
+      width: auto;
+      margin-top: 0;
+      padding: 5px 9px;
+      font-size: 0.76rem;
+      background: #3b2612;
+      color: #ffedd5;
+      border: 1px solid #ea580c;
       border-radius: 999px;
       font-weight: normal;
     }
@@ -177,8 +211,8 @@
       color: var(--accent);
       margin-right: 5px;
     }
-    .training-list {
-      margin-top: 10px;
+    .list-box {
+      margin-top: 8px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -211,7 +245,7 @@
     <button class="btn-nav" onclick="shiftDate(1)">▶</button>
   </div>
 
-  <!-- 現在地の天気バー（自動取得＆シート自動保存） -->
+  <!-- 現在地の天気バー -->
   <div class="weather-bar">
     <div>
       <div id="weatherMain">🌤️ 現在地の天気を取得中...</div>
@@ -278,7 +312,7 @@
 
     <div class="grid-3">
       <div class="summary-box">
-        <div class="summary-lbl">摂取カロリー</div>
+        <div class="summary-lbl">総摂取カロリー</div>
         <div class="summary-val" id="dispIn">0</div>
         <div class="summary-lbl">kcal</div>
       </div>
@@ -293,20 +327,22 @@
         <div class="summary-lbl">kcal</div>
       </div>
     </div>
+    <div class="pfc-bar" id="dispInDetail">食事 0 + 飲酒&つまみ 0 kcal</div>
     <div class="pfc-bar" id="dispPfc">P: 0g / F: 0g / C: 0g</div>
-    <div class="pfc-bar" id="dispBurnDetail">基礎代謝: 0 / 睡眠: 0 / 歩数: 0 / 運動: 0 kcal</div>
+    <div class="pfc-bar" id="dispBurnDetail">基礎代謝: 0 / 実睡眠: 0 / 歩数: 0 / 運動: 0 kcal</div>
   </div>
 
-  <!-- 不足栄養素＆時間帯アドバイス -->
+  <!-- 栄養・時間帯・睡眠＆時差ボケ改善アドバイス -->
   <div class="card">
-    <h2>💡 栄養＆食べる時間帯アドバイス</h2>
+    <h2>💡 栄養・時間帯・睡眠＆時差ボケ対策</h2>
     <div id="nutritionAdvice" class="advice-box"></div>
     <div id="timingAdvice" class="advice-box"></div>
-    <button class="btn-purple" id="btnAiAdvice" onclick="requestAiAdvice()">🤖 AIに今日の詳細アドバイスをもらう</button>
+    <div id="sleepJetlagAdvice" class="advice-box"></div>
+    <button class="btn-purple" id="btnAiAdvice" onclick="requestAiAdvice()">🤖 AIに今日の総合アドバイスをもらう</button>
     <div class="status" id="aiAdviceOutput"></div>
   </div>
 
-  <!-- 食事スキャン＆フリーワード＆マイ定番 -->
+  <!-- 食事スキャン（量調整対応）＆フリーワード＆マイ定番 -->
   <div class="card">
     <h2>🍽️ 食事を記録（写真は残りません）</h2>
 
@@ -323,8 +359,45 @@
       </div>
     </div>
 
+    <!-- カメラスキャン結果の「食べた量」調整パネル -->
+    <div id="cameraConfirmBox" class="scan-confirm hidden">
+      <div style="font-weight:bold;color:var(--orange);margin-bottom:6px;font-size:0.9rem;">
+        📷 スキャン完了！実際に食べた量を調整して記録
+      </div>
+      <div style="margin-bottom:8px;">
+        <label>料理名（編集OK）</label>
+        <input type="text" id="scanName" />
+      </div>
+      <div class="grid-3" style="margin-bottom:6px;">
+        <div>
+          <label>画像全体の量</label>
+          <input type="number" id="scanTotalUnits" min="0.5" step="0.5" oninput="recalcScanPreview()" />
+        </div>
+        <div>
+          <label>単位(切れ/個など)</label>
+          <input type="text" id="scanUnitLabel" placeholder="切れ" oninput="recalcScanPreview()" />
+        </div>
+        <div>
+          <label style="color:var(--yellow);">食べた量</label>
+          <input type="number" id="scanEatenUnits" min="0.1" step="0.5" oninput="recalcScanPreview()" />
+        </div>
+      </div>
+      <div class="grid-5">
+        <button class="btn-ratio" onclick="setScanRatio(0.25)">1/4</button>
+        <button class="btn-ratio" onclick="setScanRatio(0.333)">1/3</button>
+        <button class="btn-ratio" onclick="setScanRatio(0.5)">半分</button>
+        <button class="btn-ratio" onclick="setScanRatio(0.667)">2/3</button>
+        <button class="btn-ratio" onclick="setScanRatio(1)">全部</button>
+      </div>
+      <div id="scanPreviewText" class="scan-preview">記録するカロリー：0 kcal</div>
+      <div class="grid-2">
+        <button class="btn-green" onclick="confirmCameraMeal()">✅ この量で記録する</button>
+        <button class="btn-sub" style="width:100%;margin-top:8px;" onclick="cancelCameraMeal()">キャンセル</button>
+      </div>
+    </div>
+
     <label>✍️ フリーワードで食べたものを入力（Enterで自動計算＆保存）</label>
-    <input type="text" id="foodText" placeholder="例：唐揚げ弁当、サラダチキンと納豆" onkeydown="if(event.key==='Enter') handleFreeTextAI()" />
+    <input type="text" id="foodText" placeholder="例：唐揚げ3個、サラダチキンと納豆" onkeydown="if(event.key==='Enter') handleFreeTextAI()" />
     <div class="grid-2" style="margin-top: 6px;">
       <button id="btnAiText" onclick="handleFreeTextAI()">🤖 AIで自動計算＆保存</button>
       <button class="btn-green" onclick="toggleManual()">🔢 手動入力 / 定番登録</button>
@@ -364,10 +437,91 @@
     <div class="status" id="mealStatus"></div>
   </div>
 
-  <!-- 体重・睡眠（就寝/起床）・歩数・水分・トレーニング記録 -->
+  <!-- 飲酒タイム記録（お酒＆つまみ・お菓子＆ダイエット影響） -->
   <div class="card">
-    <h2>🏃 体重・睡眠・水分・トレーニング</h2>
+    <h2>🍺 飲酒タイム（お酒＆つまみ・お菓子）</h2>
 
+    <div class="grid-2" style="margin-bottom: 10px;">
+      <div>
+        <label>飲み始め時刻</label>
+        <input type="time" id="drinkStart" value="20:00" onchange="saveDayMetrics()" />
+      </div>
+      <div>
+        <label>飲み終わり時刻</label>
+        <input type="time" id="drinkEnd" value="21:30" onchange="saveDayMetrics()" />
+      </div>
+    </div>
+
+    <!-- お酒追加 -->
+    <div class="grid-3" style="align-items: end; margin-bottom: 8px;">
+      <div style="grid-column: span 2;">
+        <label>お酒の種類</label>
+        <select id="drinkType">
+          <option value="beer350" data-kcal="140" data-c="11" data-alc="14">ビール 350ml / 中ジョッキ</option>
+          <option value="beer500" data-kcal="200" data-c="15" data-alc="20">ビール 500ml</option>
+          <option value="offbeer" data-kcal="100" data-c="2" data-alc="14">糖質オフビール・発泡酒 350ml</option>
+          <option value="highball" data-kcal="70" data-c="0" data-alc="14">ハイボール・ウイスキー 1杯</option>
+          <option value="shochu" data-kcal="105" data-c="0" data-alc="18">焼酎・泡盛（ロック/水/ソーダ）1杯</option>
+          <option value="sour" data-kcal="160" data-c="12" data-alc="17">チューハイ・レモンサワー 350ml</option>
+          <option value="zerosour" data-kcal="110" data-c="0" data-alc="17">無糖チューハイ 350ml</option>
+          <option value="sake" data-kcal="190" data-c="8" data-alc="22">日本酒 1合</option>
+          <option value="wine" data-kcal="90" data-c="2" data-alc="12">ワイン グラス1杯</option>
+          <option value="cocktail" data-kcal="160" data-c="18" data-alc="10">カクテル・梅酒 1杯</option>
+        </select>
+      </div>
+      <div>
+        <label>杯数</label>
+        <input type="number" id="drinkCount" value="1" min="0.5" step="0.5" />
+      </div>
+    </div>
+    <button class="btn-yellow" onclick="addDrinkItem()">＋ お酒を追加</button>
+
+    <!-- つまみ・お菓子追加 -->
+    <h3>🍿 おつまみ・お菓子を追加</h3>
+    <div class="fav-wrap" id="snackQuickList" style="margin-bottom: 8px;"></div>
+    <input type="text" id="snackText" placeholder="例：ポテチ半分、唐揚げ3個、チーズ2個" onkeydown="if(event.key==='Enter') handleSnackAI()" />
+    <button id="btnSnackAi" onclick="handleSnackAI()">🤖 AIでおつまみ・お菓子を計算して追加</button>
+    <div class="status" id="drinkStatus"></div>
+
+    <!-- 飲酒＆つまみリスト -->
+    <div id="drinkListBox" class="list-box hidden">
+      <div id="drinkList"></div>
+    </div>
+
+    <!-- 飲酒ダイエット影響分析 -->
+    <div id="drinkImpactBox" class="advice-box hidden" style="margin-top: 10px;"></div>
+  </div>
+
+  <!-- 勤務区分・睡眠（途中覚醒対応）・体重・歩数・水分・トレーニング -->
+  <div class="card">
+    <h2>🏃 勤務・睡眠・体重・水分・トレーニング</h2>
+
+    <!-- 勤務区分＆勤務時間 -->
+    <div style="margin-bottom: 8px;">
+      <label>💼 今日のスケジュール区分</label>
+      <select id="workType" onchange="onWorkTypeChange()">
+        <option value="work">仕事（出勤）</option>
+        <option value="remote">在宅・作業あり</option>
+        <option value="off">休み（休日・祝日）</option>
+      </select>
+    </div>
+    <div id="workTimeArea" class="grid-3" style="margin-bottom: 8px;">
+      <div>
+        <label>勤務開始</label>
+        <input type="time" id="workStart" value="09:00" onchange="saveDayMetrics()" />
+      </div>
+      <div>
+        <label>勤務終了</label>
+        <input type="time" id="workEnd" value="17:00" onchange="saveDayMetrics()" />
+      </div>
+      <div>
+        <label>休憩 (分)</label>
+        <input type="number" id="workBreakMin" value="60" min="0" step="15" oninput="saveDayMetrics()" />
+      </div>
+    </div>
+    <div id="workCalcDisplay" class="info-pill">💼 実働時間：7時間0分（09:00〜17:00）</div>
+
+    <!-- 体重・歩数 -->
     <div class="grid-2" style="margin-bottom: 10px;">
       <div>
         <label>この日の体重 (kg)</label>
@@ -379,7 +533,7 @@
       </div>
     </div>
 
-    <!-- 就寝時間・起床時間（睡眠時間を自動計算＆日別サマリー自動同期） -->
+    <!-- 就寝・起床・途中覚醒 -->
     <div class="grid-2" style="margin-bottom: 8px;">
       <div>
         <label>🌙 就寝時間</label>
@@ -390,7 +544,17 @@
         <input type="time" id="wakeTime" value="06:30" onchange="saveDayMetrics()" />
       </div>
     </div>
-    <div id="sleepCalcDisplay" class="sleep-result">😴 睡眠時間：7時間0分（消費目安 0 kcal）</div>
+    <div class="grid-2" style="margin-bottom: 8px;">
+      <div>
+        <label>😵 途中覚醒の合計 (分)</label>
+        <input type="number" id="awakeMin" value="0" min="0" step="5" oninput="saveDayMetrics()" />
+      </div>
+      <div>
+        <label>途中で起きた回数 (回)</label>
+        <input type="number" id="awakeCount" value="0" min="0" step="1" oninput="saveDayMetrics()" />
+      </div>
+    </div>
+    <div id="sleepCalcDisplay" class="info-pill">😴 実睡眠：7時間0分（消費目安 0 kcal）</div>
 
     <div style="margin-bottom: 10px;">
       <label>体調・空腹メモ</label>
@@ -458,7 +622,7 @@
 
     <button class="btn-green" onclick="addTraining()">＋ トレーニングを追加</button>
 
-    <div id="trainingListBox" class="training-list hidden">
+    <div id="trainingListBox" class="list-box hidden">
       <div id="trainingList"></div>
     </div>
 
@@ -474,7 +638,7 @@
     </h2>
     <div id="weeklyRecoveryBox" class="advice-box"></div>
     <canvas id="weightChart" width="520" height="190"></canvas>
-    <div class="hint" id="chartHint">青点：日別体重 / 緑線：7日移動平均 / 黄破線：目標体重</div>
+    <div class="hint">青点：日別体重 / 緑線：7日移動平均 / 黄破線：目標体重</div>
   </div>
 
   <!-- 食事リスト -->
@@ -489,12 +653,23 @@
       { name: "サラダチキン", calories: 115, p: 24, f: 1.2, c: 1 },
       { name: "ゆで卵1個", calories: 75, p: 6.5, f: 5.2, c: 0.2 },
       { name: "納豆1パック", calories: 100, p: 8.3, f: 5.0, c: 6.0 },
+      { name: "ヨーグルト(100g)", calories: 62, p: 3.6, f: 3.0, c: 4.9 },
       { name: "白米(150g)", calories: 234, p: 3.8, f: 0.5, c: 55.7 }
+    ];
+
+    const QUICK_SNACKS = [
+      { name: "枝豆(小鉢)", calories: 80, p: 7, f: 3.5, c: 5 },
+      { name: "冷奴(半丁)", calories: 85, p: 7.5, f: 4.5, c: 2.5 },
+      { name: "焼き鳥(塩2本)", calories: 160, p: 18, f: 9, c: 0.5 },
+      { name: "ミックスナッツ(30g)", calories: 185, p: 5.5, f: 16.5, c: 5.5 },
+      { name: "ポテチ(半袋)", calories: 170, p: 1.5, f: 11, c: 16 },
+      { name: "唐揚げ(3個)", calories: 260, p: 15, f: 16, c: 12 }
     ];
 
     let currentDate = getLocalDateStr(new Date());
     let sheetHistory = [];
     let autoSyncTimer = null;
+    let pendingScan = null;
 
     window.onload = () => {
       initDefaultDates();
@@ -502,24 +677,23 @@
       document.getElementById("targetDate").value = currentDate;
       document.getElementById("mealTime").value = getNowTimeStr();
       renderFavorites();
+      renderQuickSnacks();
       loadDayState(currentDate);
       refreshWeeklyAndChart();
       fetchWeather();
     };
 
     // ==========================================
-    // 現在地の天気自動取得（Open-Meteo）＆日別サマリーへ自動保存
+    // 天気自動取得（Open-Meteo）＆日別サマリーへ自動保存
     // ==========================================
     function fetchWeather() {
       const mainEl = document.getElementById("weatherMain");
       const tipEl = document.getElementById("weatherTip");
-
       if (!navigator.geolocation) {
-        mainEl.textContent = "⚠️ このブラウザは位置情報に対応していません";
+        mainEl.textContent = "⚠️ 位置情報非対応ブラウザです";
         tipEl.textContent = "";
         return;
       }
-
       mainEl.textContent = "🌤️ 現在地の天気を取得中...";
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
@@ -529,14 +703,12 @@
             const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto`;
             const res = await fetch(url);
             if (!res.ok) throw new Error("天気APIエラー");
-            const json = await res.json();
-            const cur = json.current;
+            const cur = (await res.json()).current;
             const info = decodeWeatherCode(cur.weather_code);
             const temp = Number(cur.temperature_2m);
             const hum = cur.relative_humidity_2m;
             const weatherLabel = `${info.icon} ${info.label}`;
 
-            // 本日分のローカルデータへ天気・気温を保存し、シートの日別サマリーへ自動反映
             const todayStr = getLocalDateStr(new Date());
             const todayData = getDayData(todayStr);
             todayData.weather = weatherLabel;
@@ -544,15 +716,15 @@
             setDayData(todayStr, todayData);
 
             renderWeatherBanner(todayStr, weatherLabel, temp, hum, info.isRain);
-            await syncDailySummarySilent(todayStr);
-          } catch (e) {
+            syncDailySummarySilent(todayStr);
+          } catch (_) {
             mainEl.textContent = "⚠️ 天気の取得に失敗しました";
             tipEl.textContent = "通信環境を確認して「🔄 更新」を押してください";
           }
         },
         () => {
           mainEl.textContent = "📍 位置情報がオフのため天気を取得できません";
-          tipEl.textContent = "ブラウザの位置情報を許可してから「🔄 更新」を押してください";
+          tipEl.textContent = "位置情報を許可してから「🔄 更新」を押してください";
         },
         { timeout: 10000 }
       );
@@ -563,7 +735,7 @@
       const tipEl = document.getElementById("weatherTip");
       const todayStr = getLocalDateStr(new Date());
 
-      if (dateStr === todayStr) {
+      if (dateStr === todayStr && weatherLabel) {
         const humText = hum !== undefined ? `（湿度 ${hum}%）` : "";
         mainEl.textContent = `📍 本日の天気：${weatherLabel} ／ ${temp}℃${humText}`;
       } else if (weatherLabel) {
@@ -598,13 +770,15 @@
     }
 
     // ==========================================
-    // 日付・時間ユーティリティ
+    // 日付・時刻計算ユーティリティ
     // ==========================================
     function getLocalDateStr(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getShiftedDateStr(dateStr, delta) {
+      const [y, m, day] = dateStr.split("-").map(Number);
+      return getLocalDateStr(new Date(y, m - 1, day + delta));
     }
 
     function getNowTimeStr() {
@@ -612,27 +786,30 @@
       return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     }
 
-    function calcSleepMinutes(bedTime, wakeTime) {
-      if (!bedTime || !wakeTime) return 0;
-      const [bh, bm] = bedTime.split(":").map(Number);
-      const [wh, wm] = wakeTime.split(":").map(Number);
-      if (isNaN(bh) || isNaN(bm) || isNaN(wh) || isNaN(wm)) return 0;
-      const bedTotal = bh * 60 + bm;
-      const wakeTotal = wh * 60 + wm;
-      if (bedTotal === wakeTotal) return 0;
-      let diff = wakeTotal - bedTotal;
+    function timeToMinutes(timeStr) {
+      if (!timeStr) return null;
+      const [h, m] = timeStr.split(":").map(Number);
+      if (isNaN(h) || isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function minutesToTimeStr(totalMin) {
+      const m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+      return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    }
+
+    function calcDurationMinutes(startStr, endStr) {
+      const s = timeToMinutes(startStr);
+      const e = timeToMinutes(endStr);
+      if (s === null || e === null || s === e) return 0;
+      let diff = e - s;
       if (diff < 0) diff += 1440;
       return diff;
     }
 
-    function subtractHoursFromTime(timeStr, hours) {
-      if (!timeStr) return "20:00";
-      const [h, m] = timeStr.split(":").map(Number);
-      if (isNaN(h) || isNaN(m)) return "20:00";
-      const total = (h * 60 + m - hours * 60 + 1440) % 1440;
-      const rh = String(Math.floor(total / 60)).padStart(2, "0");
-      const rm = String(total % 60).padStart(2, "0");
-      return `${rh}:${rm}`;
+    function formatMinJa(min) {
+      const m = Math.max(0, Math.round(min));
+      return `${Math.floor(m / 60)}時間${m % 60}分`;
     }
 
     function initDefaultDates() {
@@ -642,9 +819,7 @@
     }
 
     function shiftDate(delta) {
-      const parts = currentDate.split("-").map(Number);
-      const d = new Date(parts[0], parts[1] - 1, parts[2] + delta);
-      currentDate = getLocalDateStr(d);
+      currentDate = getShiftedDateStr(currentDate, delta);
       document.getElementById("targetDate").value = currentDate;
       loadDayState(currentDate);
     }
@@ -666,11 +841,7 @@
 
     function getSettings() {
       const raw = localStorage.getItem("diet_cfg");
-      const fallbackGoal = (() => {
-        const d = new Date();
-        d.setDate(d.getDate() + 90);
-        return getLocalDateStr(d);
-      })();
+      const fallbackGoal = getShiftedDateStr(getLocalDateStr(new Date()), 90);
       if (!raw) {
         return { gasUrl: "", age: 45, gender: "male", height: 170, baseWeight: 70, goalWeight: 65, goalDate: fallbackGoal };
       }
@@ -722,26 +893,38 @@
     // ==========================================
     // 日別データ管理（localStorage）
     // ==========================================
-    function getDayKey(date) {
-      return "diet_day_" + date;
+    function getDayKey(date) { return "diet_day_" + date; }
+
+    function isWeekendDate(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dow = new Date(y, m - 1, d).getDay();
+      return dow === 0 || dow === 6;
     }
 
     function getDayData(date) {
       const cfg = getSettings();
       const raw = localStorage.getItem(getDayKey(date));
+      const defaultWorkType = isWeekendDate(date) ? "off" : "work";
       if (raw) {
         const d = JSON.parse(raw);
         const bedTime = d.bedTime || "23:30";
         const wakeTime = d.wakeTime || "06:30";
-        const sleepMin = (d.bedTime && d.wakeTime)
-          ? calcSleepMinutes(bedTime, wakeTime)
-          : Math.round((d.sleepHours !== undefined ? Number(d.sleepHours) : 7) * 60);
+        const awakeMin = Number(d.awakeMin) || 0;
+        const awakeCount = Number(d.awakeCount) || 0;
+        const rawSleep = calcDurationMinutes(bedTime, wakeTime);
+        const sleepMin = Math.max(0, rawSleep - awakeMin);
         return {
           weight: Number(d.weight) || cfg.baseWeight,
           steps: Number(d.steps) || 0,
-          bedTime,
-          wakeTime,
-          sleepMin,
+          bedTime, wakeTime, awakeMin, awakeCount, sleepMin,
+          workType: d.workType || defaultWorkType,
+          workStart: d.workStart || "09:00",
+          workEnd: d.workEnd || "17:00",
+          workBreakMin: d.workBreakMin !== undefined ? Number(d.workBreakMin) : 60,
+          drinkStart: d.drinkStart || "20:00",
+          drinkEnd: d.drinkEnd || "21:30",
+          drinks: Array.isArray(d.drinks) ? d.drinks : [],
+          snacks: Array.isArray(d.snacks) ? d.snacks : [],
           waterMl: Number(d.waterMl) || 0,
           condition: d.condition || "普通",
           weather: d.weather || "",
@@ -750,21 +933,28 @@
           trainings: Array.isArray(d.trainings) ? d.trainings : []
         };
       }
-      const oldMeals = JSON.parse(localStorage.getItem("diet_logs_" + date) || "[]");
-      const oldTrainings = JSON.parse(localStorage.getItem("diet_trainings_" + date) || "[]");
-      const oldSteps = localStorage.getItem("diet_steps_" + date);
       return {
         weight: cfg.baseWeight,
-        steps: oldSteps !== null ? Number(oldSteps) : 5000,
+        steps: 5000,
         bedTime: "23:30",
         wakeTime: "06:30",
+        awakeMin: 0,
+        awakeCount: 0,
         sleepMin: 420,
+        workType: defaultWorkType,
+        workStart: "09:00",
+        workEnd: "17:00",
+        workBreakMin: 60,
+        drinkStart: "20:00",
+        drinkEnd: "21:30",
+        drinks: [],
+        snacks: [],
         waterMl: 0,
         condition: "普通",
         weather: "",
         temp: "",
-        meals: oldMeals,
-        trainings: oldTrainings
+        meals: [],
+        trainings: []
       };
     }
 
@@ -779,18 +969,40 @@
       document.getElementById("steps").value = d.steps;
       document.getElementById("bedTime").value = d.bedTime;
       document.getElementById("wakeTime").value = d.wakeTime;
+      document.getElementById("awakeMin").value = d.awakeMin;
+      document.getElementById("awakeCount").value = d.awakeCount;
+      document.getElementById("workType").value = d.workType;
+      document.getElementById("workStart").value = d.workStart;
+      document.getElementById("workEnd").value = d.workEnd;
+      document.getElementById("workBreakMin").value = d.workBreakMin;
+      document.getElementById("drinkStart").value = d.drinkStart;
+      document.getElementById("drinkEnd").value = d.drinkEnd;
       document.getElementById("condition").value = d.condition;
       document.getElementById("aiAdviceOutput").textContent = "";
+      updateWorkTimeVisibility(d.workType);
 
       if (d.weather || date !== getLocalDateStr(new Date())) {
         renderWeatherBanner(date, d.weather, d.temp);
       }
 
       renderWater(d.waterMl, d.weight);
+      renderDrinkItems();
       renderTrainings();
       renderLogs();
       updateDashboard();
       refreshWeeklyAndChart();
+    }
+
+    function onWorkTypeChange() {
+      const wt = document.getElementById("workType").value;
+      updateWorkTimeVisibility(wt);
+      saveDayMetrics();
+    }
+
+    function updateWorkTimeVisibility(wt) {
+      const area = document.getElementById("workTimeArea");
+      if (wt === "off") area.classList.add("hidden");
+      else area.classList.remove("hidden");
     }
 
     function saveDayMetrics() {
@@ -799,17 +1011,24 @@
       d.steps = Number(document.getElementById("steps").value) || 0;
       d.bedTime = document.getElementById("bedTime").value || "23:30";
       d.wakeTime = document.getElementById("wakeTime").value || "06:30";
-      d.sleepMin = calcSleepMinutes(d.bedTime, d.wakeTime);
-      d.sleepHours = Number((d.sleepMin / 60).toFixed(2));
+      d.awakeMin = Math.max(0, Number(document.getElementById("awakeMin").value) || 0);
+      d.awakeCount = Math.max(0, Number(document.getElementById("awakeCount").value) || 0);
+      d.sleepMin = Math.max(0, calcDurationMinutes(d.bedTime, d.wakeTime) - d.awakeMin);
+      d.workType = document.getElementById("workType").value;
+      d.workStart = document.getElementById("workStart").value || "09:00";
+      d.workEnd = document.getElementById("workEnd").value || "17:00";
+      d.workBreakMin = Math.max(0, Number(document.getElementById("workBreakMin").value) || 0);
+      d.drinkStart = document.getElementById("drinkStart").value || "20:00";
+      d.drinkEnd = document.getElementById("drinkEnd").value || "21:30";
       d.condition = document.getElementById("condition").value;
       setDayData(currentDate, d);
+
       renderWater(d.waterMl, d.weight);
       updateDashboard();
       refreshWeeklyAndChart();
       scheduleSummarySync(currentDate);
     }
 
-    // 入力変更から1.5秒後に自動で日別サマリーへ同期
     function scheduleSummarySync(targetDate) {
       if (!getSettings().gasUrl) return;
       clearTimeout(autoSyncTimer);
@@ -817,7 +1036,7 @@
         const ok = await syncDailySummarySilent(targetDate);
         if (ok) {
           document.getElementById("actStatus").textContent =
-            `☁️ ${targetDate} の日別サマリー（就寝・起床・天気・気温含む）を自動同期しました`;
+            `☁️ ${targetDate} の日別サマリーを自動同期しました`;
         }
       }, 1500);
     }
@@ -827,7 +1046,7 @@
       d.waterMl = Math.max(0, (d.waterMl || 0) + delta);
       setDayData(currentDate, d);
       renderWater(d.waterMl, d.weight);
-      updateAdvice();
+      updateDashboard();
       scheduleSummarySync(currentDate);
     }
 
@@ -839,8 +1058,14 @@
     }
 
     // ==========================================
-    // 基礎代謝・消費カロリー・目標逆算
+    // 収支・睡眠・勤務・飲酒の総合計算
     // ==========================================
+    function workTypeToLabel(wt) {
+      if (wt === "work") return "仕事";
+      if (wt === "remote") return "在宅・作業";
+      return "休み";
+    }
+
     function calcSummaryForDate(date) {
       const cfg = getSettings();
       const d = getDayData(date);
@@ -850,20 +1075,57 @@
         ? Math.round(13.397 * weight + 4.799 * cfg.height - 5.677 * cfg.age + 88.362)
         : Math.round(9.247 * weight + 3.098 * cfg.height - 4.33 * cfg.age + 447.593);
 
-      const sleepMin = d.sleepMin || calcSleepMinutes(d.bedTime, d.wakeTime);
+      const rawSleepMin = calcDurationMinutes(d.bedTime, d.wakeTime);
+      const sleepMin = Math.max(0, rawSleepMin - (d.awakeMin || 0));
       const sleepKcal = Math.round(0.9 * weight * (sleepMin / 60) * 1.05);
       const stepsKcal = Math.round(weight * (d.steps || 0) * 0.0005);
       const trainingKcal = d.trainings.reduce((s, t) => s + (Number(t.kcal) || 0), 0);
       const totalOut = bmr + sleepKcal + stepsKcal + trainingKcal;
 
-      let totalIn = 0, p = 0, f = 0, c = 0;
+      // 食事の集計
+      let mealIn = 0, p = 0, f = 0, c = 0;
       d.meals.forEach(m => {
-        totalIn += Number(m.calories) || 0;
+        mealIn += Number(m.calories) || 0;
         p += Number(m.p) || 0;
         f += Number(m.f) || 0;
         c += Number(m.c) || 0;
       });
 
+      // 飲酒＆つまみの集計
+      let drinkOnlyKcal = 0, snackKcal = 0, alcoholG = 0;
+      d.drinks.forEach(dr => {
+        drinkOnlyKcal += Number(dr.calories) || 0;
+        c += Number(dr.c) || 0;
+        alcoholG += Number(dr.alcoholG) || 0;
+      });
+      d.snacks.forEach(sn => {
+        snackKcal += Number(sn.calories) || 0;
+        p += Number(sn.p) || 0;
+        f += Number(sn.f) || 0;
+        c += Number(sn.c) || 0;
+      });
+      const drinkTotalKcal = drinkOnlyKcal + snackKcal;
+      const totalIn = mealIn + drinkTotalKcal;
+
+      // 勤務時間
+      const workTypeLabel = workTypeToLabel(d.workType);
+      let workNetMin = 0;
+      let workHoursText = "休み";
+      if (d.workType !== "off") {
+        const rawWork = calcDurationMinutes(d.workStart, d.workEnd);
+        workNetMin = Math.max(0, rawWork - (d.workBreakMin || 0));
+        workHoursText = `${d.workStart}〜${d.workEnd}(実働${formatMinJa(workNetMin)})`;
+      }
+
+      // 必要な推奨睡眠時間（年齢＋運動＋労働負荷＋体調で算出）
+      let recSleepMin = cfg.age < 30 ? 480 : 450; // 基本7.5時間
+      if (d.steps >= 8000 || trainingKcal >= 150) recSleepMin += 20;
+      if (workNetMin >= 480) recSleepMin += 20;
+      if (d.condition === "疲れ気味" || d.condition === "寝不足") recSleepMin += 30;
+      recSleepMin = Math.min(540, recSleepMin);
+      const sleepDebtMin = Math.max(0, recSleepMin - sleepMin);
+
+      // 目標逆算
       let targetDeficit = 0;
       let daysLeft = 0;
       if (cfg.goalWeight > 0 && cfg.goalDate) {
@@ -871,9 +1133,7 @@
         const todayMs = new Date(date + "T00:00:00").getTime();
         const goalMs = new Date(cfg.goalDate + "T00:00:00").getTime();
         daysLeft = Math.max(1, Math.ceil((goalMs - todayMs) / 86400000));
-        if (diffKg > 0) {
-          targetDeficit = Math.round((diffKg * 7200) / daysLeft);
-        }
+        if (diffKg > 0) targetDeficit = Math.round((diffKg * 7200) / daysLeft);
       }
 
       const safeDeficit = Math.min(targetDeficit, 1000);
@@ -889,10 +1149,22 @@
         ? d.meals.map(m => `${m.mealTime ? m.mealTime + " " : ""}${m.name}(${m.calories}kcal)`).join(", ")
         : "";
 
+      const drinkParts = [];
+      d.drinks.forEach(dr => drinkParts.push(`${dr.name}×${dr.count}`));
+      d.snacks.forEach(sn => drinkParts.push(`${sn.name}(${sn.calories}kcal)`));
+      const drinkSummary = drinkParts.join(", ");
+
       return {
-        date, weight, bmr, bedTime: d.bedTime, wakeTime: d.wakeTime,
-        sleepMin, sleepKcal, steps: d.steps, stepsKcal,
-        trainingKcal, trainingText, totalOut, totalIn, diff,
+        date, weight, bmr,
+        bedTime: d.bedTime, wakeTime: d.wakeTime,
+        awakeMin: d.awakeMin || 0, awakeCount: d.awakeCount || 0,
+        sleepMin, sleepKcal, recSleepMin, sleepDebtMin,
+        workType: d.workType, workTypeLabel, workStart: d.workStart, workEnd: d.workEnd,
+        workNetMin, workHoursText,
+        steps: d.steps, stepsKcal, trainingKcal, trainingText,
+        totalOut, mealIn, drinkOnlyKcal, snackKcal, drinkTotalKcal,
+        alcoholG: Math.round(alcoholG), drinkStart: d.drinkStart, drinkEnd: d.drinkEnd, drinkSummary,
+        totalIn, diff,
         p: Math.round(p), f: Math.round(f), c: Math.round(c),
         waterMl: d.waterMl, condition: d.condition, mealsSummary,
         weather: d.weather || "", temp: d.temp,
@@ -904,10 +1176,14 @@
     function updateDashboard() {
       const s = calcSummaryForDate(currentDate);
 
-      const sh = Math.floor(s.sleepMin / 60);
-      const sm = s.sleepMin % 60;
+      // 勤務＆睡眠ピル表示
+      document.getElementById("workCalcDisplay").textContent = s.workType === "off"
+        ? "🌴 休み（休日・祝日モード）"
+        : `💼 ${s.workTypeLabel}：${s.workStart}〜${s.workEnd}（実働 ${formatMinJa(s.workNetMin)}）`;
+
+      const awakeTxt = s.awakeMin > 0 ? ` / 途中覚醒${s.awakeMin}分(${s.awakeCount}回)` : "";
       document.getElementById("sleepCalcDisplay").textContent =
-        `😴 睡眠時間：${sh}時間${sm}分（${s.bedTime} → ${s.wakeTime}）／ 消費目安 ${s.sleepKcal} kcal`;
+        `😴 実睡眠：${formatMinJa(s.sleepMin)}（${s.bedTime}→${s.wakeTime}${awakeTxt}）／ 消費 ${s.sleepKcal} kcal`;
 
       document.getElementById("dispIn").textContent = s.totalIn;
       document.getElementById("dispOut").textContent = s.totalOut;
@@ -926,9 +1202,9 @@
       }
 
       if (s.targetDeficit > 0) {
-        const warn = s.targetDeficit > 1000 ? "（無理のない上限1,000kcalで調整）" : "";
+        const warn = s.targetDeficit > 1000 ? "（上限1,000kcalで調整）" : "";
         document.getElementById("dispGoalPlan").textContent =
-          `目標 ${s.goalWeight}kg まで残り${s.daysLeft}日 → 1日 -${s.safeDeficit}kcal（摂取目安 ${s.targetIntake}kcal）${warn}`;
+          `目標 ${s.goalWeight}kg まで残り${s.daysLeft}日 → 1日 -${s.safeDeficit}kcal（目安 ${s.targetIntake}kcal）${warn}`;
       } else {
         document.getElementById("dispGoalPlan").textContent =
           `維持モード（摂取目安 ${s.targetIntake}kcal）`;
@@ -938,16 +1214,19 @@
       const targetF = Math.round((s.targetIntake * 0.25) / 9);
       const targetC = Math.max(50, Math.round((s.targetIntake - targetP * 4 - targetF * 9) / 4));
 
+      document.getElementById("dispInDetail").textContent =
+        `内訳：食事 ${s.mealIn} kcal ＋ 飲酒&つまみ ${s.drinkTotalKcal} kcal`;
       document.getElementById("dispPfc").textContent =
         `P: ${s.p}/${targetP}g ・ F: ${s.f}/${targetF}g ・ C: ${s.c}/${targetC}g`;
       document.getElementById("dispBurnDetail").textContent =
-        `基礎代謝 ${s.bmr} + 睡眠 ${s.sleepKcal} + 歩数 ${s.stepsKcal} + 運動 ${s.trainingKcal} kcal`;
+        `基礎代謝 ${s.bmr} + 実睡眠 ${s.sleepKcal} + 歩数 ${s.stepsKcal} + 運動 ${s.trainingKcal} kcal`;
 
+      renderDrinkImpact(s);
       updateAdvice(s, { targetP, targetF, targetC });
     }
 
     // ==========================================
-    // 不足栄養素＆時間帯アドバイス
+    // アドバイス生成（栄養・時間帯・必要睡眠＆休日明け時差ボケ）
     // ==========================================
     function updateAdvice(summaryObj, pfcTargets) {
       const s = summaryObj || calcSummaryForDate(currentDate);
@@ -955,62 +1234,374 @@
       const targetF = pfcTargets ? pfcTargets.targetF : Math.round((s.targetIntake * 0.25) / 9);
       const targetC = pfcTargets ? pfcTargets.targetC : Math.max(50, Math.round((s.targetIntake - targetP * 4 - targetF * 9) / 4));
 
+      // 1. 栄養アドバイス
       const nutItems = [];
       const lackP = targetP - s.p;
       if (lackP > 15) {
-        nutItems.push(`<strong>タンパク質があと約 ${lackP}g 不足</strong>：筋肉と代謝を落とさないため、<b>鶏むね肉・サラダチキン・卵・納豆・ツナ水煮・ギリシャヨーグルト</b>を追加すると効果的です。`);
+        nutItems.push(`<strong>タンパク質があと約 ${lackP}g 不足</strong>：<b>鶏むね肉・サラダチキン・卵・納豆・ツナ水煮・ギリシャヨーグルト</b>を追加しましょう。`);
       } else {
-        nutItems.push(`<strong>タンパク質は順調</strong>（${s.p}g達成）。このペースを維持しましょう。`);
+        nutItems.push(`<strong>タンパク質は順調</strong>（${s.p}g達成）。`);
       }
-
       if (s.f > targetF + 10) {
-        nutItems.push(`<strong>脂質が +${s.f - targetF}g オーバー気味</strong>：次の食事は揚げ物・マヨ・ドレッシングを控え、<b>焼き魚・蒸し鶏・海藻サラダ・豆腐</b>に切り替えると調整できます。`);
+        nutItems.push(`<strong>脂質が +${s.f - targetF}g オーバー気味</strong>：次は揚げ物やスナックを控え、<b>焼き魚・蒸し鶏・冷奴・海藻</b>へ切替を。`);
       }
-
       if (s.c < targetC * 0.4 && s.totalIn > 0) {
-        nutItems.push(`<strong>糖質・食物繊維が少なめ</strong>：極端な糖質オフは代謝低下の原因に。<b>玄米・オートミール・さつまいも・ブロッコリー・オクラ・きのこ</b>を適量取りましょう。`);
+        nutItems.push(`<strong>糖質・食物繊維が少なめ</strong>：<b>玄米・オートミール・ブロッコリー・オクラ・きのこ</b>を適量取りましょう。`);
       }
-
-      const waterGoal = Math.round(s.weight * 33);
-      if (s.waterMl < waterGoal * 0.6) {
-        nutItems.push(`<strong>水分が不足気味</strong>（現在 ${s.waterMl}ml）：水分不足は「ニセの空腹」や代謝低下の原因。あと ${waterGoal - s.waterMl}ml を目安にこまめに補給を。`);
+      const waterGoal = Math.round(s.weight * 33) + (s.alcoholG > 0 ? s.alcoholG * 15 : 0);
+      if (s.waterMl < waterGoal * 0.65) {
+        nutItems.push(`<strong>水分が不足気味</strong>（現在 ${s.waterMl}ml / 飲酒補正込目標 ${waterGoal}ml）：あと ${waterGoal - s.waterMl}ml を目安に補給しましょう。`);
       }
-
-      if (s.sleepMin > 0 && s.sleepMin < 360) {
-        nutItems.push(`<strong>睡眠6時間未満</strong>：睡眠不足は食欲増進ホルモンが増えやすい状態です。今夜は早めに休むのが最大のダイエット対策になります。`);
-      }
-
       document.getElementById("nutritionAdvice").innerHTML =
         `<div class="advice-title">🥗 不足栄養素＆おすすめ食材</div><ul>${nutItems.map(i => `<li>${i}</li>`).join("")}</ul>`;
 
+      // 2. 食べる時間帯＆増加リスク目安（勤務時間＋就寝時間連動）
       const timeVal = document.getElementById("mealTime").value || getNowTimeStr();
       const hour = Number(timeVal.split(":")[0]);
-      const dinnerCutoff = subtractHoursFromTime(s.bedTime, 3);
+      const dinnerCutoff = minutesToTimeStr(timeToMinutes(s.bedTime) - 180);
       let timingHtml = "";
 
       if (hour >= 6 && hour < 11) {
-        timingHtml = `<li><strong>現在 ${timeVal}（朝のゴールデンタイム）</strong>：起床（${s.wakeTime}）後1〜2時間以内に<b>タンパク質＋適量の糖質</b>を食べると体内時計と代謝スイッチが入ります。</li>`;
+        timingHtml = `<li><strong>現在 ${timeVal}（朝のゴールデンタイム）</strong>：起床（${s.wakeTime}）後1時間以内にタンパク質＋糖質を摂ると体内時計と代謝がオンになります。</li>`;
       } else if (hour >= 11 && hour < 15) {
-        timingHtml = `<li><strong>現在 ${timeVal}（最も太りにくい時間帯）</strong>：脂肪を蓄えるタンパク質(BMAL1)が少ない時間。しっかり食べるならこの時間帯がベストです。</li>`;
+        timingHtml = `<li><strong>現在 ${timeVal}（最も太りにくい時間帯）</strong>：脂肪蓄積スイッチ(BMAL1)が低い時間。主食や満足感のある食事は今がベストです。</li>`;
       } else if (hour >= 15 && hour < 20) {
-        timingHtml = `<li><strong>現在 ${timeVal}（夕方〜夕食）</strong>：就寝（${s.bedTime}）の3時間前となる <b>${dinnerCutoff}頃まで</b> に済ませると理想的。主菜＋野菜中心、炭水化物は控えめに。</li>`;
+        timingHtml = `<li><strong>現在 ${timeVal}（夕方〜夕食）</strong>：就寝（${s.bedTime}）の3時間前である <b>${dinnerCutoff}まで</b> に夕食を終えると翌朝の体重が落ちやすいです。</li>`;
       } else if (hour >= 20 && hour < 22) {
-        timingHtml = `<li><strong>現在 ${timeVal}（就寝前カウントダウン）</strong>：理想の夕食リミットは <b>${dinnerCutoff}</b> です。消化の軽い<b>豆腐・味噌汁・ゆで卵・サラダチキン</b>程度に抑えると翌朝の増加を防げます。</li>`;
+        timingHtml = `<li><strong>現在 ${timeVal}（就寝前ライン）</strong>：リミットは <b>${dinnerCutoff}</b>。軽めの<b>豆腐・味噌汁・ゆで卵・サラダチキン</b>程度が安心です。</li>`;
       } else {
-        timingHtml = `<li><strong>現在 ${timeVal}（要注意：深夜・就寝直前）</strong>：脂肪合成が最も活発な時間帯です。この時間に <b>500kcal（ラーメン・菓子パン・揚げ物など）</b> を食べると、消費されず<b>体脂肪換算で約55〜70g相当の増加要因</b>になり、塩分・水分で翌朝の体重が<b>一時的に +0.3〜0.6kg 増えやすく</b>なります。どうしても空腹なら温かいスープかプロテイン（100〜150kcal）に留めましょう。</li>`;
+        timingHtml = `<li><strong>現在 ${timeVal}（要注意：深夜・就寝直前）</strong>：この時間に <b>500kcal</b> 食べると消費されず<b>体脂肪換算で約55〜70g相当の増加要因</b>＋翌朝の塩分水分で<b>一時的に +0.3〜0.6kg</b> 増えやすくなります。</li>`;
       }
 
-      timingHtml += `<li><strong>あなたの睡眠に合わせた目安</strong>：起床 ${s.wakeTime} → 昼食 12〜14時 → 夕食は就寝3時間前の <b>${dinnerCutoff}まで</b>（お酒を飲む場合も同時刻までに終えると脂肪燃焼と睡眠の質を守れます）。</li>`;
+      if (s.workType !== "off") {
+        const workEndMin = timeToMinutes(s.workEnd);
+        const dinnerBest = minutesToTimeStr(Math.min(workEndMin + 90, timeToMinutes(s.bedTime) - 180));
+        timingHtml += `<li><strong>勤務時間（${s.workStart}〜${s.workEnd}）連動目安</strong>：退勤後のドカ食いを防ぐため、15〜16時頃に軽い間食（ナッツやヨーグルト等）を入れ、夕食は <b>${dinnerBest}頃まで</b> に済ませるのが理想です。</li>`;
+      } else {
+        timingHtml += `<li><strong>休日の食事目安</strong>：ブランチで朝食を抜くと夜の過食につながりやすいため、朝は軽めでも起床後1〜2時間以内にタンパク質を摂りましょう。</li>`;
+      }
 
       document.getElementById("timingAdvice").innerHTML =
         `<div class="advice-title">⏰ 食べる時間帯＆増加リスク目安</div><ul>${timingHtml}</ul>`;
+
+      // 3. 必要睡眠時間＆休日明け時差ボケ改善アドバイス
+      const sleepItems = [];
+      const idealBedTime = minutesToTimeStr(timeToMinutes(s.wakeTime) - s.recSleepMin - s.awakeMin);
+
+      if (s.sleepDebtMin > 15) {
+        sleepItems.push(`<strong>必要睡眠時間の目安：${formatMinJa(s.recSleepMin)}</strong>（現在 ${formatMinJa(s.sleepMin)} → <b>約${s.sleepDebtMin}分不足</b>）。今夜は <b>${idealBedTime}頃</b> の就寝を目指すと代謝と食欲コントロールが回復します。`);
+      } else {
+        sleepItems.push(`<strong>必要睡眠時間の目安：${formatMinJa(s.recSleepMin)}</strong> → しっかり確保できています！（実睡眠 ${formatMinJa(s.sleepMin)}）`);
+      }
+
+      if (s.awakeMin >= 30 || s.awakeCount >= 2) {
+        sleepItems.push(`<strong>途中覚醒対策（${s.awakeMin}分・${s.awakeCount}回）</strong>：深い睡眠が途切れると脂肪燃焼ホルモンが減りやすくなります。就寝90分前のシャワー、就寝3時間前以降の飲酒＆スマホの強い光を避けると中途覚醒が減ります。`);
+      }
+
+      // 仕事日と休日の起床ズレ（ソーシャル・ジェットラグ）を計算
+      const prevDay = getDayData(getShiftedDateStr(currentDate, -1));
+      const wakeDiffFromPrev = Math.abs(timeToMinutes(s.wakeTime) - timeToMinutes(prevDay.wakeTime));
+      const isPostHoliday = (prevDay.workType === "off" && s.workType !== "off");
+
+      if (isPostHoliday) {
+        sleepItems.push(`<strong>🔄 休日明けの時差ボケリセット（昨日：休み → 今日：${s.workTypeLabel}）</strong>：昨日の起床（${prevDay.wakeTime}）との差は <b>${wakeDiffFromPrev}分</b> です。①起床後30分以内に<b>太陽光を15分浴びる</b> ②起床1時間以内に<b>納豆・卵・ヨーグルト等のタンパク質朝食</b>で体内時計をリセット ③今夜は普段より30分早めに寝てリズムを戻しましょう。`);
+      } else if (s.workType === "off") {
+        const workWakeBase = getTypicalWorkWakeTime();
+        const jetlagMin = Math.abs(timeToMinutes(s.wakeTime) - timeToMinutes(workWakeBase));
+        const limitWake = minutesToTimeStr(timeToMinutes(workWakeBase) + 90);
+        if (jetlagMin > 90) {
+          sleepItems.push(`<strong>⚠️ 休日の時差ボケ注意</strong>：仕事日の目安起床（${workWakeBase}）より <b>${jetlagMin}分ズレ</b>ています。休日明けのダルさと代謝低下を防ぐため、今夜は<b>夕方以降のカフェイン・遅い飲酒を控え</b>、翌朝はすぐ朝日を浴びましょう。`);
+        } else {
+          sleepItems.push(`<strong>🌴 休日明けの時差ボケ予防</strong>：仕事日起床（目安${workWakeBase}）とのズレを <b>${limitWake}まで（＋1.5時間以内）</b> に収めると月曜の疲れが激減します。寝不足なら朝寝坊ではなく <b>15時までに15〜20分の昼寝</b> で補うのが効果的です。`);
+        }
+      } else {
+        const workStartMin = timeToMinutes(s.workStart);
+        const recWakeForWork = minutesToTimeStr(workStartMin - 90);
+        sleepItems.push(`<strong>📅 勤務リズム安定の目安</strong>：勤務開始 ${s.workStart} に対して起床 ${recWakeForWork}〜${s.wakeTime}、休日もこの＋1.5時間以内に起きると体内時計と脂肪燃焼リズムが崩れません。`);
+      }
+
+      document.getElementById("sleepJetlagAdvice").innerHTML =
+        `<div class="advice-title">😴 必要睡眠時間＆休日明け時差ボケ対策</div><ul>${sleepItems.map(i => `<li>${i}</li>`).join("")}</ul>`;
     }
 
+    function getTypicalWorkWakeTime() {
+      const wakeMins = [];
+      for (let i = 1; i <= 14; i++) {
+        const ds = getShiftedDateStr(currentDate, -i);
+        const raw = localStorage.getItem(getDayKey(ds));
+        if (!raw) continue;
+        const d = JSON.parse(raw);
+        if (d.workType === "work" && d.wakeTime) {
+          wakeMins.push(timeToMinutes(d.wakeTime));
+        }
+      }
+      if (wakeMins.length === 0) return "06:30";
+      const avg = wakeMins.reduce((a, b) => a + b, 0) / wakeMins.length;
+      return minutesToTimeStr(avg);
+    }
+
+    // ==========================================
+    // カメラスキャン（全体解析→食べた量調整→記録）
+    // ==========================================
+    async function handleCameraScan(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const status = document.getElementById("mealStatus");
+      status.textContent = "📷 高速AI解析中（写真は保存されません）...";
+
+      try {
+        // 512px / 画質0.6 で送信量を大幅削減して高速化
+        const base64 = await resizeImageToBase64(file, 512, 0.6);
+        event.target.value = "";
+
+        const res = await postToGAS({ type: "analyze_camera", image: base64 });
+        if (res.status !== "ok") throw new Error(res.message);
+
+        pendingScan = res.scan;
+        showCameraConfirm(pendingScan);
+        status.textContent = `✨ 解析完了（使用モデル: ${res.modelUsed || "Gemini"}）！食べた量を調整して「この量で記録する」を押してください`;
+      } catch (e) {
+        status.textContent = "❌ エラー: " + e.message;
+      }
+    }
+
+    function showCameraConfirm(scan) {
+      document.getElementById("scanName").value = scan.name;
+      document.getElementById("scanTotalUnits").value = scan.estimatedUnits || 1;
+      document.getElementById("scanUnitLabel").value = scan.unitLabel || "人前";
+      document.getElementById("scanEatenUnits").value = scan.estimatedUnits || 1;
+      document.getElementById("cameraConfirmBox").classList.remove("hidden");
+      recalcScanPreview();
+    }
+
+    function setScanRatio(ratio) {
+      const total = Math.max(0.5, Number(document.getElementById("scanTotalUnits").value) || 1);
+      const eaten = Math.max(0.1, Number((total * ratio).toFixed(2)));
+      document.getElementById("scanEatenUnits").value = eaten;
+      recalcScanPreview();
+    }
+
+    function getAdjustedScanMeal() {
+      if (!pendingScan) return null;
+      const total = Math.max(0.1, Number(document.getElementById("scanTotalUnits").value) || 1);
+      const eaten = Math.max(0.05, Number(document.getElementById("scanEatenUnits").value) || total);
+      const unit = document.getElementById("scanUnitLabel").value.trim() || "人前";
+      const ratio = eaten / total;
+      const baseName = document.getElementById("scanName").value.trim() || pendingScan.name;
+      const qtyLabel = eaten === total ? `${eaten}${unit}` : `${eaten}/${total}${unit}`;
+
+      return {
+        name: `${baseName}（${qtyLabel}）`,
+        calories: Math.round(pendingScan.calories * ratio),
+        p: Math.round(pendingScan.p * ratio * 10) / 10,
+        f: Math.round(pendingScan.f * ratio * 10) / 10,
+        c: Math.round(pendingScan.c * ratio * 10) / 10,
+        ratioPct: Math.round(ratio * 100)
+      };
+    }
+
+    function recalcScanPreview() {
+      const adj = getAdjustedScanMeal();
+      if (!adj) return;
+      document.getElementById("scanPreviewText").innerHTML =
+        `画像全体: ${pendingScan.calories}kcal → <strong>記録分 (${adj.ratioPct}%): <span style="color:#38bdf8;">${adj.calories} kcal</span></strong><br>` +
+        `<span style="font-size:0.76rem;color:#94a3b8;">P:${adj.p}g / F:${adj.f}g / C:${adj.c}g</span>`;
+    }
+
+    async function confirmCameraMeal() {
+      const adj = getAdjustedScanMeal();
+      if (!adj) return;
+      const mealTime = document.getElementById("mealTime").value || getNowTimeStr();
+      const meal = {
+        name: adj.name,
+        calories: adj.calories,
+        p: adj.p, f: adj.f, c: adj.c,
+        method: "カメラ",
+        mealTime
+      };
+
+      addMealLocal(meal);
+      document.getElementById("cameraConfirmBox").classList.add("hidden");
+      pendingScan = null;
+
+      const status = document.getElementById("mealStatus");
+      status.textContent = `✅ 「${meal.name} (${meal.calories}kcal)」を記録しました！（シートへバックグラウンド同期中...）`;
+
+      try {
+        await postToGASIfConfigured({ type: "meal", date: currentDate, ...meal });
+        syncDailySummarySilent(currentDate);
+        status.textContent = `✅ 「${meal.name} (${meal.calories}kcal)」をシートにも保存完了！`;
+      } catch (e) {
+        status.textContent = `⚠️ ローカル保存済み（シート送信エラー: ${e.message}）`;
+      }
+    }
+
+    function cancelCameraMeal() {
+      pendingScan = null;
+      document.getElementById("cameraConfirmBox").classList.add("hidden");
+      document.getElementById("mealStatus").textContent = "スキャンをキャンセルしました";
+    }
+
+    // ==========================================
+    // 飲酒タイム（お酒＆おつまみ・お菓子＆影響分析）
+    // ==========================================
+    function renderQuickSnacks() {
+      const wrap = document.getElementById("snackQuickList");
+      wrap.innerHTML = QUICK_SNACKS.map((sn, i) => `
+        <button class="snack-chip" onclick="addQuickSnack(${i})">＋ ${escapeHtml(sn.name)} (${sn.calories}kcal)</button>
+      `).join("");
+    }
+
+    function addDrinkItem() {
+      const sel = document.getElementById("drinkType");
+      const opt = sel.options[sel.selectedIndex];
+      const count = Math.max(0.5, Number(document.getElementById("drinkCount").value) || 1);
+      const item = {
+        name: opt.text,
+        count,
+        calories: Math.round(Number(opt.dataset.kcal) * count),
+        c: Math.round(Number(opt.dataset.c) * count * 10) / 10,
+        alcoholG: Math.round(Number(opt.dataset.alc) * count * 10) / 10
+      };
+      const d = getDayData(currentDate);
+      d.drinks.push(item);
+      setDayData(currentDate, d);
+      renderDrinkItems();
+      updateDashboard();
+      refreshWeeklyAndChart();
+      scheduleSummarySync(currentDate);
+    }
+
+    function addQuickSnack(index) {
+      const sn = QUICK_SNACKS[index];
+      if (!sn) return;
+      const d = getDayData(currentDate);
+      d.snacks.push({ ...sn });
+      setDayData(currentDate, d);
+      renderDrinkItems();
+      updateDashboard();
+      refreshWeeklyAndChart();
+      scheduleSummarySync(currentDate);
+    }
+
+    async function handleSnackAI() {
+      const text = document.getElementById("snackText").value.trim();
+      if (!text) return alert("おつまみ・お菓子を入力してください");
+      const status = document.getElementById("drinkStatus");
+      status.textContent = "🤖 おつまみ・お菓子のカロリーを高速計算中...";
+      try {
+        const res = await postToGAS({ type: "analyze_snack", text });
+        if (res.status !== "ok") throw new Error(res.message);
+        const d = getDayData(currentDate);
+        d.snacks.push(res.snack);
+        setDayData(currentDate, d);
+        document.getElementById("snackText").value = "";
+        renderDrinkItems();
+        updateDashboard();
+        refreshWeeklyAndChart();
+        scheduleSummarySync(currentDate);
+        status.textContent = `✅ 「${res.snack.name} (${res.snack.calories}kcal)」を追加しました！`;
+      } catch (e) {
+        status.textContent = "❌ エラー: " + e.message;
+      }
+    }
+
+    function removeDrinkItem(type, index) {
+      const d = getDayData(currentDate);
+      if (type === "drink") d.drinks.splice(index, 1);
+      else d.snacks.splice(index, 1);
+      setDayData(currentDate, d);
+      renderDrinkItems();
+      updateDashboard();
+      refreshWeeklyAndChart();
+      scheduleSummarySync(currentDate);
+    }
+
+    function renderDrinkItems() {
+      const d = getDayData(currentDate);
+      const box = document.getElementById("drinkListBox");
+      const list = document.getElementById("drinkList");
+      if (d.drinks.length === 0 && d.snacks.length === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      const rows = [];
+      d.drinks.forEach((dr, i) => {
+        rows.push(`
+          <div class="log-item">
+            <div><span class="badge">🍺 お酒</span><strong>${escapeHtml(dr.name)} × ${dr.count}</strong>
+              <div style="font-size:0.74rem;color:#94a3b8;">純アルコール ${dr.alcoholG}g / 糖質 ${dr.c}g</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <span style="color:#eab308;font-weight:bold;">${dr.calories} kcal</span>
+              <button class="btn-del" onclick="removeDrinkItem('drink',${i})">×</button>
+            </div>
+          </div>
+        `);
+      });
+      d.snacks.forEach((sn, i) => {
+        rows.push(`
+          <div class="log-item">
+            <div><span class="badge" style="color:#fb923c;">🍿 つまみ</span><strong>${escapeHtml(sn.name)}</strong>
+              <div style="font-size:0.74rem;color:#94a3b8;">P:${sn.p}g / F:${sn.f}g / C:${sn.c}g</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <span style="color:#fb923c;font-weight:bold;">${sn.calories} kcal</span>
+              <button class="btn-del" onclick="removeDrinkItem('snack',${i})">×</button>
+            </div>
+          </div>
+        `);
+      });
+      list.innerHTML = rows.join("");
+    }
+
+    function renderDrinkImpact(s) {
+      const box = document.getElementById("drinkImpactBox");
+      if (s.drinkTotalKcal <= 0 && s.alcoholG <= 0) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+
+      // アルコール分解時間目安（純アルコールg ÷ (体重kg × 0.1) 時間）
+      const detoxHours = s.alcoholG > 0 ? (s.alcoholG / (s.weight * 0.1)) : 0;
+      const detoxMin = Math.round(detoxHours * 60);
+      const endMin = timeToMinutes(s.drinkEnd);
+      const detoxDoneTime = minutesToTimeStr(endMin + detoxMin);
+
+      // 飲み終わり〜就寝までの間隔
+      const gapToBed = calcDurationMinutes(s.drinkEnd, s.bedTime);
+      const sleepRisk = (gapToBed < 180 || gapToBed > 720) || (detoxMin > gapToBed);
+      box.className = "advice-box" + (sleepRisk ? " warn" : "");
+
+      const fatEq = Math.round((s.drinkTotalKcal / 7200) * 1000);
+      const chaserMl = Math.max(300, Math.round(s.alcoholG * 15));
+
+      const notes = [
+        `<strong>飲酒タイム合計：${s.drinkTotalKcal} kcal</strong>（お酒 ${s.drinkOnlyKcal} + つまみ/お菓子 ${s.snackKcal} kcal ／ 体脂肪換算 約${fatEq}g相当）`,
+        `<strong>脂肪燃焼ストップ目安</strong>：純アルコール約 <b>${s.alcoholG}g</b> の分解に約 <b>${detoxHours.toFixed(1)}時間</b>（<b>${detoxDoneTime}頃まで</b> 脂肪燃焼が後回しになります）。`
+      ];
+
+      if (sleepRisk) {
+        notes.push(`<strong>⚠️ 睡眠＆途中覚醒への影響あり</strong>：飲み終わり（${s.drinkEnd}）が就寝（${s.bedTime}）に近いか、分解前に寝るペースです。深い睡眠が浅くなり<b>途中覚醒や翌朝のむくみ（+0.3〜0.8kg）</b>が起きやすくなります。`);
+      } else {
+        notes.push(`<strong>✅ 就寝との間隔は良好</strong>：就寝（${s.bedTime}）まで十分な間隔があり、睡眠への悪影響を抑えられています。`);
+      }
+
+      notes.push(`<strong>💧 今すぐできるリカバリー</strong>：チェイサー（水）を <b>${chaserMl}ml</b> 補給し、明日は高タンパク・低脂質＋少し多めのウォーキングで帳消しにしましょう。`);
+
+      box.innerHTML = `<div class="advice-title">🍺 飲酒タイムのダイエット影響レポート</div><ul>${notes.map(n => `<li>${n}</li>`).join("")}</ul>`;
+    }
+
+    // ==========================================
+    // AI詳細アドバイス / マイ定番 / 食事記録 / トレーニング
+    // ==========================================
     async function requestAiAdvice() {
       const btn = document.getElementById("btnAiAdvice");
       const out = document.getElementById("aiAdviceOutput");
       btn.disabled = true;
-      out.textContent = "🤖 今日の記録をもとにAIがアドバイスを作成中...";
+      out.textContent = "🤖 今日の記録をもとにAIが総合アドバイスを作成中...";
       try {
         const s = calcSummaryForDate(currentDate);
         const res = await postToGAS({
@@ -1028,9 +1619,6 @@
       }
     }
 
-    // ==========================================
-    // マイ定番（ワンタップ記録）
-    // ==========================================
     function getFavorites() {
       const raw = localStorage.getItem("diet_favorites");
       return raw ? JSON.parse(raw) : DEFAULT_FAVS;
@@ -1043,11 +1631,8 @@
 
     function renderFavorites() {
       const favs = getFavorites();
-      const wrap = document.getElementById("favList");
-      wrap.innerHTML = favs.map((f, i) => `
-        <button class="fav-chip" onclick="recordFavorite(${i})" title="タップで記録">
-          ＋ ${escapeHtml(f.name)} (${f.calories}kcal)
-        </button>
+      document.getElementById("favList").innerHTML = favs.map((f, i) => `
+        <button class="fav-chip" onclick="recordFavorite(${i})">＋ ${escapeHtml(f.name)} (${f.calories}kcal)</button>
       `).join("");
     }
 
@@ -1057,7 +1642,7 @@
       const p = Number(document.getElementById("manualP").value) || 0;
       const f = Number(document.getElementById("manualF").value) || 0;
       const c = Number(document.getElementById("manualC").value) || 0;
-      if (!name || !calories) return alert("料理名とカロリーを入力してからマイ定番に追加してください");
+      if (!name || !calories) return alert("料理名とカロリーを入力してから追加してください");
       const favs = getFavorites();
       favs.push({ name, calories, p, f, c });
       saveFavorites(favs);
@@ -1072,19 +1657,15 @@
       const meal = { ...fav, method: "定番", mealTime };
 
       addMealLocal(meal);
-      status.textContent = `💾 「${meal.name}」をシートに保存中...`;
+      status.textContent = `✅ 定番「${meal.name} (${meal.calories}kcal)」を記録しました！`;
       try {
         await postToGASIfConfigured({ type: "meal", date: currentDate, ...meal });
-        await syncDailySummarySilent(currentDate);
-        status.textContent = `✅ 定番「${meal.name} (${meal.calories}kcal)」を記録しました！`;
+        syncDailySummarySilent(currentDate);
       } catch (e) {
-        status.textContent = `⚠️ ローカルには保存済み（シート送信エラー: ${e.message}）`;
+        status.textContent = `⚠️ ローカル保存済み（シート送信エラー: ${e.message}）`;
       }
     }
 
-    // ==========================================
-    // 食事記録（カメラ・AIテキスト・手動）
-    // ==========================================
     function addMealLocal(meal) {
       const d = getDayData(currentDate);
       d.meals.unshift(meal);
@@ -1127,52 +1708,20 @@
       `).join("");
     }
 
-    async function handleCameraScan(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const status = document.getElementById("mealStatus");
-      const mealTime = document.getElementById("mealTime").value || getNowTimeStr();
-      status.textContent = "📷 AI解析中（写真は保存されません）...";
-
-      try {
-        const base64 = await resizeImageToBase64(file, 800);
-        event.target.value = "";
-
-        const res = await postToGAS({
-          type: "analyze_camera",
-          date: currentDate,
-          mealTime,
-          image: base64
-        });
-        if (res.status !== "ok") throw new Error(res.message);
-
-        addMealLocal(res.meal);
-        await syncDailySummarySilent(currentDate);
-        status.textContent = `✅ 「${res.meal.name} (${res.meal.calories}kcal)」を自動計算＆保存しました！`;
-      } catch (e) {
-        status.textContent = "❌ エラー: " + e.message;
-      }
-    }
-
     async function handleFreeTextAI() {
       const text = document.getElementById("foodText").value.trim();
       if (!text) return alert("食べたものを入力してください");
       const status = document.getElementById("mealStatus");
       const mealTime = document.getElementById("mealTime").value || getNowTimeStr();
-      status.textContent = "🤖 AIでカロリー計算＆自動保存中...";
+      status.textContent = "🤖 高速AIで計算＆保存中...";
 
       try {
-        const res = await postToGAS({
-          type: "analyze_text",
-          date: currentDate,
-          mealTime,
-          text
-        });
+        const res = await postToGAS({ type: "analyze_text", date: currentDate, mealTime, text });
         if (res.status !== "ok") throw new Error(res.message);
 
         addMealLocal(res.meal);
         document.getElementById("foodText").value = "";
-        await syncDailySummarySilent(currentDate);
+        syncDailySummarySilent(currentDate);
         status.textContent = `✅ 「${res.meal.name} (${res.meal.calories}kcal)」を自動計算＆保存しました！`;
       } catch (e) {
         status.textContent = "❌ エラー: " + e.message;
@@ -1190,27 +1739,24 @@
       const status = document.getElementById("mealStatus");
       const mealTime = document.getElementById("mealTime").value || getNowTimeStr();
       const meal = { name, calories, p, f, c, method: "手動", mealTime };
-      status.textContent = "💾 保存中...";
+
+      addMealLocal(meal);
+      document.getElementById("foodText").value = "";
+      document.getElementById("manualKcal").value = "";
+      document.getElementById("manualP").value = "";
+      document.getElementById("manualF").value = "";
+      document.getElementById("manualC").value = "";
+      document.getElementById("manualArea").classList.add("hidden");
+      status.textContent = `✅ 「${name} (${calories}kcal)」を記録しました！`;
 
       try {
-        addMealLocal(meal);
         await postToGASIfConfigured({ type: "meal", date: currentDate, ...meal });
-        await syncDailySummarySilent(currentDate);
-        document.getElementById("foodText").value = "";
-        document.getElementById("manualKcal").value = "";
-        document.getElementById("manualP").value = "";
-        document.getElementById("manualF").value = "";
-        document.getElementById("manualC").value = "";
-        document.getElementById("manualArea").classList.add("hidden");
-        status.textContent = `✅ 「${name} (${calories}kcal)」を記録しました！`;
+        syncDailySummarySilent(currentDate);
       } catch (e) {
-        status.textContent = "❌ エラー: " + e.message;
+        status.textContent = `⚠️ ローカル保存済み（シート送信エラー: ${e.message}）`;
       }
     }
 
-    // ==========================================
-    // トレーニング追加・削除（回数/時間/距離）
-    // ==========================================
     function addTraining() {
       const sel = document.getElementById("trainingType");
       const opt = sel.options[sel.selectedIndex];
@@ -1222,33 +1768,22 @@
       const reps = Number(document.getElementById("trainingReps").value) || 0;
       const min = Number(document.getElementById("trainingMin").value) || 0;
       const dist = Number(document.getElementById("trainingDist").value) || 0;
-
-      if (reps <= 0 && min <= 0 && dist <= 0) {
-        return alert("回数・時間・距離のいずれかを入力してください");
-      }
+      if (reps <= 0 && min <= 0 && dist <= 0) return alert("回数・時間・距離のいずれかを入力してください");
 
       const d = getDayData(currentDate);
       const weight = d.weight || getSettings().baseWeight;
       let kcal = 0;
-
-      if (dist > 0 && distRate > 0) {
-        kcal = Math.max(1, Math.round(weight * dist * distRate));
-      } else if (min > 0) {
-        kcal = Math.max(1, Math.round(mets * weight * (min / 60) * 1.05));
-      } else if (reps > 0) {
-        const effectiveRepRate = repRate > 0 ? repRate : 0.35;
-        kcal = Math.max(1, Math.round(effectiveRepRate * (weight / 70) * reps));
-      } else {
-        kcal = Math.max(1, Math.round(weight * dist * 0.8));
-      }
+      if (dist > 0 && distRate > 0) kcal = Math.max(1, Math.round(weight * dist * distRate));
+      else if (min > 0) kcal = Math.max(1, Math.round(mets * weight * (min / 60) * 1.05));
+      else if (reps > 0) kcal = Math.max(1, Math.round((repRate > 0 ? repRate : 0.35) * (weight / 70) * reps));
+      else kcal = Math.max(1, Math.round(weight * dist * 0.8));
 
       const details = [];
       if (reps > 0) details.push(`${reps}回`);
       if (min > 0) details.push(`${min}分`);
       if (dist > 0) details.push(`${dist}km`);
-      const detailStr = details.join(" / ");
 
-      d.trainings.push({ name, detailStr, kcal });
+      d.trainings.push({ name, detailStr: details.join(" / "), kcal });
       setDayData(currentDate, d);
 
       document.getElementById("trainingReps").value = "";
@@ -1282,7 +1817,7 @@
       box.classList.remove("hidden");
       container.innerHTML = d.trainings.map((t, i) => `
         <div class="log-item">
-          <div><strong>${escapeHtml(t.name)}</strong> ${escapeHtml(t.detailStr || (t.amount + t.unit))}</div>
+          <div><strong>${escapeHtml(t.name)}</strong> ${escapeHtml(t.detailStr || "")}</div>
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="color:#22c55e;font-weight:bold;">-${t.kcal} kcal</span>
             <button class="btn-del" onclick="removeTraining(${i})">×</button>
@@ -1321,18 +1856,22 @@
           bedTime: s.bedTime,
           wakeTime: s.wakeTime,
           weather: s.weather,
-          temp: s.temp
+          temp: s.temp,
+          awakeMin: s.awakeMin,
+          awakeCount: s.awakeCount,
+          workTypeLabel: s.workTypeLabel,
+          workHoursText: s.workHoursText,
+          drinkEnd: s.drinkTotalKcal > 0 ? s.drinkEnd : "",
+          drinkTotalKcal: s.drinkTotalKcal,
+          alcoholG: s.alcoholG,
+          drinkSummary: s.drinkSummary
         });
         if (res1.status !== "ok") throw new Error(res1.message);
 
-        const res2 = await postToGAS({
-          type: "daily_summary",
-          date: currentDate,
-          ...s
-        });
+        const res2 = await postToGAS({ type: "daily_summary", date: currentDate, ...s });
         if (res2.status !== "ok") throw new Error(res2.message);
 
-        status.textContent = `✅ ${currentDate} の記録（就寝・起床・天気・気温含む）をシートに保存しました！`;
+        status.textContent = `✅ ${currentDate} の全データをスプレッドシートへ保存しました！`;
         refreshWeeklyAndChart();
       } catch (e) {
         status.textContent = "❌ 送信エラー: " + e.message;
@@ -1341,11 +1880,15 @@
 
     async function syncDailySummarySilent(dateStr) {
       const target = dateStr || currentDate;
-      const cfg = getSettings();
-      if (!cfg.gasUrl) return false;
+      if (!getSettings().gasUrl) return false;
       const s = calcSummaryForDate(target);
       try {
-        const res = await postToGAS({ type: "daily_summary", date: target, ...s });
+        const res = await postToGAS({
+          type: "daily_summary",
+          date: target,
+          ...s,
+          drinkEnd: s.drinkTotalKcal > 0 ? s.drinkEnd : ""
+        });
         return res && res.status === "ok";
       } catch (_) {
         return false;
@@ -1360,7 +1903,6 @@
         if (res.status !== "ok") throw new Error(res.message);
         sheetHistory = res.history || [];
 
-        // シート側の就寝・起床・天気・気温をローカルへ補完
         sheetHistory.forEach(h => {
           if (!h.date) return;
           const d = getDayData(h.date);
@@ -1370,7 +1912,9 @@
           if (h.bedTime && h.wakeTime && !localStorage.getItem(getDayKey(h.date))) {
             d.bedTime = h.bedTime;
             d.wakeTime = h.wakeTime;
-            d.sleepMin = calcSleepMinutes(d.bedTime, d.wakeTime);
+            d.awakeMin = h.awakeMin || 0;
+            d.awakeCount = h.awakeCount || 0;
+            d.sleepMin = Math.max(0, calcDurationMinutes(d.bedTime, d.wakeTime) - d.awakeMin);
             updated = true;
           }
           if (updated) setDayData(h.date, d);
@@ -1388,9 +1932,7 @@
     // ==========================================
     function getMergedHistory() {
       const map = new Map();
-      sheetHistory.forEach(h => {
-        if (h.date) map.set(h.date, { ...h });
-      });
+      sheetHistory.forEach(h => { if (h.date) map.set(h.date, { ...h }); });
 
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
@@ -1407,9 +1949,7 @@
           });
         }
       }
-
-      const arr = Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
-      return arr.slice(-30);
+      return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
     }
 
     function refreshWeeklyAndChart() {
@@ -1425,24 +1965,17 @@
         const gap = sumDiff - goalWeekly;
         const estFatKg = (sumDiff / 7200).toFixed(2);
 
-        let recoveryMsg = "";
-        if (gap > 150) {
-          const perDay = Math.round(gap / 3);
-          recoveryMsg = `予定より <b>+${gap}kcal</b> オーバー中 → 明日から3日間、1日あたり <b>-${perDay}kcal</b> 抑えれば予定通りに戻せます！`;
-        } else {
-          recoveryMsg = `予定通り順調です！このペースで体脂肪換算 <b>${estFatKg}kg</b> の変化が見込めます。`;
-        }
+        let recoveryMsg = gap > 150
+          ? `予定より <b>+${gap}kcal</b> オーバー中 → 明日から3日間、1日 <b>-${Math.round(gap / 3)}kcal</b> 抑えれば予定通りに戻せます！`
+          : `予定通り順調です！このペースで体脂肪換算 <b>${estFatKg}kg</b> の変化が見込めます。`;
 
         let etaText = "";
         const cfg = getSettings();
         const latestWeight = last7[last7.length - 1].weight;
         const avgDailyDeficit = -(sumDiff / last7.length);
         if (cfg.goalWeight > 0 && latestWeight > cfg.goalWeight && avgDailyDeficit > 50) {
-          const neededKcal = (latestWeight - cfg.goalWeight) * 7200;
-          const daysNeeded = Math.ceil(neededKcal / avgDailyDeficit);
-          const etaDate = new Date();
-          etaDate.setDate(etaDate.getDate() + daysNeeded);
-          etaText = `<br>🔮 現在のペースでの目標達成予測：<b>${getLocalDateStr(etaDate)}</b>（約${daysNeeded}日後）`;
+          const daysNeeded = Math.ceil(((latestWeight - cfg.goalWeight) * 7200) / avgDailyDeficit);
+          etaText = `<br>🔮 現在のペースでの目標達成予測：<b>${getShiftedDateStr(getLocalDateStr(new Date()), daysNeeded)}</b>（約${daysNeeded}日後）`;
         }
 
         box.innerHTML = `
@@ -1451,15 +1984,13 @@
           ${recoveryMsg}${etaText}
         `;
       }
-
       drawWeightChart(history.slice(-14));
     }
 
     function drawWeightChart(rows) {
       const canvas = document.getElementById("weightChart");
       const ctx = canvas.getContext("2d");
-      const W = canvas.width;
-      const H = canvas.height;
+      const W = canvas.width, H = canvas.height;
       ctx.clearRect(0, 0, W, H);
 
       const valid = rows.filter(r => r.weight > 0);
@@ -1483,9 +2014,7 @@
       const range = Math.max(1, maxW - minW);
 
       const padL = 42, padR = 16, padT = 18, padB = 28;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-
+      const plotW = W - padL - padR, plotH = H - padT - padB;
       const xPos = (i) => valid.length === 1 ? padL + plotW / 2 : padL + (i / (valid.length - 1)) * plotW;
       const yPos = (w) => padT + ((maxW - w) / range) * plotH;
 
@@ -1493,14 +2022,9 @@
       ctx.lineWidth = 1;
       for (let g = 0; g <= 4; g++) {
         const y = padT + (g / 4) * plotH;
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(W - padR, y);
-        ctx.stroke();
-        const val = (maxW - (g / 4) * range).toFixed(1);
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "11px sans-serif";
-        ctx.fillText(val, 4, y + 4);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.fillStyle = "#94a3b8"; ctx.font = "11px sans-serif";
+        ctx.fillText((maxW - (g / 4) * range).toFixed(1), 4, y + 4);
       }
 
       if (cfg.goalWeight >= minW && cfg.goalWeight <= maxW) {
@@ -1508,10 +2032,7 @@
         ctx.save();
         ctx.strokeStyle = "#eab308";
         ctx.setLineDash([5, 4]);
-        ctx.beginPath();
-        ctx.moveTo(padL, gy);
-        ctx.lineTo(W - padR, gy);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
         ctx.restore();
       }
 
@@ -1520,21 +2041,16 @@
       ctx.beginPath();
       ma7.forEach((v, i) => {
         const x = xPos(i), y = yPos(v);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.stroke();
 
       valid.forEach((r, i) => {
         const x = xPos(i), y = yPos(r.weight);
         ctx.fillStyle = "#38bdf8";
-        ctx.beginPath();
-        ctx.arc(x, y, 4, 0, Math.PI * 2);
-        ctx.fill();
-
+        ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
         if (i === 0 || i === valid.length - 1 || i % Math.ceil(valid.length / 5) === 0) {
-          ctx.fillStyle = "#94a3b8";
-          ctx.font = "10px sans-serif";
+          ctx.fillStyle = "#94a3b8"; ctx.font = "10px sans-serif";
           ctx.fillText(r.date.slice(5), x - 14, H - 8);
         }
       });
@@ -1546,10 +2062,7 @@
     async function postToGAS(payload) {
       const gasUrl = getSettings().gasUrl;
       if (!gasUrl) throw new Error("⚙️ 設定からGAS ウェブアプリURLを入力してください");
-      const res = await fetch(gasUrl, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      });
+      const res = await fetch(gasUrl, { method: "POST", body: JSON.stringify(payload) });
       return await res.json();
     }
 
@@ -1566,7 +2079,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    function resizeImageToBase64(file, maxSize) {
+    function resizeImageToBase64(file, maxSize, quality) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -1579,8 +2092,7 @@
             canvas.width = w;
             canvas.height = h;
             canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
-            resolve(dataUrl.split(",")[1]);
+            resolve(canvas.toDataURL("image/jpeg", quality || 0.6).split(",")[1]);
           };
           img.onerror = reject;
           img.src = e.target.result;
