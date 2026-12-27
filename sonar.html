@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Rear-Guard & Gemini Sonar v2.7.1 [総合防衛]</title>
+  <title>AI Rear-Guard & Gemini Sonar v2.7.2 [総合防衛・DB連動]</title>
   <style>
     :root {
       --bg: #060b10;
@@ -213,6 +213,32 @@
       font-size: 0.74rem; color: #e2f5ff; line-height: 1.45; background: #060d14;
       padding: 8px; border-radius: 7px; border-left: 3px solid var(--jarvis);
     }
+    /* ★護身術DB一覧スタイル */
+    .defense-db-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 4px;
+    }
+    .defense-db-list {
+      display: flex; flex-direction: column; gap: 6px;
+      max-height: 210px; overflow-y: auto; padding-right: 2px;
+    }
+    .defense-item {
+      background: #060d14; border: 1px solid #1b3146; border-radius: 8px;
+      padding: 7px 9px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .defense-item-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .defense-item-title {
+      font-size: 0.75rem; font-weight: 800; color: #fff; flex: 1;
+    }
+    .defense-item-memo {
+      font-size: 0.7rem; color: #b8d0e4; line-height: 1.4;
+    }
+    .defense-speak-btn {
+      background: rgba(0, 229, 255, 0.14); color: var(--jarvis);
+      border: 1px solid rgba(0, 229, 255, 0.4); border-radius: 6px;
+      padding: 3px 8px; font-size: 0.66rem; font-weight: 700; flex-shrink: 0;
+    }
     .gas-input-row { display: flex; gap: 6px; width: 100%; }
     .toggle-row {
       width: 100%; display: flex; justify-content: space-between; align-items: center;
@@ -269,7 +295,7 @@
 
   <div class="container">
     <header>
-      <h1>AI REAR-GUARD SONAR v2.7.1 [総合防衛]</h1>
+      <h1>AI REAR-GUARD SONAR v2.7.2 [総合防衛]</h1>
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
@@ -399,30 +425,44 @@
       </div>
     </div>
 
-    <!-- ③ J.A.R.V.I.S. 護身・危機回避プロトコル ＆ DB書き込み -->
+    <!-- ③ J.A.R.V.I.S. 護身・危機回避プロトコル ＆ 護身術DB一覧・書き込み -->
     <div class="card">
       <div class="section-title">
-        <span>🤖 J.A.R.V.I.S. 護身・危機回避プロトコル ＆ DB登録</span>
-        <span class="lock-pill" style="color: var(--jarvis); border-color: var(--jarvis);">DEFENSE DB</span>
+        <span>🤖 J.A.R.V.I.S. 護身・危機回避プロトコル ＆ DB連動</span>
+        <span class="lock-pill" style="color: var(--jarvis); border-color: var(--jarvis);" id="defenseDbCountPill">DB: 0件</span>
       </div>
 
       <div class="jarvis-box">
         <select id="jarvisScenarioSelect" class="jarvis-select">
+          <option value="all">📋 すべての護身術DBを表示</option>
           <option value="stalker">🚶 後ろから尾行・怪しい足音が続く場合</option>
           <option value="push">⚠️ 駅ホーム・階段で後ろから突き落とされそうな場合</option>
           <option value="grab">✋ 腕や服を掴まれた場合（振りほどき・離脱）</option>
           <option value="kidnap">🚐 不審な車・誘拐の気配を感じた場合</option>
           <option value="attacker">🚨 暴漢と正面から対峙した場合（最優先は離脱）</option>
+          <option value="general">📢 その他・共通の防犯プロトコル</option>
         </select>
         <div class="jarvis-guide-text" id="jarvisGuideText">
-          J.A.R.V.I.S.: シナリオを選択すると、即座に危機回避・護身手順を音声とテキストで案内します。
+          J.A.R.V.I.S.: シナリオを選択すると基本手順を案内し、下の護身術DBも絞り込みます。
         </div>
-        <button type="button" id="jarvisSpeakBtn" class="sub-btn">🔊 J.A.R.V.I.S. 音声ブリーフィング</button>
+        <button type="button" id="jarvisSpeakBtn" class="sub-btn">🔊 J.A.R.V.I.S. 基本ブリーフィング読上</button>
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:6px; margin-top:2px;">
-        <span style="font-size:0.7rem; color:var(--muted);">📝 護身術・防犯メモをGAS経由で「護身術DB」に書き込む</span>
-        <input type="text" id="defenseTitleInput" class="jarvis-input" placeholder="タイトル（例：手首を掴まれた時の親指側への抜き方）" />
+      <!-- ★GASの護身術DB一覧表示エリア -->
+      <div class="defense-db-header">
+        <span style="font-size:0.72rem; font-weight:700; color:var(--jarvis);">📚 護身術DB（タップで音声読み上げ）</span>
+        <button type="button" id="refreshDefenseDbBtn" class="sub-btn" style="padding:3px 8px; font-size:0.65rem;">🔄 DB再読込</button>
+      </div>
+      <div class="defense-db-list" id="defenseDbList">
+        <div class="defense-item">
+          <div class="defense-item-memo" style="color:var(--muted);">GAS URLを保存すると、スプレッドシートの「護身術DB」を自動で読み込みます。</div>
+        </div>
+      </div>
+
+      <!-- 護身術DB手動書き込み -->
+      <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px; border-top:1px solid var(--border); padding-top:8px;">
+        <span style="font-size:0.7rem; color:var(--muted);">📝 自分の護身術・防犯メモを「護身術DB」に追加する</span>
+        <input type="text" id="defenseTitleInput" class="jarvis-input" placeholder="タイトル（例：手首を掴まれた時の抜き方）" />
         <input type="text" id="defenseMemoInput" class="jarvis-input" placeholder="手順・ポイント（例：親指の隙間へ一気に引き抜いて走る）" />
         <button type="button" id="saveDefenseDbBtn" class="sub-btn">💾 護身術DBへ書き込む</button>
       </div>
@@ -588,11 +628,12 @@
     const gasConnPill = document.getElementById('gasConnPill');
     const stopAlarmBtn = document.getElementById('stopAlarmBtn');
     const flashOverlay = document.getElementById('flashOverlay');
+    const defenseDbListEl = document.getElementById('defenseDbList');
+    const defenseDbCountPill = document.getElementById('defenseDbCountPill');
 
     const visionAttachCheck = document.getElementById('visionAttachCheck');
     const footstepGuardCheck = document.getElementById('footstepGuardCheck');
     const forceOutdoorEchoCheck = document.getElementById('forceOutdoorEchoCheck');
-    const earphoneModeCheck = document.getElementById('earphoneModeCheck');
     const beppanModeCheck = document.getElementById('beppanModeCheck');
     const policeSyncCheck = document.getElementById('policeSyncCheck');
     const pocketModeCheck = document.getElementById('pocketModeCheck');
@@ -623,6 +664,7 @@
     let visionScanTimer = null;
 
     let allCrimeAlerts = [], nearbyCrimeAlerts = [], highestCrimeLevel = 0, isInGeofenceDanger = false;
+    let defenseDbCache = [];
     let currentUserCoords = null, gpsWatchId = null;
     let isAlarmPlaying = false, alarmTimeout = null;
     let lastAlarmTime = 0, lastGasSendTime = 0, isSendingToGas = false;
@@ -673,18 +715,62 @@
       logBox.innerHTML = `[${new Date().toLocaleTimeString('ja-JP')}] ${msg}<br>` + logBox.innerHTML;
     }
 
-    // J.A.R.V.I.S. 護身・危機回避プロトコル
+    // J.A.R.V.I.S. 護身・危機回避プロトコル ＆ 護身術DB一覧表示
     const JARVIS_GUIDES = {
-      stalker: 'J.A.R.V.I.S.: 背後からの追従を検知。絶対に自宅へ直行せず、コンビニや交番など明るく人目のある場所へ進路を変更してください。スマホで通話するふりをして警戒をアピールするのも有効です。',
-      push: 'J.A.R.V.I.S.: 突き落とし警戒。ホームの端や階段の縁から最低2メートル離れ、壁や柱に背中を預けて死角を消してください。足を肩幅に開き重心を低く保つことでバランスを崩されにくくなります。',
-      grab: 'J.A.R.V.I.S.: 腕を掴まれた場合、力比べは厳禁です。相手の「親指と人差し指の隙間（最も弱い方向）」へ向かって手首を回転させながら一気に引き抜き、大声を出して即座に明るい方向へ走ってください。',
-      kidnap: 'J.A.R.V.I.S.: 不審車両・誘拐警戒。車の進行方向とは「逆向き」に走って距離を取ってください。車がUターンする間に建物の陰や店舗内へ避難し、直ちに110番ボタンを押してください。',
-      attacker: 'J.A.R.V.I.S.: 暴漢と対峙した場合、最優先は「距離の確保と離脱」です。バッグや傘を盾にして間合いを取り、大声で周囲に助けを求めながら人の多い場所へ逃げてください。'
+      all: 'J.A.R.V.I.S.: すべての護身術データベースを表示中です。各項目の「読上」ボタンで即座に音声ブリーフィングを行います。',
+      stalker: 'J.A.R.V.I.S.: 背後からの追従を検知。絶対に自宅へ直行せず、コンビニや交番など明るく人目のある場所へ進路を変更してください。',
+      push: 'J.A.R.V.I.S.: 突き落とし警戒。ホームの端や階段の縁から最低2メートル離れ、壁や柱に背中を預けて死角を消してください。',
+      grab: 'J.A.R.V.I.S.: 腕を掴まれた場合、相手の親指と人差し指の隙間へ向かって手首を回転させながら一気に引き抜き、明るい方向へ走ってください。',
+      kidnap: 'J.A.R.V.I.S.: 不審車両・誘拐警戒。車の進行方向とは逆向きに走って距離を取り、建物の陰や店舗内へ避難して110番してください。',
+      attacker: 'J.A.R.V.I.S.: 暴漢と対峙した場合、最優先は距離の確保と離脱です。バッグや傘を盾にして間合いを取り、大声で助けを呼んで逃げてください。',
+      general: 'J.A.R.V.I.S.: 助けを呼ぶ時は「助けて」「泥棒」「火事だ」と具体的かつ大きな声で周囲の視線を集めてください。'
     };
 
     const jarvisSelect = document.getElementById('jarvisScenarioSelect');
     const jarvisGuideText = document.getElementById('jarvisGuideText');
-    const updateJarvisText = () => { jarvisGuideText.textContent = JARVIS_GUIDES[jarvisSelect.value]; };
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderDefenseDbList() {
+      const filter = jarvisSelect.value;
+      const items = filter === 'all'
+        ? defenseDbCache
+        : defenseDbCache.filter(item => item.scenario === filter || !item.scenario);
+
+      defenseDbCountPill.textContent = `DB: ${defenseDbCache.length}件`;
+
+      if (!items.length) {
+        defenseDbListEl.innerHTML = `<div class="defense-item"><div class="defense-item-memo" style="color:var(--muted);">該当する護身術データがありません（GAS連携または新規登録で追加されます）</div></div>`;
+        return;
+      }
+
+      defenseDbListEl.innerHTML = items.map((item, idx) => `
+        <div class="defense-item">
+          <div class="defense-item-top">
+            <span class="defense-item-title">${escapeHtml(item.title)}</span>
+            <button type="button" class="defense-speak-btn" data-idx="${idx}">🔊 読上</button>
+          </div>
+          <div class="defense-item-memo">${escapeHtml(item.memo)}</div>
+        </div>
+      `).join('');
+
+      defenseDbListEl.querySelectorAll('.defense-speak-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = items[Number(btn.dataset.idx)];
+          if (target) {
+            speakText(`ジャービス、護身プロトコル。${target.title}。${target.memo}`, 0.85, 1.02);
+            addLog(`🔊 護身術DB読上: ${target.title}`);
+          }
+        });
+      });
+    }
+
+    const updateJarvisText = () => {
+      jarvisGuideText.textContent = JARVIS_GUIDES[jarvisSelect.value] || JARVIS_GUIDES.all;
+      renderDefenseDbList();
+    };
     jarvisSelect.addEventListener('change', updateJarvisText);
     updateJarvisText();
 
@@ -699,8 +785,9 @@
     }
 
     document.getElementById('jarvisSpeakBtn').addEventListener('click', () => {
-      speakText(JARVIS_GUIDES[jarvisSelect.value], 0.85, 1.02);
+      speakText(JARVIS_GUIDES[jarvisSelect.value] || JARVIS_GUIDES.all, 0.85, 1.02);
     });
+    document.getElementById('refreshDefenseDbBtn').addEventListener('click', () => fetchGasData(false));
 
     function updateBeppan(nogiMsg, fMsg, speak = false) {
       nogiText.textContent = nogiMsg;
@@ -715,7 +802,7 @@
       } catch (e) {}
     }
 
-    // 護身術DB書き込み
+    // 護身術DB書き込み（保存後に一覧を自動再読込）
     document.getElementById('saveDefenseDbBtn').addEventListener('click', async () => {
       const gasUrl = getGasUrl();
       const title = document.getElementById('defenseTitleInput').value.trim();
@@ -724,16 +811,18 @@
       if (!title || !memo) return addLog('⚠️ タイトルと手順の両方を入力してください');
       try {
         addLog('💾 護身術DBへ書き込み中...');
+        const scenario = jarvisSelect.value === 'all' ? 'general' : jarvisSelect.value;
         const res = await fetch(gasUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ actionType: 'save_defense_db', title, memo, scenario: jarvisSelect.value })
+          body: JSON.stringify({ actionType: 'save_defense_db', title, memo, scenario })
         });
         const r = await res.json();
         if (r.status === 'ok') {
           addLog(`✅ 護身術DBに保存しました: ${title}`);
           document.getElementById('defenseTitleInput').value = '';
           document.getElementById('defenseMemoInput').value = '';
+          fetchGasData(false);
         } else throw new Error(r.message || '保存エラー');
       } catch (e) { addLog(`❌ DB書き込みエラー: ${e.message}`); }
     });
@@ -837,13 +926,13 @@
       verifyWithGemini({ firstAiLabel: cameraStream ? '手動ライブ映像・安全鑑定' : '手動音声のみスキャン', firstAiScore: 95, direction: getDirJp(lockedDirection), ttcSeconds: null, isTest: true });
     });
 
-    // GAS URL管理
+    // GAS URL管理 ＆ GET（防犯情報＋護身術DB同時取得）
     function getGasUrl() { return (localStorage.getItem(GAS_KEY) || '').trim(); }
     function updateGasUI() {
       const u = getGasUrl();
       if (u.startsWith('https://script.google.com/')) {
         gasUrlInput.value = u; gasConnPill.textContent = 'GAS連携済'; geminiBadge.textContent = '待機中';
-        startGpsTracking(); fetchCrimeAlerts(false);
+        startGpsTracking(); fetchGasData(false);
       } else {
         gasConnPill.textContent = '未設定'; geminiBadge.textContent = 'GAS未設定';
       }
@@ -853,7 +942,6 @@
       updateGasUI(); addLog('GAS URLを保存しました');
     });
 
-    // GPS ＆ 防犯メール連動
     function calcKm(lat1, lon1, lat2, lon2) {
       const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
       const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
@@ -897,14 +985,25 @@
       }
       if (speak && top.voiceText) speakText(`地域の防犯情報です。${top.voiceText}`);
     }
-    async function fetchCrimeAlerts(speak = false) {
-      const u = getGasUrl(); if (!u || !policeSyncCheck.checked) return;
+
+    async function fetchGasData(speakCrime = false) {
+      const u = getGasUrl(); if (!u) return;
       try {
         const res = await fetch(u); const d = await res.json();
-        if (d.status === 'ok') { allCrimeAlerts = d.alerts || []; evalCrimeAlerts(speak); }
-      } catch (e) {}
+        if (d.status === 'ok') {
+          if (policeSyncCheck.checked) {
+            allCrimeAlerts = d.alerts || [];
+            evalCrimeAlerts(speakCrime);
+          }
+          if (Array.isArray(d.defenseDb)) {
+            defenseDbCache = d.defenseDb;
+            renderDefenseDbList();
+            addLog(`📚 護身術DB同期完了: ${defenseDbCache.length}件`);
+          }
+        }
+      } catch (e) { addLog(`⚠️ GASデータ取得エラー: ${e.message}`); }
     }
-    document.getElementById('refreshCrimeBtn').addEventListener('click', () => { startGpsTracking(); fetchCrimeAlerts(true); });
+    document.getElementById('refreshCrimeBtn').addEventListener('click', () => { startGpsTracking(); fetchGasData(true); });
 
     // Gemini送信（音声＋映像＋SOS）
     async function verifyWithGemini({ firstAiLabel, firstAiScore, direction, ttcSeconds, isTest = false, isSos = false }) {
@@ -1161,7 +1260,7 @@
           let s0 = 0, s1 = 0, diff = 0; const mono = new Float32Array(c0.length);
           for (let i = 0; i < c0.length; i++) { s0 += c0[i]**2; s1 += c1[i]**2; diff += Math.abs(c0[i]-c1[i]); mono[i] = (c0[i]+c1[i])*0.5; }
           if (!isAlarmPlaying) pushRing(mono);
-          ch0Rms = Math.sqrt(s0/c0.length); ch1Rms = Math.sqrt(s1/c0.length);
+          ch0Rms = Math.sqrt(s0/c0.length); ch1Rms = Math.sqrt(s1/c1.length);
           isStereoInput = b.numberOfChannels >= 2 && (diff/c0.length) > 1e-5;
           micChannelBadge.textContent = isStereoInput ? 'CH: 2chステレオ' : 'CH: 1ch音響';
           currentRmsDb = 20 * Math.log10(Math.max((ch0Rms + ch1Rms) * 0.5, 1e-6));
@@ -1175,8 +1274,8 @@
         syncUltrasonic(); stopBtn.disabled = false;
         stateBadge.textContent = 'ACTIVE'; stateBadge.className = 'badge active';
         if (visionAttachCheck.checked) startLiveCamera(false, true); else stopLiveCamera();
-        startGpsTracking(); fetchCrimeAlerts(true);
-        addLog('🛡️ 総合防衛ソナー v2.7.1 起動完了');
+        startGpsTracking(); fetchGasData(true);
+        addLog('🛡️ 総合防衛ソナー v2.7.2 起動完了');
         loop();
       } catch (err) { startBtn.disabled = false; addLog(`❌ 起動エラー: ${err.message}`); }
     }
