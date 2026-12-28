@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Rear-Guard & Gemini Sonar v2.7.2 [総合防衛・DB連動]</title>
+  <title>AI Rear-Guard & Gemini Sonar v2.8 [環境適応・総合防衛]</title>
   <style>
     :root {
       --bg: #060b10;
@@ -96,6 +96,37 @@
       display: block; text-align: center; text-decoration: none;
       background: rgba(255, 59, 92, 0.22); border: 1px solid var(--warn);
       color: #fff; font-size: 0.76rem; font-weight: 800; padding: 8px 6px; border-radius: 8px;
+    }
+    /* 環境モード切替パネル */
+    .mode-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%;
+    }
+    .mode-btn {
+      background: #081018; border: 1px solid #1b3146; color: var(--muted);
+      border-radius: 8px; padding: 8px 6px; font-size: 0.73rem; font-weight: 700;
+      text-align: left; display: flex; align-items: center; gap: 5px; transition: 0.15s;
+    }
+    .mode-btn.auto-btn {
+      grid-column: span 2; justify-content: center; text-align: center;
+      border-color: rgba(0, 240, 255, 0.4); color: var(--accent);
+    }
+    .mode-btn.active {
+      background: rgba(0, 240, 255, 0.16); border-color: var(--accent); color: #fff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+    }
+    .mode-btn.active-indoor {
+      background: rgba(0, 255, 157, 0.16); border-color: var(--approach); color: #fff;
+    }
+    .mode-btn.active-alert {
+      background: rgba(255, 59, 92, 0.2); border-color: var(--warn); color: #fff;
+    }
+    .mode-desc-box {
+      background: #060d14; border: 1px solid #1b3146; border-radius: 8px;
+      padding: 7px 9px; font-size: 0.71rem; color: #c8e0f4; line-height: 1.45;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .mode-desc-top {
+      display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: var(--accent);
     }
     .beppan-comms {
       display: flex; flex-direction: column; gap: 6px;
@@ -213,27 +244,12 @@
       font-size: 0.74rem; color: #e2f5ff; line-height: 1.45; background: #060d14;
       padding: 8px; border-radius: 7px; border-left: 3px solid var(--jarvis);
     }
-    /* ★護身術DB一覧スタイル */
-    .defense-db-header {
-      display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 4px;
-    }
-    .defense-db-list {
-      display: flex; flex-direction: column; gap: 6px;
-      max-height: 210px; overflow-y: auto; padding-right: 2px;
-    }
-    .defense-item {
-      background: #060d14; border: 1px solid #1b3146; border-radius: 8px;
-      padding: 7px 9px; display: flex; flex-direction: column; gap: 4px;
-    }
-    .defense-item-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    }
-    .defense-item-title {
-      font-size: 0.75rem; font-weight: 800; color: #fff; flex: 1;
-    }
-    .defense-item-memo {
-      font-size: 0.7rem; color: #b8d0e4; line-height: 1.4;
-    }
+    .defense-db-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 4px; }
+    .defense-db-list { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; padding-right: 2px; }
+    .defense-item { background: #060d14; border: 1px solid #1b3146; border-radius: 8px; padding: 7px 9px; display: flex; flex-direction: column; gap: 4px; }
+    .defense-item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .defense-item-title { font-size: 0.75rem; font-weight: 800; color: #fff; flex: 1; }
+    .defense-item-memo { font-size: 0.7rem; color: #b8d0e4; line-height: 1.4; }
     .defense-speak-btn {
       background: rgba(0, 229, 255, 0.14); color: var(--jarvis);
       border: 1px solid rgba(0, 229, 255, 0.4); border-radius: 6px;
@@ -295,7 +311,7 @@
 
   <div class="container">
     <header>
-      <h1>AI REAR-GUARD SONAR v2.7.2 [総合防衛]</h1>
+      <h1>AI REAR-GUARD SONAR v2.8 [環境適応]</h1>
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
@@ -303,6 +319,32 @@
     <div class="sos-bar">
       <a href="tel:110" class="sos-link">🚓 緊急110番 発信</a>
       <button type="button" id="sosMailBtn" class="sos-link" style="background: rgba(255,184,0,0.2); border-color: var(--recede);">🆘 GPS＋写真 緊急送信</button>
+    </div>
+
+    <!-- ★新設：環境適応モード切替パネル（AUTO ＋ 手動6モード） -->
+    <div class="card">
+      <div class="section-title">
+        <span>🧭 環境適応モード（反響エコーは室内専用）</span>
+        <span class="lock-pill" id="activeModePill">🤖 AUTO (人気少)</span>
+      </div>
+
+      <div class="mode-grid" id="modeGrid">
+        <button type="button" class="mode-btn auto-btn active" data-mode="auto">🤖 AUTO（カメラON時は映像判断／OFF時は音だけで自動判定）</button>
+        <button type="button" class="mode-btn" data-mode="indoor">🏠 室内（反響エコーON）</button>
+        <button type="button" class="mode-btn" data-mode="busy_road">🚗 交通量が多い道</button>
+        <button type="button" class="mode-btn" data-mode="quiet_road">🌑 人気が少ない道</button>
+        <button type="button" class="mode-btn" data-mode="station">🚉 電車待ち（背後警戒）</button>
+        <button type="button" class="mode-btn" data-mode="mountain">⛰️ 山道（動物・草むら）</button>
+        <button type="button" class="mode-btn" data-mode="downtown">🌃 繁華街（雑踏カット）</button>
+      </div>
+
+      <div class="mode-desc-box">
+        <div class="mode-desc-top">
+          <span id="modeActiveTitle">現在プロファイル：🤖 AUTO → 🌑 人気が少ない道</span>
+          <span id="modeEchoBadge" style="font-size:0.65rem; color:var(--muted);">エコー: OFF</span>
+        </div>
+        <span id="modeActiveDesc">背後からの足音・追従とGPS防犯情報を優先監視。カメラON時は20秒ごとに映像から環境を自動切替します。</span>
+      </div>
     </div>
 
     <!-- ① 別班（乃木＆F）＆ライブ映像自動スキャン -->
@@ -315,23 +357,23 @@
       <div class="beppan-comms">
         <div class="persona-bubble nogi">
           <span class="persona-avatar">乃木 (焦り)</span>
-          <span class="persona-text" id="nogiText">背後や死角に気をつけましょう！車も怪しい足音も、早めに気づかないと！</span>
+          <span class="persona-text" id="nogiText">場所に合わせて警戒モードを切り替えましょう！後ろや草むら、車にも気をつけないと！</span>
         </div>
         <div class="persona-bubble f-persona">
           <span class="persona-avatar">F (冷静)</span>
-          <span class="persona-text" id="fText">落ち着け。車両は15秒前から捕捉し、カメラON時は即座に映像スキャンして安全を確保する。</span>
+          <span class="persona-text" id="fText">落ち着け。AUTOモードなら映像と音から環境を自動判定し、最適な警戒プロファイルへ切り替える。</span>
         </div>
       </div>
 
       <div class="vision-wrap">
         <video id="liveCamera" autoplay playsinline muted></video>
         <div class="vision-hud"><span class="vision-hud-badge" id="visionHudBadge">📷 LIVE VISION: OFF</span></div>
-        <div class="vision-placeholder" id="visionPlaceholder">「📷 カメラ: ON」で即時スキャン＆20秒ごと自動鑑定、<br>OFF時は音声のみで省電力監視します</div>
+        <div class="vision-placeholder" id="visionPlaceholder">「📷 カメラ: ON」で映像から環境AUTO判定＆安全鑑定、<br>OFF時は音だけでAUTO判定します</div>
       </div>
 
       <div class="vision-risk-box">
         <span style="color: var(--accent); font-weight:700;" id="visionRiskLevel">安全アドバイス：待機中</span>
-        <span style="color: var(--muted);" id="visionRiskDetail">カメラON時は自動で周囲の危険（死角・接近者・障害物）を判定します</span>
+        <span style="color: var(--muted);" id="visionRiskDetail">カメラON時は映像から環境判定と危険予測を自動で行います</span>
       </div>
 
       <div class="btn-group" style="grid-template-columns: 1.2fr 0.9fr 1fr;">
@@ -341,10 +383,10 @@
       </div>
     </div>
 
-    <!-- ② 後方死角・早期車両警告・怪しい足音・GPS防犯ソナー -->
+    <!-- ② 後方死角・環境別検知・GPS防犯ソナー -->
     <div class="card">
       <div class="section-title">
-        <span>🛡️ 後方死角・車両15秒前警告・怪しい足音検知</span>
+        <span>🛡️ 環境別リアガード ＆ GPS防犯連動ソナー</span>
         <span id="micChannelBadge" style="color: var(--muted); font-weight: normal;">CH: 待機中</span>
       </div>
 
@@ -380,28 +422,28 @@
 
       <div class="gemini-box" id="geminiBox">
         <div class="gemini-header">
-          <span style="color: var(--accent);">✨ Gemini AI 精密判定 ＆ 安全アドバイス</span>
+          <span style="color: var(--accent);">✨ Gemini AI 精密判定 ＆ 環境AUTO解析</span>
           <span id="geminiBadge" style="color: var(--muted);">GAS未設定</span>
         </div>
-        <div class="gemini-body" id="geminiVerdictText">異常検知時またはカメラON時のスキャンで安全性を分析します</div>
-        <div class="gemini-reason" id="geminiReasonText">風切り音・環境ノイズは誤報として自動除外されます</div>
+        <div class="gemini-body" id="geminiVerdictText">異常検知時またはカメラON時のスキャンで環境と安全性を分析します</div>
+        <div class="gemini-reason" id="geminiReasonText">モードに応じたノイズは誤報として自動除外されます</div>
       </div>
 
       <div class="entity-echo-grid">
         <div class="entity-box" id="entityCard">
           <div class="entity-icon" id="entityIcon">📡</div>
           <div class="entity-info">
-            <span class="entity-tag">接近対象＆足音監視</span>
+            <span class="entity-tag">接近対象＆環境監視</span>
             <span class="entity-name" id="entityTitle">スキャン待機中</span>
             <span class="entity-sub" id="entityDetail">人・足音 / 動物 / 車</span>
           </div>
         </div>
         <div class="entity-box" id="wallEchoCard">
-          <div class="entity-icon" id="wallIcon">🧱</div>
+          <div class="entity-icon" id="wallIcon">🔇</div>
           <div class="entity-info">
-            <span class="entity-tag">反響エコー (障害物)</span>
-            <span class="entity-name" id="wallTitle">未計測</span>
-            <span class="entity-sub" id="wallDetail">前方 ~1.5mの反射波</span>
+            <span class="entity-tag">反響エコー（室内専用）</span>
+            <span class="entity-name" id="wallTitle">屋外はOFF</span>
+            <span class="entity-sub" id="wallDetail">室内モード時のみ稼働</span>
           </div>
         </div>
       </div>
@@ -448,7 +490,6 @@
         <button type="button" id="jarvisSpeakBtn" class="sub-btn">🔊 J.A.R.V.I.S. 基本ブリーフィング読上</button>
       </div>
 
-      <!-- ★GASの護身術DB一覧表示エリア -->
       <div class="defense-db-header">
         <span style="font-size:0.72rem; font-weight:700; color:var(--jarvis);">📚 護身術DB（タップで音声読み上げ）</span>
         <button type="button" id="refreshDefenseDbBtn" class="sub-btn" style="padding:3px 8px; font-size:0.65rem;">🔄 DB再読込</button>
@@ -459,7 +500,6 @@
         </div>
       </div>
 
-      <!-- 護身術DB手動書き込み -->
       <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px; border-top:1px solid var(--border); padding-top:8px;">
         <span style="font-size:0.7rem; color:var(--muted);">📝 自分の護身術・防犯メモを「護身術DB」に追加する</span>
         <input type="text" id="defenseTitleInput" class="jarvis-input" placeholder="タイトル（例：手首を掴まれた時の抜き方）" />
@@ -468,10 +508,10 @@
       </div>
     </div>
 
-    <!-- ④ GAS・カメラ・屋外エコー・イヤホン設定 -->
+    <!-- ④ GAS・カメラ・イヤホン設定 -->
     <div class="card">
       <div class="section-title">
-        <span>☁️ GAS連携・カメラ・屋外エコー・イヤホン設定</span>
+        <span>☁️ GAS連携・カメラ・イヤホン設定</span>
         <span class="lock-pill" id="gasConnPill">未接続</span>
       </div>
 
@@ -481,18 +521,13 @@
       </div>
 
       <label class="toggle-row highlight">
-        <span>📷 ソナー起動時にカメラも自動でONにする（OFF時は音だけ）</span>
+        <span>📷 ソナー起動時にカメラも自動でONにする（OFF時は音だけでAUTO判定）</span>
         <input type="checkbox" id="visionAttachCheck" checked />
       </label>
 
       <label class="toggle-row rear-highlight">
-        <span>👣 怪しい足音・尾行検知（後方からの走る音・連続足音を警報）</span>
+        <span>👣 怪しい足音・尾行検知（背後からの走る音・連続足音を警報）</span>
         <input type="checkbox" id="footstepGuardCheck" checked />
-      </label>
-
-      <label class="toggle-row highlight">
-        <span>🧱 屋外モードでも反響エコーを強制ON（障害物回避）</span>
-        <input type="checkbox" id="forceOutdoorEchoCheck" checked />
       </label>
 
       <label class="toggle-row">
@@ -537,18 +572,11 @@
       </div>
 
       <div class="control-row">
-        <div class="control-header"><span>屋外・歩行モード（OFFで屋内高感度）</span><input type="checkbox" id="pocketModeCheck" checked /></div>
-      </div>
-      <div class="control-row">
-        <div class="control-header"><span>集音ゲイン</span><span id="boostVal">1.2倍</span></div>
+        <div class="control-header"><span>集音ゲイン（モード切替で自動最適化）</span><span id="boostVal">1.2倍</span></div>
         <input type="range" id="boostSlider" min="1.0" max="6.0" step="0.2" value="1.2" />
       </div>
       <div class="control-row">
-        <div class="control-header"><span>接近検知感度</span><span id="sensVal">24</span></div>
-        <input type="range" id="sensSlider" min="8" max="50" step="2" value="24" />
-      </div>
-      <div class="control-row">
-        <div class="control-header"><span>超音波出力（障害物エコー用）</span><span id="volVal">65%</span></div>
+        <div class="control-header"><span>室内エコー出力（室内モード専用）</span><span id="volVal">65%</span></div>
         <input type="range" id="volSlider" min="0" max="100" step="5" value="65" />
       </div>
     </div>
@@ -631,17 +659,19 @@
     const defenseDbListEl = document.getElementById('defenseDbList');
     const defenseDbCountPill = document.getElementById('defenseDbCountPill');
 
+    const activeModePill = document.getElementById('activeModePill');
+    const modeActiveTitle = document.getElementById('modeActiveTitle');
+    const modeEchoBadge = document.getElementById('modeEchoBadge');
+    const modeActiveDesc = document.getElementById('modeActiveDesc');
+    const modeButtons = document.querySelectorAll('#modeGrid .mode-btn');
+
     const visionAttachCheck = document.getElementById('visionAttachCheck');
     const footstepGuardCheck = document.getElementById('footstepGuardCheck');
-    const forceOutdoorEchoCheck = document.getElementById('forceOutdoorEchoCheck');
     const beppanModeCheck = document.getElementById('beppanModeCheck');
     const policeSyncCheck = document.getElementById('policeSyncCheck');
-    const pocketModeCheck = document.getElementById('pocketModeCheck');
     const boostSlider = document.getElementById('boostSlider');
-    const sensSlider = document.getElementById('sensSlider');
     const volSlider = document.getElementById('volSlider');
     const boostVal = document.getElementById('boostVal');
-    const sensVal = document.getElementById('sensVal');
     const volVal = document.getElementById('volVal');
 
     const dirChips = {
@@ -655,6 +685,57 @@
     const rCtx = radarCanvas.getContext('2d');
     const specCanvas = document.getElementById('spectrumCanvas');
     const sCtx = specCanvas.getContext('2d');
+
+    // ★環境プロファイル定義（反響エコーは indoor のみ ON）
+    const MODE_PROFILES = {
+      indoor: {
+        name: '🏠 室内モード',
+        short: '室内',
+        echo: true,
+        gain: 2.4,
+        desc: '【反響エコーON】壁・障害物までの反射波を計測。ドア開閉・ノック・鍵音・ガラス割れを高感度で監視します。'
+      },
+      busy_road: {
+        name: '🚗 交通量が多い道',
+        short: '交通量多',
+        echo: false,
+        gain: 1.0,
+        desc: '【エコーOFF】車両接近を遠方（16〜22秒前）から早期警告。クラクション・急ブレーキを最優先し通常歩行音は無視します。'
+      },
+      quiet_road: {
+        name: '🌑 人気が少ない道',
+        short: '人気少',
+        echo: false,
+        gain: 1.8,
+        desc: '【エコーOFF】背後からの足音・走る音・連続追従（尾行）を最大感度で警戒。GPS防犯・不審者情報とも強く連動します。'
+      },
+      station: {
+        name: '🚉 電車待ちモード',
+        short: '電車待ち',
+        echo: false,
+        gain: 1.6,
+        desc: '【エコーOFF】ホーム・階段での突き落とし警戒に特化。後ろの人の足音・衣擦れ・呼吸・声の至近接近を即座に警告します。'
+      },
+      mountain: {
+        name: '⛰️ 山道モード',
+        short: '山道',
+        echo: false,
+        gain: 2.2,
+        desc: '【エコーOFF】野生動物の鳴き声・唸り声に加え、草むらのガサガサ音・枝折れ音を有効化し隠れた動物を警戒します。'
+      },
+      downtown: {
+        name: '🌃 繁華街モード',
+        short: '繁華街',
+        echo: false,
+        gain: 1.0,
+        desc: '【エコーOFF】人混みの雑踏・会話・BGMによる誤報をカット。叫び声・怒鳴り声・ガラス割れ・急接近のみを抽出して警告します。'
+      }
+    };
+
+    let selectedMode = 'auto';        // ユーザー選択: 'auto' または 6モードのキー
+    let effectiveMode = 'quiet_road'; // 実際に動いているプロファイル
+    let lastAutoSwitchTime = 0;
+    const autoAudioScores = { indoor: 0, busy_road: 0, quiet_road: 0, station: 0, mountain: 0, downtown: 0 };
 
     let audioCtx = null, oscillator = null, gainNode = null, isOscillatorRunning = false;
     let micBoostGain = null, analyser = null, scriptNode = null, muteGain = null;
@@ -676,6 +757,7 @@
     let ch0Rms = 0, ch1Rms = 0, isStereoInput = false, currentRmsDb = -60;
     let ambientRmsHistory = [], estimatedVehicleTtc = null, lastTtcVoiceTime = 0;
     let suspiciousFootstepStreak = 0, lastFootstepWarnTime = 0, lastWallWarnTime = 0;
+    let lastStationRearWarnTime = 0, lastMountainWarnTime = 0;
 
     // リングバッファ（音声3.5秒）
     let ringBuffer = null, ringWritePos = 0, ringSampleRate = 48000;
@@ -715,7 +797,110 @@
       logBox.innerHTML = `[${new Date().toLocaleTimeString('ja-JP')}] ${msg}<br>` + logBox.innerHTML;
     }
 
-    // J.A.R.V.I.S. 護身・危機回避プロトコル ＆ 護身術DB一覧表示
+    // ★モード切替・UI反映・室内専用エコー制御
+    function applyEffectiveMode(newMode, sourceLabel = '手動') {
+      if (!MODE_PROFILES[newMode]) return;
+      const changed = effectiveMode !== newMode;
+      effectiveMode = newMode;
+      const p = MODE_PROFILES[effectiveMode];
+
+      // ゲインをモードに最適化
+      boostSlider.value = String(p.gain);
+      boostVal.textContent = `${p.gain.toFixed(1)}倍`;
+      if (micBoostGain && audioCtx) micBoostGain.gain.setValueAtTime(p.gain, audioCtx.currentTime);
+
+      // UI更新
+      activeModePill.textContent = selectedMode === 'auto' ? `🤖 AUTO (${p.short})` : p.name;
+      modeActiveTitle.textContent = selectedMode === 'auto'
+        ? `🤖 AUTO(${sourceLabel}) → ${p.name}`
+        : `手動固定：${p.name}`;
+      modeActiveDesc.textContent = p.desc;
+
+      if (p.echo) {
+        modeEchoBadge.textContent = 'エコー: ON (室内専用)';
+        modeEchoBadge.style.color = 'var(--approach)';
+        isCalibrated = false; calibrationFrames = 0;
+      } else {
+        modeEchoBadge.textContent = 'エコー: OFF (屋外)';
+        modeEchoBadge.style.color = 'var(--muted)';
+        wallEchoCard.className = 'entity-box';
+        wallIcon.textContent = '🔇';
+        wallTitle.textContent = '屋外はエコーOFF';
+        wallDetail.textContent = '室内モード時のみ稼働';
+      }
+
+      modeButtons.forEach(btn => {
+        btn.classList.remove('active', 'active-indoor', 'active-alert');
+        const m = btn.dataset.mode;
+        if (m === selectedMode) {
+          btn.classList.add(m === 'indoor' ? 'active-indoor' : (m === 'station' || m === 'quiet_road' ? 'active-alert' : 'active'));
+        } else if (selectedMode === 'auto' && m === effectiveMode) {
+          btn.style.borderColor = 'rgba(0, 240, 255, 0.55)';
+        } else {
+          btn.style.borderColor = '';
+        }
+      });
+
+      syncUltrasonic();
+      if (changed) addLog(`🧭 環境モード切替 [${sourceLabel}]: ${p.name}（エコー${p.echo ? 'ON' : 'OFF'}）`);
+    }
+
+    modeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = btn.dataset.mode;
+        selectedMode = m;
+        if (m === 'auto') {
+          addLog('🤖 AUTOモードを有効化（カメラON時は映像判断／OFF時は音で自動判定）');
+          applyEffectiveMode(effectiveMode, cameraStream ? '映像待機' : '音声AUTO');
+        } else {
+          applyEffectiveMode(m, '手動');
+        }
+      });
+    });
+
+    // ★カメラOFF時の音だけAUTO環境判定ロジック
+    function evaluateAudioAutoMode(cats) {
+      if (selectedMode !== 'auto' || cameraStream) return; // カメラON時はGemini映像判定に任せる
+
+      Object.keys(autoAudioScores).forEach(k => autoAudioScores[k] *= 0.90);
+
+      for (const c of cats) {
+        const l = c.categoryName.toLowerCase();
+        const s = c.score;
+        if (s < 0.18) continue;
+
+        if (['train', 'railroad', 'subway', 'rail transport'].some(k => l.includes(k))) {
+          autoAudioScores.station += s * 2.5;
+        }
+        if (['vehicle', 'car', 'traffic', 'motorcycle', 'truck', 'bus', 'engine'].some(k => l.includes(k))) {
+          autoAudioScores.busy_road += s * 1.8;
+        }
+        if (['crowd', 'chatter', 'music', 'cheering', 'applause', 'babble'].some(k => l.includes(k))) {
+          autoAudioScores.downtown += s * 1.8;
+        }
+        if (['bird', 'chirp', 'insect', 'cricket', 'frog', 'wind', 'rustle', 'animal', 'wildlife', 'dog', 'owl', 'crow'].some(k => l.includes(k))) {
+          autoAudioScores.mountain += s * 2.0;
+        }
+        if (['typing', 'keyboard', 'clock', 'television', 'refrigerator', 'air conditioning', 'door', 'knock', 'water tap'].some(k => l.includes(k))) {
+          autoAudioScores.indoor += s * 2.2;
+        }
+        if (['silence', 'footsteps', 'walk'].some(k => l.includes(k)) && currentRmsDb < -34) {
+          autoAudioScores.quiet_road += s * 1.2;
+        }
+      }
+
+      const now = Date.now();
+      if (now - lastAutoSwitchTime < 7000) return; // 頻繁な切替を防止
+
+      const sorted = Object.entries(autoAudioScores).sort((a, b) => b[1] - a[1]);
+      const [bestMode, bestScore] = sorted[0];
+      if (bestScore >= 1.6 && bestMode !== effectiveMode) {
+        lastAutoSwitchTime = now;
+        applyEffectiveMode(bestMode, '音声AUTO');
+      }
+    }
+
+    // J.A.R.V.I.S. 護身・危機回避プロトコル ＆ 護身術DB
     const JARVIS_GUIDES = {
       all: 'J.A.R.V.I.S.: すべての護身術データベースを表示中です。各項目の「読上」ボタンで即座に音声ブリーフィングを行います。',
       stalker: 'J.A.R.V.I.S.: 背後からの追従を検知。絶対に自宅へ直行せず、コンビニや交番など明るく人目のある場所へ進路を変更してください。',
@@ -802,7 +987,6 @@
       } catch (e) {}
     }
 
-    // 護身術DB書き込み（保存後に一覧を自動再読込）
     document.getElementById('saveDefenseDbBtn').addEventListener('click', async () => {
       const gasUrl = getGasUrl();
       const title = document.getElementById('defenseTitleInput').value.trim();
@@ -850,13 +1034,13 @@
         visionAttachCheck.checked = true;
         updateCamPowerBtnUI();
         startAutoVisionScan();
-        addLog(`📷 カメラON (${facingMode === 'environment' ? '背面' : '前面'}) / 20秒自動スキャン開始`);
+        addLog(`📷 カメラON (${facingMode === 'environment' ? '背面' : '前面'}) / 映像AUTO鑑定開始`);
 
         if (triggerImmediateScan && getGasUrl()) {
           setTimeout(() => {
             if (cameraStream) {
               verifyWithGemini({
-                firstAiLabel: 'カメラON初回・安全鑑定スキャン',
+                firstAiLabel: 'カメラON初回・環境AUTO＆安全鑑定',
                 firstAiScore: 90,
                 direction: getDirJp(lockedDirection),
                 ttcSeconds: null,
@@ -877,7 +1061,7 @@
       if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
       liveCamera.srcObject = null;
       visionPlaceholder.style.display = 'block';
-      visionHudBadge.textContent = '📷 LIVE VISION: OFF（音声のみ）';
+      visionHudBadge.textContent = '📷 LIVE VISION: OFF（音声AUTO）';
       beppanStatusPill.textContent = isRunning ? '音声監視中' : '待機中';
       updateCamPowerBtnUI();
     }
@@ -885,8 +1069,8 @@
     function startAutoVisionScan() {
       stopAutoVisionScan();
       visionScanTimer = setInterval(() => {
-        if (cameraStream && visionAttachCheck.checked && !isSendingToGas && !isAlarmPlaying && getGasUrl()) {
-          verifyWithGemini({ firstAiLabel: 'ライブ映像・定期安全鑑定', firstAiScore: 85, direction: getDirJp(lockedDirection), ttcSeconds: estimatedVehicleTtc, isTest: false });
+        if (cameraStream && !isSendingToGas && !isAlarmPlaying && getGasUrl()) {
+          verifyWithGemini({ firstAiLabel: 'ライブ映像・定期環境＆安全鑑定', firstAiScore: 85, direction: getDirJp(lockedDirection), ttcSeconds: estimatedVehicleTtc, isTest: false });
         }
       }, 20000);
     }
@@ -896,7 +1080,7 @@
       if (cameraStream) {
         visionAttachCheck.checked = false;
         stopLiveCamera();
-        addLog('📷 カメラOFF：音声のみで監視します');
+        addLog('📷 カメラOFF：音だけでAUTO判定を行います');
       } else {
         visionAttachCheck.checked = true;
         await startLiveCamera(false, true);
@@ -923,10 +1107,10 @@
 
     document.getElementById('analyzeVisionBtn').addEventListener('click', () => {
       if (!getGasUrl()) return addLog('⚠️ 先にGAS URLを保存してください');
-      verifyWithGemini({ firstAiLabel: cameraStream ? '手動ライブ映像・安全鑑定' : '手動音声のみスキャン', firstAiScore: 95, direction: getDirJp(lockedDirection), ttcSeconds: null, isTest: true });
+      verifyWithGemini({ firstAiLabel: cameraStream ? '手動ライブ映像・環境＆安全鑑定' : '手動音声のみスキャン', firstAiScore: 95, direction: getDirJp(lockedDirection), ttcSeconds: null, isTest: true });
     });
 
-    // GAS URL管理 ＆ GET（防犯情報＋護身術DB同時取得）
+    // GAS URL管理 ＆ GET
     function getGasUrl() { return (localStorage.getItem(GAS_KEY) || '').trim(); }
     function updateGasUI() {
       const u = getGasUrl();
@@ -1005,7 +1189,7 @@
     }
     document.getElementById('refreshCrimeBtn').addEventListener('click', () => { startGpsTracking(); fetchGasData(true); });
 
-    // Gemini送信（音声＋映像＋SOS）
+    // Gemini送信（映像からのAUTO環境判定にも対応）
     async function verifyWithGemini({ firstAiLabel, firstAiScore, direction, ttcSeconds, isTest = false, isSos = false }) {
       const u = getGasUrl(); if (!u || isSendingToGas) return;
       if (!isTest && !isSos && Date.now() - lastGasSendTime < 10000) return;
@@ -1021,7 +1205,8 @@
           audioBase64: exportWavBase64(3.5), mimeType: 'audio/wav',
           imageBase64: useVision ? captureFrameBase64() : null, imageMimeType: useVision ? 'image/jpeg' : null,
           firstAiLabel, firstAiScore, direction, ttcSeconds,
-          mode: pocketModeCheck.checked ? '屋外・総合防衛モード' : '屋内定点モード',
+          mode: MODE_PROFILES[effectiveMode].name,
+          isAutoMode: selectedMode === 'auto',
           lat: currentUserCoords?.lat ?? null, lng: currentUserCoords?.lng ?? null,
           nearbyCrimeSummary: nearbyCrimeAlerts[0] ? `${nearbyCrimeAlerts[0].location}: ${nearbyCrimeAlerts[0].summary}` : '特記事項なし',
           isTest: isTest || isSos
@@ -1033,6 +1218,12 @@
 
         const v = r.verdict;
         const modelInfo = r.usedModel ? ` [${r.usedModel}]` : '';
+
+        // ★AUTOモード＋カメラON時、Geminiが判定した環境モードを自動反映
+        if (selectedMode === 'auto' && useVision && v.detected_mode && MODE_PROFILES[v.detected_mode]) {
+          applyEffectiveMode(v.detected_mode, '映像AUTO');
+        }
+
         if (v.is_danger || isSos) {
           geminiBox.className = 'gemini-box confirmed-danger';
           geminiBadge.textContent = `🚨 危険 (${v.confidence}%)${modelInfo}`;
@@ -1047,7 +1238,7 @@
           geminiBadge.textContent = `✅ 安全 (${v.confidence}%)${modelInfo}`;
           geminiVerdictText.textContent = `【安全】${v.sound_category}`;
           geminiReasonText.textContent = `アドバイス: ${v.action || v.reason}`;
-          visionRiskLevel.textContent = `✅ 安全判定（監視継続）`;
+          visionRiskLevel.textContent = `✅ 安全判定（${MODE_PROFILES[effectiveMode].short}監視中）`;
           visionRiskLevel.style.color = 'var(--approach)';
           visionRiskDetail.textContent = `アドバイス：${v.action || v.reason}`;
         }
@@ -1065,10 +1256,14 @@
       verifyWithGemini({ firstAiLabel: '緊急SOSボタン押下', firstAiScore: 100, direction: '周囲', ttcSeconds: null, isSos: true });
     });
 
-    // 音源辞書・車両15秒前警告・怪しい足音検知
+    // 環境別の音源キーワード定義
     const VEHICLE_KW = ['Vehicle', 'Car', 'Motor vehicle', 'Motorcycle', 'Truck', 'Bus', 'Engine', 'Traffic', 'Horn', 'Tire squeal', 'Siren'];
     const FOOTSTEP_KW = ['Footsteps', 'Walk', 'Run'];
-    const CRITICAL_KW = ['Glass', 'Shatter', 'Breaking', 'Alarm', 'Siren', 'Screaming', 'Tire squeal', 'Horn'];
+    const STATION_CLOSE_KW = ['Footsteps', 'Walk', 'Run', 'Rustle', 'Breathing', 'Pant', 'Gasp', 'Whispering', 'Speech', 'Cough'];
+    const MOUNTAIN_ANIMAL_KW = ['Animal', 'Wildlife', 'Dog', 'Bark', 'Growling', 'Snarl', 'Hiss', 'Pig', 'Boar', 'Snake', 'Rattle', 'Insect', 'Bee', 'Wasp', 'Crow', 'Bird'];
+    const MOUNTAIN_BUSH_KW = ['Rustle', 'Scratch', 'Snap', 'Crack', 'Crackle', 'Leaves'];
+    const INDOOR_DANGER_KW = ['Glass', 'Shatter', 'Breaking', 'Knock', 'Door', 'Slam', 'Keys jangling', 'Creak', 'Alarm', 'Smoke detector'];
+    const CRITICAL_KW = ['Glass', 'Shatter', 'Breaking', 'Alarm', 'Siren', 'Screaming', 'Shout', 'Yell', 'Tire squeal', 'Horn'];
 
     function getDirJp(d) { return d === 'front' ? '前方' : d === 'left' ? '左側' : d === 'right' ? '右側' : '後方'; }
     function updateDirChips(active, danger = false) {
@@ -1086,15 +1281,21 @@
       const dt = (now - ambientRmsHistory[0].t) / 1000;
       if (dt < 0.6) return null;
       const slope = (currentRmsDb - ambientRmsHistory[0].db) / dt;
-      if (slope > 0.85 && score >= 0.22) {
+      const slopeTh = effectiveMode === 'busy_road' ? 0.70 : 0.85;
+      if (slope > slopeTh && score >= 0.20) {
         const remDb = Math.max(2, -4 - currentRmsDb);
         return Math.max(2, Math.min(30, Math.round((remDb / slope) * 1.25)));
       }
       return null;
     }
 
+    // ★モードごとの警戒ロジック統合ハンドラ
     function handleAiCategories(cats) {
       if (!cats?.length) return;
+
+      // カメラOFF時の音だけAUTO判定を実行
+      evaluateAudioAutoMode(cats);
+
       aiResultList.innerHTML = cats.map(c => {
         const pct = Math.round(c.score * 100);
         const isCrit = CRITICAL_KW.some(k => c.categoryName.toLowerCase().includes(k.toLowerCase())) && pct >= 50;
@@ -1102,21 +1303,83 @@
       }).join('');
 
       const now = Date.now(), dirTxt = getDirJp(lockedDirection), isRear = lockedDirection === 'back';
-      const topVehicle = cats.find(c => VEHICLE_KW.some(k => c.categoryName.toLowerCase().includes(k.toLowerCase())) && c.score >= 0.22);
-      const topFoot = cats.find(c => FOOTSTEP_KW.some(k => c.categoryName.toLowerCase().includes(k.toLowerCase())) && c.score >= 0.20);
-      const topCrit = cats.find(c => CRITICAL_KW.some(k => c.categoryName.toLowerCase().includes(k.toLowerCase())) && c.score >= 0.50);
+      const matchAny = (list, minScore) => cats.find(c => list.some(k => c.categoryName.toLowerCase().includes(k.toLowerCase())) && c.score >= minScore);
 
+      // 1. ⛰️ 山道モード：動物・草むらガサガサ特化
+      if (effectiveMode === 'mountain') {
+        const animal = matchAny(MOUNTAIN_ANIMAL_KW, 0.20);
+        const bush = matchAny(MOUNTAIN_BUSH_KW, 0.18);
+        if (animal || bush) {
+          const isBush = !animal && !!bush;
+          const hit = animal || bush;
+          entityCard.className = 'entity-box detected-animal';
+          entityIcon.textContent = isBush ? '🌿' : '🐗';
+          entityTitle.textContent = `【${dirTxt}】${isBush ? '草むらの物音！' : '動物の気配！'}`;
+          entityDetail.textContent = `${hit.categoryName} (${Math.round(hit.score * 100)}%)`;
+          addBlip(0.45, '#ffb800', isBush ? '🌿' : '🐾');
+
+          if (now - lastMountainWarnTime > 5000) {
+            updateDirChips(lockedDirection, true);
+            collisionBanner.className = 'collision-banner danger';
+            collisionLabel.textContent = '⛰️ 【山道警戒】草むら・野生動物を検知！';
+            collisionMsg.textContent = isBush ? `${dirTxt}の草むらでガサガサ音！動物が潜んでいる可能性` : `${dirTxt}で動物の鳴き声・気配を検知`;
+            ttcNum.textContent = '注意！'; ttcUnit.textContent = '動物警戒';
+            updateBeppan(
+              isBush ? `あっ！${dirTxt}の草むらがガサガサ鳴ってますよ！何か隠れてるかも！` : `ひぃっ！${dirTxt}から動物の声がしますよ！`,
+              '立ち止まって視認しろ。背中を見せて走らず、ゆっくり距離を取れ。',
+              true
+            );
+            if ('vibrate' in navigator) navigator.vibrate([250, 100, 250]);
+            verifyWithGemini({ firstAiLabel: isBush ? '山道・草むらの物音' : `山道・動物(${hit.categoryName})`, firstAiScore: Math.round(hit.score * 100), direction: dirTxt, ttcSeconds: null });
+            lastMountainWarnTime = now;
+          }
+          return;
+        }
+      }
+
+      // 2. 🚉 電車待ちモード：背後の人の接近（突き落とし警戒）特化
+      if (effectiveMode === 'station') {
+        const rearClose = matchAny(STATION_CLOSE_KW, 0.22);
+        if (rearClose && isRear && currentRmsDb > -24) {
+          entityCard.className = 'entity-box detected-human';
+          entityIcon.textContent = '⚠️';
+          entityTitle.textContent = '【背後至近】人が近づいています';
+          entityDetail.textContent = `${rearClose.categoryName} (${currentRmsDb.toFixed(0)}dB)`;
+          addBlip(0.28, '#ff3b5c', '🚶');
+
+          if (now - lastStationRearWarnTime > 4500) {
+            updateDirChips('back', true);
+            collisionBanner.className = 'collision-banner danger';
+            collisionLabel.textContent = '🚉 【電車待ち警戒】背後の接近・突き落とし注意！';
+            collisionMsg.textContent = '後ろの人が近づき過ぎています！ホームの端から離れてください';
+            ttcNum.textContent = '至近！'; ttcUnit.textContent = '背後注意';
+            updateBeppan(
+              'ちょっと後ろの人、近すぎませんか！？ホームの端は危ないですよ！',
+              '即座に一歩横へずれ、壁や柱に背中を預けて死角を消せ。',
+              true
+            );
+            if ('vibrate' in navigator) navigator.vibrate([400, 120, 400]);
+            lastStationRearWarnTime = now;
+          }
+          return;
+        }
+      }
+
+      // 3. 🚗 車両接近（交通量多モードではさらに早期・20秒前から警告）
+      const vehicleMinScore = effectiveMode === 'busy_road' ? 0.20 : 0.28;
+      const topVehicle = effectiveMode !== 'indoor' ? matchAny(VEHICLE_KW, vehicleMinScore) : null;
       if (topVehicle) {
         const ttc = estimateVehicleTtc(topVehicle.score);
         estimatedVehicleTtc = ttc;
         entityCard.className = 'entity-box detected-vehicle';
         entityIcon.textContent = '🚗'; entityTitle.textContent = `【${dirTxt}】車両接近`;
-        entityDetail.textContent = `${topVehicle.categoryName} (${Math.round(topVehicle.score*100)}%)`;
+        entityDetail.textContent = `${topVehicle.categoryName} (${Math.round(topVehicle.score * 100)}%)`;
 
-        if (ttc !== null && ttc <= 16) {
+        const warnSec = effectiveMode === 'busy_road' ? 20 : 16;
+        if (ttc !== null && ttc <= warnSec) {
           updateDirChips(lockedDirection, true);
           collisionBanner.className = 'collision-banner danger';
-          collisionLabel.textContent = `🚨 【${dirTxt}】早期車両回避警報（15秒前通知）`;
+          collisionLabel.textContent = `🚨 【${dirTxt}】車両早期回避警報（${warnSec}秒前）`;
           collisionMsg.textContent = `${dirTxt}から車が接近！あと約${ttc}秒（早めに端へ）`;
           ttcNum.textContent = `あと${ttc}秒`; ttcUnit.textContent = '早期回避';
           if (now - lastTtcVoiceTime > 4200) {
@@ -1124,7 +1387,7 @@
             lastTtcVoiceTime = now;
           }
           if (ttc <= 10 && !isAlarmPlaying) triggerAlarm(`${dirTxt}車両急接近(${ttc}秒)`);
-        } else if (ttc !== null && ttc <= 25) {
+        } else if (ttc !== null && ttc <= 26) {
           collisionBanner.className = 'collision-banner caution';
           collisionLabel.textContent = `⚠️ 【${dirTxt}】遠方車両を捕捉`;
           collisionMsg.textContent = `${dirTxt}から車両が近づいています（約${ttc}秒）`;
@@ -1134,7 +1397,10 @@
         return;
       }
 
-      if (footstepGuardCheck.checked && topFoot) {
+      // 4. 🌑 怪しい足音・尾行検知（交通量多・繁華街では人混み誤報を抑えるため抑制）
+      const allowFootstepCheck = footstepGuardCheck.checked && !['busy_road', 'downtown'].includes(effectiveMode);
+      const topFoot = allowFootstepCheck ? matchAny(FOOTSTEP_KW, effectiveMode === 'quiet_road' ? 0.18 : 0.22) : null;
+      if (topFoot) {
         const isRun = topFoot.categoryName.toLowerCase().includes('run');
         if (isRun || isRear) suspiciousFootstepStreak++;
         entityCard.className = 'entity-box detected-human';
@@ -1142,7 +1408,8 @@
         entityDetail.textContent = `連続検知: ${suspiciousFootstepStreak}回`;
         addBlip(0.45, '#ff3b5c', '👣');
 
-        if ((isRun || suspiciousFootstepStreak >= 3) && now - lastFootstepWarnTime > 5500) {
+        const streakLimit = effectiveMode === 'quiet_road' ? 2 : 3;
+        if ((isRun || suspiciousFootstepStreak >= streakLimit) && now - lastFootstepWarnTime > 5500) {
           updateDirChips(lockedDirection, true);
           collisionBanner.className = 'collision-banner danger';
           collisionLabel.textContent = '🚨 【背後警戒】怪しい足音・追従を検知！';
@@ -1154,7 +1421,7 @@
             true
           );
           if ('vibrate' in navigator) navigator.vibrate([300, 120, 300]);
-          verifyWithGemini({ firstAiLabel: isRun ? '背後の走る足音' : '背後の連続足音（尾行疑い）', firstAiScore: Math.round(topFoot.score*100), direction: dirTxt, ttcSeconds: null });
+          verifyWithGemini({ firstAiLabel: isRun ? '背後の走る足音' : '背後の連続足音（尾行疑い）', firstAiScore: Math.round(topFoot.score * 100), direction: dirTxt, ttcSeconds: null });
           lastFootstepWarnTime = now;
           suspiciousFootstepStreak = 0;
         }
@@ -1163,9 +1430,13 @@
         suspiciousFootstepStreak = Math.max(0, suspiciousFootstepStreak - 1);
       }
 
+      // 5. 緊急音（繁華街モードは閾値を高めて雑踏誤報をカット、室内モードはドア・ノック音も対象）
+      const critList = effectiveMode === 'indoor' ? [...CRITICAL_KW, ...INDOOR_DANGER_KW] : CRITICAL_KW;
+      const critMinScore = effectiveMode === 'downtown' ? 0.62 : 0.50;
+      const topCrit = matchAny(critList, critMinScore);
       if (topCrit && !isAlarmPlaying) {
         triggerAlarm(`緊急音検知: ${topCrit.categoryName}`);
-        verifyWithGemini({ firstAiLabel: topCrit.categoryName, firstAiScore: Math.round(topCrit.score*100), direction: dirTxt, ttcSeconds: null });
+        verifyWithGemini({ firstAiLabel: topCrit.categoryName, firstAiScore: Math.round(topCrit.score * 100), direction: dirTxt, ttcSeconds: null });
       }
     }
 
@@ -1186,7 +1457,7 @@
     }
     stopAlarmBtn.addEventListener('click', stopAlarm);
 
-    // 屋外エコー強制ON ＆ ワイヤレスイヤホン高音質維持
+    // ワイヤレスイヤホン高音質維持（内蔵マイク固定）＆ 室内専用エコー
     function isExternalAudio(label) {
       const l = (label || '').toLowerCase();
       if (!l || l.includes('built-in') || l.includes('internal')) return false;
@@ -1201,28 +1472,29 @@
       return navigator.mediaDevices.getUserMedia({ audio: base });
     }
 
+    // ★超音波反響エコーは「室内モード（effectiveMode === 'indoor'）」のみ稼働
     function syncUltrasonic() {
       if (!audioCtx) return;
-      const allowEcho = isRunning && Number(volSlider.value) > 0 && (!pocketModeCheck.checked || forceOutdoorEchoCheck.checked);
+      const allowEcho = isRunning && effectiveMode === 'indoor' && Number(volSlider.value) > 0 && !isEarphoneConnected;
       if (allowEcho && !isOscillatorRunning) {
         oscillator = audioCtx.createOscillator(); oscillator.type = 'sine'; oscillator.frequency.value = 19000;
         gainNode = audioCtx.createGain();
-        gainNode.gain.value = (Number(volSlider.value) / 100) * (isEarphoneConnected ? 0.15 : 1.0);
+        gainNode.gain.value = Number(volSlider.value) / 100;
         oscillator.connect(gainNode); gainNode.connect(audioCtx.destination); oscillator.start();
         isOscillatorRunning = true;
       } else if (!allowEcho && isOscillatorRunning) {
         try { oscillator.stop(); oscillator.disconnect(); gainNode.disconnect(); } catch (e) {}
         oscillator = null; gainNode = null; isOscillatorRunning = false;
+      } else if (allowEcho && isOscillatorRunning && gainNode) {
+        gainNode.gain.setValueAtTime(Number(volSlider.value) / 100, audioCtx.currentTime);
       }
     }
 
-    forceOutdoorEchoCheck.addEventListener('change', syncUltrasonic);
     volSlider.addEventListener('input', () => { volVal.textContent = `${volSlider.value}%`; syncUltrasonic(); });
     boostSlider.addEventListener('input', () => {
       boostVal.textContent = `${Number(boostSlider.value).toFixed(1)}倍`;
       if (micBoostGain && audioCtx) micBoostGain.gain.setValueAtTime(Number(boostSlider.value), audioCtx.currentTime);
     });
-    sensSlider.addEventListener('input', () => { sensVal.textContent = sensSlider.value; });
 
     async function startSystem() {
       try {
@@ -1232,7 +1504,7 @@
           const tasks = await FilesetResolver.forAudioTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@0.10.14/wasm');
           audioClassifier = await AudioClassifier.createFromOptions(tasks, {
             baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite' },
-            maxResults: 3, scoreThreshold: 0.16
+            maxResults: 4, scoreThreshold: 0.16
           });
           aiModelStatus.textContent = 'AI稼働中';
         }
@@ -1275,7 +1547,7 @@
         stateBadge.textContent = 'ACTIVE'; stateBadge.className = 'badge active';
         if (visionAttachCheck.checked) startLiveCamera(false, true); else stopLiveCamera();
         startGpsTracking(); fetchGasData(true);
-        addLog('🛡️ 総合防衛ソナー v2.7.2 起動完了');
+        addLog('🛡️ 環境適応ソナー v2.8 起動完了');
         loop();
       } catch (err) { startBtn.disabled = false; addLog(`❌ 起動エラー: ${err.message}`); }
     }
@@ -1333,28 +1605,34 @@
       let peak = 0;
       for (let b = Math.max(0, centerBin - 2); b <= Math.min(data.length - 1, centerBin + 2); b++) peak = Math.max(peak, data[b]);
 
-      if (!isCalibrated) {
-        baselineCarrierEcho += peak; calibrationFrames++;
-        if (calibrationFrames >= 25) { baselineCarrierEcho /= 25; isCalibrated = true; }
-      } else if (isOscillatorRunning) {
-        currentWallDelta = peak - baselineCarrierEcho;
-        wallEchoCard.className = 'entity-box';
-        if (currentWallDelta > 18) {
-          wallEchoCard.classList.add('wall-danger'); wallIcon.textContent = '💥'; wallTitle.textContent = '障害物衝突注意！'; wallDetail.textContent = `至近反射 (+${currentWallDelta.toFixed(0)}dB)`;
-          if (Date.now() - lastWallWarnTime > 5000) {
-            updateBeppan('あっ！すぐ前に障害物があります！', '足元を止めろ。前方30センチに壁か物体だ。', true);
-            lastWallWarnTime = Date.now();
-          }
-        } else if (currentWallDelta > 9) {
-          wallEchoCard.classList.add('wall-near'); wallIcon.textContent = '🧱'; wallTitle.textContent = '前方に障害物'; wallDetail.textContent = `反響検出 (+${currentWallDelta.toFixed(0)}dB)`;
+      // 室内モード時のみ反響エコー計測
+      if (effectiveMode === 'indoor' && isOscillatorRunning) {
+        if (!isCalibrated) {
+          baselineCarrierEcho += peak; calibrationFrames++;
+          if (calibrationFrames >= 25) { baselineCarrierEcho /= 25; isCalibrated = true; }
         } else {
-          wallIcon.textContent = '🌌'; wallTitle.textContent = '前方クリア'; wallDetail.textContent = '反響基準内';
+          currentWallDelta = peak - baselineCarrierEcho;
+          wallEchoCard.className = 'entity-box';
+          if (currentWallDelta > 18) {
+            wallEchoCard.classList.add('wall-danger'); wallIcon.textContent = '💥'; wallTitle.textContent = '室内障害物注意！'; wallDetail.textContent = `至近反射 (+${currentWallDelta.toFixed(0)}dB)`;
+            if (Date.now() - lastWallWarnTime > 5000) {
+              updateBeppan('あっ！すぐ前に壁がありますよ！', '足元を止めろ。前方30センチに障害物だ。', true);
+              lastWallWarnTime = Date.now();
+            }
+          } else if (currentWallDelta > 9) {
+            wallEchoCard.classList.add('wall-near'); wallIcon.textContent = '🧱'; wallTitle.textContent = '前方に壁・物体'; wallDetail.textContent = `反響検出 (+${currentWallDelta.toFixed(0)}dB)`;
+          } else {
+            wallIcon.textContent = '🌌'; wallTitle.textContent = '前方クリア'; wallDetail.textContent = '室内エコー正常';
+          }
         }
       } else {
-        wallIcon.textContent = '🔇'; wallTitle.textContent = 'エコーOFF'; wallDetail.textContent = 'スイッチでON可';
+        wallEchoCard.className = 'entity-box';
+        wallIcon.textContent = '🔇';
+        wallTitle.textContent = effectiveMode === 'indoor' ? 'イヤホン接続中OFF' : '屋外はエコーOFF';
+        wallDetail.textContent = '室内モード時のみ稼働';
       }
 
-      motionStatus.textContent = isInGeofenceDanger ? '🚨 警戒エリア内' : '🛡️ 総合防衛監視中';
+      motionStatus.textContent = isInGeofenceDanger ? '🚨 警戒エリア内' : `${MODE_PROFILES[effectiveMode].name} 監視中`;
       drawRadar(); drawSpec(data, centerBin);
       animId = requestAnimationFrame(loop);
     }
@@ -1390,6 +1668,7 @@
     }
 
     // 初期化
+    applyEffectiveMode('quiet_road', '初期設定');
     updateGasUI(); updateCamPowerBtnUI(); drawRadar();
     netStatusVal.textContent = navigator.onLine ? '🌐 オンライン' : 'オフライン';
     if ('getBattery' in navigator) {
