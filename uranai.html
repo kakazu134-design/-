@@ -145,7 +145,7 @@
     .suit-row:first-of-type { border-top: none; }
     .num-pill { background: rgba(251,191,36,.16); border: 1px solid rgba(251,191,36,.5); color: #fde047; padding: 1px 6px; border-radius: 4px; font-weight: bold; }
     .luck-box { background: #020c1b; padding: 11px; border-radius: 8px; margin-bottom: 9px; border-left: 3px solid #38bdf8; font-size: 13px; line-height: 1.6; }
-    .luck-title { font-weight: bold; font-size: 13px; margin-bottom: 4px; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .luck-title { font-weight: bold; font-size: 13px; margin-bottom: 4px; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .star-badge { font-size: 11px; color: #fbbf24; background: #0f172a; padding: 2px 7px; border-radius: 6px; border: 1px solid #334155; }
     .gokaku-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; font-size: 12px; }
     .gokaku-cell { background: #020813; padding: 6px 8px; border-radius: 6px; border: 1px solid #334155; }
@@ -201,13 +201,12 @@
         </div>
       </div>
       <div class="wave-canvas-wrap"><canvas id="audioWaveCanvas" width="540" height="32"></canvas></div>
-      <div id="jarvisMessage" class="jarvis-log">[J.A.R.V.I.S.] 起動しました。勤務シフトと勤務時間を登録して鑑定すると、1日の行動指南・出来事予測・NG回避・適日カレンダーを一括出力します。</div>
+      <div id="jarvisMessage" class="jarvis-log">[J.A.R.V.I.S.] 起動しました。総合・仕事・健康は乃木、恋愛・金運はJ.A.R.V.I.S.、最低スコアはFが厳しく注意します。</div>
       <div class="jarvis-meta"><span id="jarvisVoiceText">🎙️ 収集音声：未取得</span><span id="jarvisEnergyVal">⚡ 状態：待機中</span></div>
       <div id="jarvisUsageGuide" class="jarvis-log jarvis-usage" style="display:none;">
-        1️⃣ <strong>勤務シフト一括＆勤務時間：</strong>平日仕事・土日祝休みをワンタップ一括セット、シフト制は日付タップ（仕事/休日/半日）。<br>
-        2️⃣ <strong>基本鑑定（タロット除外）：</strong>命術でブレない1日の行動指南・出来事予測・開運法・怒られないNG回避・適日TOP3を出力。<br>
-        3️⃣ <strong>翌日ブリーフィング＆失敗ワンボタン：</strong>昨日の予測答え合わせや、ミス・対人失敗時の即リカバリー＆生き方指南。<br>
-        4️⃣ <strong>78枚タロット＆案Aライブカメラ：</strong>別枠で全78枚タロット。カメラは映像変化時だけ最短6秒間隔・軽量化送信で空間/人相/手相を自動判別。
+        1️⃣ <strong>キャラ別音声＆アドバイス：</strong>総合・仕事・健康＝乃木憂助、恋愛・金運＝J.A.R.V.I.S.、最も低い運勢＝F（別班）が厳重注意。<br>
+        2️⃣ <strong>期間別の悪い時期・良い時期：</strong>週・月・年を選ぶと具体的な日付や月ごとの動き方・注意期間が出ます。<br>
+        3️⃣ <strong>勤務シフト一括＆翌日ブリーフィング＆失敗ワンボタン：</strong>1日の行動指南とリカバリーに連動します。
       </div>
     </section>
 
@@ -389,7 +388,7 @@
           </div>
           <div id="schedListContainer"></div>
         </div>
-        <button class="btn-main" id="btnRunAll" onclick="executeAllFortune()">⚡ 1日の行動指南×出来事予測×開運×NG回避×適日を鑑定</button>
+        <button class="btn-main" id="btnRunAll" onclick="executeAllFortune()">⚡ 1日の行動指南×キャラ別運勢×悪い時期×開運×NG回避を鑑定</button>
       </div>
 
       <div id="allResultArea" style="display:none;">
@@ -410,12 +409,12 @@
           </div>
           <div class="sub-tabs">
             <button type="button" class="sub-tab-btn active" id="subBtnMain" onclick="switchSubTab('main')">🧭 行動・回避</button>
-            <button type="button" class="sub-tab-btn" id="subBtnSuit" onclick="switchSubTab('suit')">🛒 適日・時間割</button>
+            <button type="button" class="sub-tab-btn" id="subBtnSuit" onclick="switchSubTab('suit')">🎭 運勢・適日</button>
             <button type="button" class="sub-tab-btn" id="subBtnEnv" onclick="switchSubTab('env')">🌤️ 天気・地域</button>
             <button type="button" class="sub-tab-btn" id="subBtnDetail" onclick="switchSubTab('detail')">📖 性格・五格</button>
           </div>
           <div id="subViewMain"><div id="allLuckContainer">基本鑑定レポートを生成中...</div></div>
-          <div id="subViewSuit" style="display:none;"><div id="suitableDaysContainer"></div><div id="timeScheduleContainer" style="margin-top:10px;"></div><div id="categoryLuckContainer" style="margin-top:10px;"></div></div>
+          <div id="subViewSuit" style="display:none;"><div id="categoryLuckContainer"></div><div id="suitableDaysContainer" style="margin-top:10px;"></div><div id="timeScheduleContainer" style="margin-top:10px;"></div></div>
           <div id="subViewEnv" style="display:none;"><div id="envDataContainer"></div><div id="envSynchroBox" style="margin-top:10px;"></div></div>
           <div id="subViewDetail" style="display:none;">
             <div class="luck-box"><strong>☯️ 周易：</strong><span id="resIChingName" style="color:#38bdf8;font-weight:bold;"></span><div id="resIChingMeaning" style="font-size:12px;color:#cbd5e1;margin-top:4px;"></div></div>
@@ -531,7 +530,6 @@
     const fmtYmd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     const fmtMdDow = d => `${d.getMonth()+1}/${d.getDate()}(${'日月火水木金土'[d.getDay()]})`;
 
-    // GAS iframe内のlocalStorage制限対策
     const memStore = {};
     const safeGet = k => { try { return window.localStorage.getItem(k) || memStore[k] || ""; } catch (e) { return memStore[k] || ""; } };
     const safeSet = (k, v) => { memStore[k] = v; try { window.localStorage.setItem(k, v); } catch (e) {} };
@@ -617,7 +615,7 @@
       $("appMainWrapper").style.display = "none"; $("authLockScreen").style.display = "flex";
     }
 
-    // 音声読み上げ（エラー可視化）
+    // 音声読み上げ（キャラ別：乃木 / J.A.R.V.I.S. / F）
     function unlockSpeechEngine() { try { if ("speechSynthesis" in window) window.speechSynthesis.resume(); } catch (e) {} }
     function speakSequence(items, isDirect=false) {
       if (!Array.isArray(items) || !items.length) return;
@@ -1028,7 +1026,7 @@
       $("fb-history-list").innerHTML = list.slice(0,5).map(x => `<div class="hist-item"><strong style="color:#fbbf24;">${esc(x.targetDate)}</strong>（★${Number(x.accuracyScore)||3}） ${esc(x.actualEvent)}</div>`).join("");
     }
 
-    // レーダー＆バイオリズム＆タブ＆基本鑑定実行
+    // レーダー＆バイオリズム＆タブ＆基本鑑定実行（キャラ別読み上げ＋悪い時期表示）
     function drawPentagonRadar(sc) {
       const c = $("radarCanvas"); if (!c) return;
       const ctx = c.getContext("2d"), cx = c.width/2, cy = c.height/2 + 6, R = 74;
@@ -1074,19 +1072,35 @@
       const data = { name:$("name").value||k.name, birthday:$("birthday").value||k.birth, blood:$("blood").value||k.blood, periodLabel:$("allPeriod").value, timeSlot:$("timeSlot").value, targetDate:$("targetDate").value, shiftOverride:$("dayShiftOverride").value, workTimeConfig:collectWorkTime(), surfaceIssue:$("surfaceIssue").value.trim(), decisionOptions:"", lat:userLat, lon:userLon, karte:k, voiceContext:jarvisVoiceContext };
       if (!data.name || !data.birthday || !data.targetDate) return alert("カルテからお名前・生年月日を設定してください");
       const btn = $("btnRunAll"); btn.disabled = true; $("allResultArea").style.display = "block"; $("dispOverallScore").innerText = "演算中";
-      $("allLuckContainer").innerHTML = '<div class="luck-box">命術・勤務シフト・出来事予測・開運法・NG回避・適日カレンダーを演算中...</div>';
+      $("allLuckContainer").innerHTML = '<div class="luck-box">命術・勤務シフト・期間別運勢・キャラ別アドバイス・適日カレンダーを演算中...</div>';
       switchSubTab("main");
       callBackend("all", data, res => {
         btn.disabled = false; if (res.status === "error") return alert(res.message);
         const cat = res.aiCategories || {}, sc = cat.scores || { total:80, love:75, work:80, money:80, health:80 }, sd = res.suitableDays || {};
-        lastNogiText = cat.nogiAnalysis || ""; lastFText = cat.fAnalysis || "";
+        // 5大運勢の最高点・最低点を自動判定（GASから未返却でもフロントで補完）
+        const defs = [
+          { key:"total",  label:"総合運", title:"🌟 総合運", score:Number(sc.total)||80,  text:cat.total,  role:"nogi",   roleName:"乃木憂助",     badge:"🕊️ 乃木" },
+          { key:"work",   label:"仕事運", title:"💼 仕事運", score:Number(sc.work)||80,   text:cat.work,   role:"nogi",   roleName:"乃木憂助",     badge:"🕊️ 乃木" },
+          { key:"health", label:"健康運", title:"🍀 健康運", score:Number(sc.health)||80, text:cat.health, role:"nogi",   roleName:"乃木憂助",     badge:"🕊️ 乃木" },
+          { key:"love",   label:"恋愛運", title:"💖 恋愛運", score:Number(sc.love)||75,   text:cat.love,   role:"jarvis", roleName:"J.A.R.V.I.S.", badge:"⚡ J.A.R.V.I.S." },
+          { key:"money",  label:"金運",   title:"💰 金運",   score:Number(sc.money)||80,  text:cat.money,  role:"jarvis", roleName:"J.A.R.V.I.S.", badge:"⚡ J.A.R.V.I.S." }
+        ];
+        const sorted = defs.slice().sort((a,b) => a.score - b.score);
+        const lowCat = res.charHighlight?.lowest || sorted[0];
+        const highCat = res.charHighlight?.highest || sorted[sorted.length - 1];
+        const highRole = highCat.normalRole || highCat.role || "nogi";
+        const highName = highCat.normalName || highCat.roleName || "乃木憂助";
+
+        lastNogiText = cat.nogiAnalysis || ""; lastFText = cat.lowScoreWarning || cat.fAnalysis || "";
         $("dispDateTime").innerText = res.targetDateStr; $("dispOverallScore").innerText = `${cat.overallScore||sc.total}点`;
         $("dispOverallRank").innerText = cat.overallRank || ""; $("dispGamblePct").innerText = `${cat.gambleIndex||75}%`;
         $("dispLuckyNum").innerText = sd.axisNumbers || cat.luckyNumbers || "-"; $("dispLuckyDir").innerText = res.directionAndFengShui?.luckyDirs || "-";
         drawPentagonRadar(sc);
+
         $("allLuckContainer").innerHTML = `<div class="report-stack">
           <div class="rcard"><div class="rhead"><span class="rtag">1. 今の運気の流れ</span><span class="rsub">${esc(res.shichu?.nikkan)} × ${esc(res.honmei)}</span></div><div class="rbody">${esc(cat.flowOverview)}</div></div>
           <div class="rcard c2"><div class="rhead"><span class="rtag">2. 今日の1日の行動アドバイス</span><span class="rsub">${esc(res.shiftLabel)}</span></div><div class="rbody">${esc(cat.dailyActionGuide)}</div></div>
+          <div class="rcard ng"><div class="rhead"><span class="rtag">⚠️ 期間内の悪い時期・注意日</span><span class="rsub">${esc(res.periodMeta?.rangeText||'')}</span></div><div class="rbody">${esc(cat.badPeriodAlert || cat.periodTimeAdvice || '-')}</div></div>
           <div class="rcard pred"><div class="rhead"><span class="rtag">3. 今日起こりそうな出来事予測</span><span class="rsub">翌日のブリーフィング対象</span></div><div class="rbody">${esc(cat.eventPrediction)}</div></div>
           <div class="rcard lucky"><div class="rhead"><span class="rtag">4. 今日の開運方法・開運行動</span><span class="rsub">色：${esc(res.directionAndFengShui?.luckyColor)}</span></div><div class="rbody">${esc(cat.luckyMethod)}</div><div class="action-row action-best"><strong>✅ 最初の一歩：</strong>${esc(cat.weeklyFirstStep)}</div></div>
           <div class="rcard ng"><div class="rhead"><span class="rtag">5. 人に怒られないNG行動＆回避法</span><span class="rsub">トラブル防止</span></div><div class="rbody">${esc(cat.angerAvoidance)}</div></div>
@@ -1094,13 +1108,30 @@
           <div class="rcard sci"><div class="rhead"><span class="rtag">🔬 今日の科学の雑学</span><span class="rsub">脳科学・行動経済学</span></div><div class="rbody">${esc(cat.scienceTrivia)}</div></div>
         </div>`
         + (cat.scheduleAdvice && cat.scheduleAdvice !== "-" ? `<div class="luck-box"><div class="luck-title">📅 個別予定表アドバイス</div>${esc(cat.scheduleAdvice)}</div>` : "")
-        + `<div class="beppan-grid"><div class="nogi-card"><div class="luck-title" style="color:#7dd3fc;"><span>🕊️ 乃木（調和）</span><button type="button" class="mini-speak-btn" onclick="speakNogiOnly()">🔊</button></div>${esc(cat.nogiAnalysis)}</div><div class="f-card"><div class="luck-title" style="color:#fda4af;"><span>🕶️ F（リスク回避）</span><button type="button" class="mini-speak-btn" onclick="speakFOnly()">🔊</button></div>${esc(cat.fAnalysis)}</div></div>`;
+        + `<div class="beppan-grid">
+            <div class="nogi-card"><div class="luck-title" style="color:#6ee7b7;"><span>🔥 最高：${esc(highCat.label)} (${highCat.score}点)｜${esc(highName)}</span><button type="button" class="mini-speak-btn" onclick="speakSequence([{role:'${highRole}',label:'${esc(highName)}',text:'${esc(String(cat.highScoreAdvice||cat.nogiAnalysis||'')).replace(/'/g,'')}'}],true)">🔊</button></div>${esc(cat.highScoreAdvice || cat.nogiAnalysis || '-')}</div>
+            <div class="f-card"><div class="luck-title" style="color:#fda4af;"><span>🕶️ 最低：${esc(lowCat.label)} (${lowCat.score}点)｜F厳重注意</span><button type="button" class="mini-speak-btn" onclick="speakFOnly()">🔊</button></div>${esc(cat.lowScoreWarning || cat.fAnalysis || '-')}</div>
+          </div>`;
+
+        // 🎭 運勢・適日サブタブ：各運勢に担当キャラ（乃木／J.A.R.V.I.S.／最低点はF）と個別🔊ボタンを配置
+        $("categoryLuckContainer").innerHTML = `<div class="luck-box"><div class="luck-title">🌟 期間ガイド（${esc(res.periodMeta?.rangeText||'')}）</div>${esc(cat.periodTimeAdvice||cat.total)}</div>`
+          + defs.map(c => {
+            const isLow = (c.key === lowCat.key);
+            const rRole = isLow ? "f" : c.role;
+            const rBadge = isLow ? "🕶️ F（厳重注意）" : c.badge;
+            const safeTxt = esc(String(c.text||"")).replace(/'/g,"");
+            return `<div class="luck-box" style="${isLow?'border-left-color:#f43f5e;':''}">
+              <div class="luck-title">
+                <span>${c.title} <small style="color:${isLow?'#fda4af':'#7dd3fc'};">[${rBadge}]</small></span>
+                <span><span class="star-badge">${fmtStar(c.score)}</span> <button type="button" class="mini-speak-btn" onclick="speakSequence([{role:'${rRole}',label:'${rBadge}',text:'${safeTxt}'}],true)">🔊</button></span>
+              </div>
+              <div>${esc(c.text||'-')}</div>
+            </div>`;
+          }).join("");
 
         const mkSuit = (arr, nums) => (arr||[]).map((d,i) => `<div class="suit-row"><span><strong>${i+1}位 ${esc(d.label)}</strong>(${esc(d.score)}点)</span><span>🕒${esc(d.bestTime)}</span><span style="color:#94a3b8;">${esc(d.note)}</span>${nums&&d.numbers?`<span class="num-pill">数字:${esc(d.numbers)}</span>`:""}</div>`).join("");
         $("suitableDaysContainer").innerHTML = `<div class="suit-block"><div class="suit-title">🛒 買い物に適した日 TOP3</div>${mkSuit(sd.shopping,false)}</div><div class="suit-block"><div class="suit-title">🎰 宝くじ・勝負に適した日 TOP3</div>${mkSuit(sd.lottery,true)}</div><div class="suit-block"><div class="suit-title">🍻 友達の誘いに乗るべき日 TOP3</div>${mkSuit(sd.social,false)}</div>`;
         $("timeScheduleContainer").innerHTML = (cat.timeSchedule||[]).map(x => `<div class="luck-box"><div class="luck-title"><span style="color:#fbbf24;">${esc(x.time)}</span><span style="color:#38bdf8;">${esc(x.title)}</span></div>${esc(x.detail)}</div>`).join("");
-        $("categoryLuckContainer").innerHTML = `<div class="luck-box"><div class="luck-title">🌟 期間ガイド</div>${esc(cat.periodTimeAdvice||cat.total)}</div>`
-          + [["💼 仕事運",sc.work,cat.work],["💰 金運・買物運",sc.money,cat.money],["💖 恋愛・対人運",sc.love,cat.love],["🍀 健康運",sc.health,cat.health]].map(([t,s,tx])=>`<div class="luck-box"><div class="luck-title"><span>${t}</span><span class="star-badge">${fmtStar(s)}</span></div>${esc(tx)}</div>`).join("");
 
         const env = res.envInfo || {};
         $("envDataContainer").innerHTML = `<div class="result-item"><strong>📍 エリア：</strong>${esc(env.locationName)} ／ <strong>天気：</strong>${esc(env.weatherText)}</div><div class="result-item"><ul style="margin:4px 0 0 18px;padding:0;font-size:12px;color:#cbd5e1;">${(env.newsList||[]).map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>`;
@@ -1113,10 +1144,11 @@
           <div class="luck-box"><div class="luck-title">🧭 吉方位・注意方位</div>年盤：${esc(df.yearPalaceNote)}<br>月盤：${esc(df.monthPalaceNote)}<br>✅吉：${esc(df.luckyDirs)} ／ 🚫注意：${esc(df.unluckyDirs)}<br>${esc(cat.directionDetailAdvice)}</div>
           <div class="luck-box"><div class="luck-title">🧠 基本性格・強み・弱点カバー</div>${esc(cat.basePersonality)}<br><strong>強み：</strong>${esc(cat.baseStrength)}<br><strong>適職：</strong>${esc(cat.baseSuitableJobs)}<br><strong>カバー習慣：</strong>${esc(cat.baseWeaknessCover)}</div>`;
 
+        // 自動読み上げ：全体報告 → 最高運勢の担当キャラ（乃木 or J.A.R.V.I.S.） → 最低運勢のF（厳重注意）
         speakSequence([
-          { role:"jarvis", label:"J.A.R.V.I.S.", text:`鑑定が完了しました。総合スコアは${cat.overallScore||sc.total}点です。今日の最初の一歩をお伝えします。${cat.weeklyFirstStep||""}` },
-          { role:"nogi", label:"乃木憂助", text:cat.nogiAnalysis?`乃木です。${cat.nogiAnalysis}`:"" },
-          { role:"f", label:"F（別班）", text:cat.fAnalysis?`エフだ。${cat.fAnalysis}`:"" }
+          { role:"jarvis", label:"J.A.R.V.I.S.", text:`鑑定が完了しました。総合スコアは${cat.overallScore||sc.total}点です。` },
+          { role:highRole, label:highName, text:`${highCat.label}が${highCat.score}点と好調です。${cat.highScoreAdvice || cat.nogiAnalysis || ""}` },
+          { role:"f", label:"F（別班）", text:`エフだ。${lowCat.label}が${lowCat.score}点と低い。よく聞け。${cat.lowScoreWarning || cat.fAnalysis || ""}` }
         ]);
       }, () => { btn.disabled = false; $("dispOverallScore").innerText = "エラー"; });
     }
