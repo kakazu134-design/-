@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Rear-Guard & Gemini Sonar v2.8 [環境適応・総合防衛]</title>
+  <title>AI Rear-Guard & Gemini Sonar v2.8.1 [環境適応・総合防衛]</title>
   <style>
     :root {
       --bg: #060b10;
@@ -311,7 +311,7 @@
 
   <div class="container">
     <header>
-      <h1>AI REAR-GUARD SONAR v2.8 [環境適応]</h1>
+      <h1>AI REAR-GUARD SONAR v2.8.1 [環境適応]</h1>
       <span id="stateBadge" class="badge">STANDBY</span>
     </header>
 
@@ -321,7 +321,7 @@
       <button type="button" id="sosMailBtn" class="sos-link" style="background: rgba(255,184,0,0.2); border-color: var(--recede);">🆘 GPS＋写真 緊急送信</button>
     </div>
 
-    <!-- ★新設：環境適応モード切替パネル（AUTO ＋ 手動6モード） -->
+    <!-- 環境適応モード切替パネル（AUTO ＋ 手動6モード） -->
     <div class="card">
       <div class="section-title">
         <span>🧭 環境適応モード（反響エコーは室内専用）</span>
@@ -804,12 +804,10 @@
       effectiveMode = newMode;
       const p = MODE_PROFILES[effectiveMode];
 
-      // ゲインをモードに最適化
       boostSlider.value = String(p.gain);
       boostVal.textContent = `${p.gain.toFixed(1)}倍`;
       if (micBoostGain && audioCtx) micBoostGain.gain.setValueAtTime(p.gain, audioCtx.currentTime);
 
-      // UI更新
       activeModePill.textContent = selectedMode === 'auto' ? `🤖 AUTO (${p.short})` : p.name;
       modeActiveTitle.textContent = selectedMode === 'auto'
         ? `🤖 AUTO(${sourceLabel}) → ${p.name}`
@@ -858,16 +856,27 @@
       });
     });
 
-    // ★カメラOFF時の音だけAUTO環境判定ロジック
+    // ★カメラOFF時の音だけAUTO環境判定ロジック（テレビ誤爆対策版）
     function evaluateAudioAutoMode(cats) {
-      if (selectedMode !== 'auto' || cameraStream) return; // カメラON時はGemini映像判定に任せる
+      if (selectedMode !== 'auto' || cameraStream) return;
 
       Object.keys(autoAudioScores).forEach(k => autoAudioScores[k] *= 0.90);
+
+      const hasWord = (text, list) =>
+        list.some(w => new RegExp(`\\b${w}\\b`, 'i').test(text));
+
+      // テレビ・会話・音楽が強く出ているフレームは山道誤爆を抑止
+      const hasMediaOrTalk = cats.some(c =>
+        c.score >= 0.25 &&
+        ['speech', 'music', 'television', 'radio', 'narration', 'singing'].some(k =>
+          c.categoryName.toLowerCase().includes(k)
+        )
+      );
 
       for (const c of cats) {
         const l = c.categoryName.toLowerCase();
         const s = c.score;
-        if (s < 0.18) continue;
+        if (s < 0.20) continue;
 
         if (['train', 'railroad', 'subway', 'rail transport'].some(k => l.includes(k))) {
           autoAudioScores.station += s * 2.5;
@@ -875,13 +884,19 @@
         if (['vehicle', 'car', 'traffic', 'motorcycle', 'truck', 'bus', 'engine'].some(k => l.includes(k))) {
           autoAudioScores.busy_road += s * 1.8;
         }
-        if (['crowd', 'chatter', 'music', 'cheering', 'applause', 'babble'].some(k => l.includes(k))) {
+        if (['crowd', 'chatter', 'cheering', 'applause', 'babble'].some(k => l.includes(k))) {
           autoAudioScores.downtown += s * 1.8;
         }
-        if (['bird', 'chirp', 'insect', 'cricket', 'frog', 'wind', 'rustle', 'animal', 'wildlife', 'dog', 'owl', 'crow'].some(k => l.includes(k))) {
-          autoAudioScores.mountain += s * 2.0;
+        // 山道：会話/音楽と同時なら加算しない ＋ crow/windの誤爆を除外
+        if (!hasMediaOrTalk) {
+          const isPureWind = (l === 'wind' || l.includes('wind noise')) && !l.includes('instrument') && !l.includes('chime');
+          const isNature = hasWord(l, ['bird', 'chirp', 'insect', 'cricket', 'frog', 'animal', 'wildlife', 'owl', 'crow']);
+          if (isPureWind || isNature) {
+            autoAudioScores.mountain += s * 1.6;
+          }
         }
-        if (['typing', 'keyboard', 'clock', 'television', 'refrigerator', 'air conditioning', 'door', 'knock', 'water tap'].some(k => l.includes(k))) {
+        // 室内：YAMNetの室内音響クラスやテレビ・家電を広く拾う
+        if (['inside, small room', 'inside, large room', 'television', 'radio', 'typing', 'keyboard', 'clock', 'refrigerator', 'air conditioning', 'door', 'knock', 'water tap'].some(k => l.includes(k))) {
           autoAudioScores.indoor += s * 2.2;
         }
         if (['silence', 'footsteps', 'walk'].some(k => l.includes(k)) && currentRmsDb < -34) {
@@ -890,11 +905,11 @@
       }
 
       const now = Date.now();
-      if (now - lastAutoSwitchTime < 7000) return; // 頻繁な切替を防止
+      if (now - lastAutoSwitchTime < 7000) return;
 
       const sorted = Object.entries(autoAudioScores).sort((a, b) => b[1] - a[1]);
       const [bestMode, bestScore] = sorted[0];
-      if (bestScore >= 1.6 && bestMode !== effectiveMode) {
+      if (bestScore >= 1.8 && bestMode !== effectiveMode) {
         lastAutoSwitchTime = now;
         applyEffectiveMode(bestMode, '音声AUTO');
       }
@@ -1547,7 +1562,7 @@
         stateBadge.textContent = 'ACTIVE'; stateBadge.className = 'badge active';
         if (visionAttachCheck.checked) startLiveCamera(false, true); else stopLiveCamera();
         startGpsTracking(); fetchGasData(true);
-        addLog('🛡️ 環境適応ソナー v2.8 起動完了');
+        addLog('🛡️ 環境適応ソナー v2.8.1 起動完了');
         loop();
       } catch (err) { startBtn.disabled = false; addLog(`❌ 起動エラー: ${err.message}`); }
     }
